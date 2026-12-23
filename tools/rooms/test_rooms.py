@@ -546,6 +546,56 @@ class Dressing(unittest.TestCase):
         with self.assertRaisesRegex(canvas.DrawError, "lands on Plant_Moss_Block_Yellow"):
             self.found({"At": "Garden_Tree_North_West", "Block": "Soil_Snow_Half", "Shift": {"Right": 0, "Out": 3}})
 
+    def test_rows_of_marks_hang_their_lines_in_different_orders(self):
+        names = ["Span_%s_%d" % (row, n) for row in ("East", "North", "South", "West") for n in range(1, 13)]
+        orders = [tuple(dress_hub.turn_of("Span_%s_%d" % (row, n), names, 3) for n in range(1, 13))
+                  for row in ("East", "North", "South", "West")]
+        self.assertEqual(4, len(set(orders)))
+        for order in orders:
+            self.assertTrue(all(a != b for a, b in zip(order, order[1:])))
+
+    def test_what_hangs_from_a_lamp_keeps_clear_of_a_rider(self):
+        t, kept = dress_hub.Target(self.hub, "Streets", "Test.Hub.Streets"), self.hub.kept_open()
+        for name, m in t.named("Street_Lamp_*"):
+            c, _ = dress_hub.room_on(t, m, 4)
+            if c:
+                self.assertNotIn(t.world(c), kept, name)
+                self.assertFalse(t.low(c), name)
+        open_cell = next((x, 4, z) for x in range(36, 44) for z in range(-32, 32)
+                         if not any((x, y, z) in t.now for y in range(1, 5)))
+        under = (open_cell[0], 1, open_cell[2])
+        for block, low in (("Rock_Marble_Cobble_Half", False), ("Plant_Leaves_Fir", False), ("Plant_Petals_Yellow", True),
+                           ("Plant_Flower_Bushy_White", True), ("Plant_Moss_Rug_Green", True),
+                           ("Wood_Goldenwood_Fence", True)):
+            t.now[under] = (block, 0)
+            self.assertEqual(low, t.low(open_cell), block)
+
+    def test_every_other_lamp_with_room_carries_a_wreath(self):
+        t = dress_hub.Target(self.hub, "Streets", "Test.Hub.Streets")
+        marks = t.named("Street_Lamp_*")
+        rows = {}
+        for name, m in sorted(marks, key=lambda nm: (nm[1]["Cell"]["X"], nm[1]["Cell"]["Z"])):
+            if dress_hub.room_on(t, m, 4)[0]:
+                rows.setdefault((m["Front"], m["Cell"]["X" if m["Front"] in "EW" else "Z"]), []).append(name)
+        kept = {name for name, _ in dress_hub.one_in_every(t, marks, {"Up": 3, "Every": 2})}
+        self.assertTrue(rows)
+        for names in rows.values():
+            self.assertEqual(names[::2], [n for n in names if n in kept])
+
+    def test_a_line_and_a_ring_are_held_as_a_whole_and_clear_a_rider(self):
+        line = {"Blocks": ["WinterHoliday_Garland"], "Sag": 3}
+        ring = {"Width": 5, "Blocks": ["Plant_Leaves_Fir"]}
+        self.assertEqual("", self.found({"On": "Streets", "At": "Street_Span_*", "Up": 8, "Line": [line, dict(line, Sag=2)]},
+                                        {"At": "Main_Gate_Cloth_East", "Wreath": ring, "Up": 5, "Shift": {"Out": 1}}))
+        said = self.found({"On": "Streets", "At": "Street_Span_West_6", "Up": 7, "Line": line},
+                          {"At": "Gate_South", "Wreath": dict(ring, Width=6), "Up": 15, "Shift": {"Out": 2}})
+        self.assertRegex(said, "WinterHoliday_Garland at .* stands on the way .*, in the five rows over it")
+        self.assertIn("the wreath on Gate_South has nothing behind it", said)
+        said = self.found({"At": "Gate_South", "Wreath": dict(ring, Width=6), "Up": 9, "Shift": {"Out": 2}})
+        self.assertRegex(said, "the wreath on Gate_South has only .* cells behind it")
+        with self.assertRaisesRegex(canvas.DrawError, "finds nothing at both ends"):
+            self.found({"On": "Streets", "At": "Street_Span_West_6", "Up": 12, "Line": line})
+
     def test_any_prefab_may_stand_where_a_tree_was_cleared(self):
         self.assertEqual("", self.found({"At": "Planter_North_West_1", "Clear": True, "Prefab": LAMP_POST}))
 

@@ -3,7 +3,11 @@ with the kit's probe. Under a minute; run from the repository root:
 
     python -I -m unittest discover -s tools/rooms -t tools/rooms -p test_hub_streets.py
 
-- The middle of each broad street is open: eight wide, four blocks up, from one end to the other outside its squares.
+- The middle of each broad street is open: eight wide, five blocks up, a rider's height, from one end to the other outside
+  its squares, and every cell of it lies in a marked way (Way_*), so a season leaves it open.
+- By its lamps and its floor alone no cell of it is darker than LIT, squares and all.
+- No design of lamp comes back within hub_lamps.LAMP_APART blocks of itself, and the lamps of a street take turns between
+  its sides: never three in a row on one, nor two nearer than ELBOW along it.
 - From the arrival a player walks, with no jump, to the way into every lot, all round every square, up to every street
   end and to every overlook's path.
 - No kind of bay comes back within hub_streets.BAY_APART blocks of itself, and none is one block off another.
@@ -20,15 +24,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import build_hub as bh  # noqa: E402
-import hub_landings as landings  # noqa: E402
+import hub_lamps as lamps  # noqa: E402
 import hub_streets as hs  # noqa: E402
 import hubkit as hk  # noqa: E402
 from buildkit import blockinfo as bi  # noqa: E402
+from buildkit import canvas as ck  # noqa: E402
+from buildkit import light  # noqa: E402
 from buildkit import prefabio as pio  # noqa: E402
 from buildkit import probe  # noqa: E402
 
 SIDES = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 STEP = 0.55         # the highest rise a player walks up: half a block
+LIT = 6             # the least light on a broad street, at night
 ROOM = 4            # the height nothing hangs under wherever he walks, three blocks over the ground
 
 
@@ -45,13 +52,16 @@ class HubStreetsTest(unittest.TestCase):
             cls.cells.update(cv.expanded(roots, clip=False))
 
     def test_the_way_is_open_from_end_to_end(self):
+        ways = [(m["Min"], m["Max"]) for name, m in self.tiles.marks.items() if name.startswith(ck.WAY)]
         for street in self.streets.broad:
             for t in range(hk.HUB.lo + hs.RING, hk.HUB.hi - hs.RING + 1):
                 if self.streets.part(*street.cell(t, 0))[0] == "square":
                     continue
                 for c in range(-hs.CLEAR, hs.CLEAR):
                     x, z = street.cell(t, c)
-                    for y in range(1, 5):
+                    self.assertTrue(any(a["X"] <= x <= b["X"] and a["Z"] <= z <= b["Z"] for a, b in ways),
+                                    "%s street, %s is in no marked way" % (street.name, (x, z)))
+                    for y in range(1, 6):
                         self.assertNotIn((x, y, z), self.cells, "%s street, %s" % (street.name, (x, y, z)))
 
     def test_everywhere_is_reached_on_foot(self):
@@ -102,6 +112,30 @@ class HubStreetsTest(unittest.TestCase):
                 if a.street is b.street and a.s == b.s:
                     self.assertTrue(a.t1 + 1 < b.t0 or b.t1 + 1 < a.t0, "%s runs into %s" % (a.kind, b.kind))
 
+    def test_no_lamp_comes_back_too_soon(self):
+        self.assertTrue(self.tiles.lamps)
+        for i, a in enumerate(self.tiles.lamps):
+            for b in self.tiles.lamps[i + 1:]:
+                if a.design == b.design:
+                    (ax, az), (bx, bz) = (lamps.foot(hs, l.street, l.t, l.s) for l in (a, b))
+                    self.assertGreaterEqual(math.hypot(ax - bx, az - bz), lamps.LAMP_APART,
+                                            "%s at %s and %s" % (a.design, (ax, az), (bx, bz)))
+
+    def test_the_lamps_take_turns_between_the_sides(self):
+        for street in self.streets.broad:
+            row = sorted((l for l in self.tiles.lamps if l.street.name == street.name), key=lambda l: l.t)
+            self.assertTrue(row)
+            self.assertTrue(lamps.evenly(row), "%s street: %s" % (street.name, [(l.t, l.s) for l in row]))
+
+    def test_the_way_is_lit_from_end_to_end(self):
+        for street in self.streets.broad:
+            here = {c: b for c, b in self.cells.items() if abs(street.coords(c[0], c[2])[1]) <= 26}
+            level = light.flood(self.info, here, sky=False, origin=(0, hk.FLOOR_Y, 0))
+            way = [street.cell(t, c) for t in range(hk.HUB.lo + hs.RING, hk.HUB.hi - hs.RING + 1)
+                   for c in range(-hs.CLEAR, hs.CLEAR)]
+            dark = light.dark(level, [(x, 1.0, z) for x, z in way if (x, 1, z) not in here], LIT)
+            self.assertEqual([], dark[:12], "%s street" % street.name)
+
     def test_nothing_hangs_in_the_air(self):
         held = {c for c in self.drawn if c[1] >= 1}
         spawned = {c for c in self.cells if c not in self.drawn}
@@ -124,7 +158,7 @@ class HubStreetsTest(unittest.TestCase):
             mark = self.tiles.marks[name]
             lo, hi = pio.xyz_tuple(mark["Min"]), pio.xyz_tuple(mark["Max"])
             axis = 0 if hi[0] > lo[0] else 2
-            y = landings.SPAN_ROW
+            y = lamps.SPAN_ROW
             ends = [(lo[0], y, lo[2]), (hi[0], y, hi[2])]
             for x, _, z in ends:
                 for row in range(1, y + 1):

@@ -2,24 +2,29 @@
 and writes what it returns; run that script, never this one.
 
 Four broad streets cross round the Concourse. Each is sixteen wide: a paved way eight wide down its middle, open from
-end to end, a marble gutter where its lamps stand in facing pairs, and a band three deep along the lots, cut into bays.
-A bay (hub_bays.py) is one small scene; which one stands where leans by the quarter of the hub it is in, and none comes
-back within BAY_APART blocks. Where two broad streets cross there is a plaza square, each its own; where a lane between
-small lots meets one, that quarter's marker; and at each end something to walk toward, on the ring road that runs round
-the whole hub. The lanes between the small lots of a corner, and the little square they meet in, are hub_quarters.py's.
+end to end, a kerb where its lamps stand (hub_lamps.py), and a band three deep along the lots, cut into bays. A bay
+(hub_bays.py) is one small scene; which one stands where leans by the quarter of the hub it is in, and none comes back
+within BAY_APART blocks. Along the lot each bay is closed by a low side of its own, or left open. Where two broad
+streets cross there is a plaza square, each its own; where a lane between small lots meets one, that quarter's marker;
+and at each end something to walk toward, on the ring road (hub_ring.py) that runs round the whole hub. The lanes
+between the small lots of a corner, and the little square they meet in, are hub_quarters.py's.
 
-To change the mix, edit KINDS in hub_bays.py; to change what stands at an end, ENDS here; the lamps' places are LAMPS.
+To change the mix, edit KINDS and SIDES in hub_bays.py or LAMPS in hub_lamps.py; to change what stands at an end, ENDS
+here; a street's stones are PAVING.
 """
 import math
 import os
 import sys
+from collections import namedtuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import build_hub as bh  # noqa: E402
 import hub_bays as bays  # noqa: E402
+import hub_lamps  # noqa: E402
 import hub_landings as landings  # noqa: E402
+import hub_ring  # noqa: E402
 import hubkit as hk  # noqa: E402
 from buildkit import canvas as ck  # noqa: E402
 from buildkit.frame import Frame  # noqa: E402
@@ -40,13 +45,23 @@ RING = 8                        # how wide the ring road is
 MOUTH = 4                       # half the opening the bays leave opposite a lane
 BAY_APART = 48                  # the same kind of bay never stands nearer to itself than this
 TREES_ROUND_MIDDLE = 3          # each broad street has at least this many trees beside the Concourse
-LAMPS = (8, 22, 50, 65, 93, 108)    # where a pair of lamps stands, in cells out from the street's middle, both ways
 GRATES = (17, 59, 101)          # where the goblins' work under the street shows through a grate in the gutter
 QUARTERS = ("North_West", "North_East", "South_West", "South_East")
-# What each broad street is mended with, and the design of its lamps (landings.LAMP_POSTS).
-MENDED = {"North": [("Rock_Chalk_Cobble", 2), ("Rock_Marble_Cobble", 1)], "West": [("Rock_Marble_Cobble", 1)],
-          "South": [("Soil_Clay_Cobble_Orange", 2), (bh.QUARTZ_DECO, 1)], "East": [("Rock_Stone_Brick_Mossy", 1)]}
-LAMP_DESIGN = {"North": "marble", "South": "marble", "West": "timber", "East": "timber"}
+BRIGHT = "Rock_Crystal_Yellow_Block"    # the glowing stone let into the paving
+# What each broad street is laid in: the stone worn down its middle, the patches it is mended with, the dark and the pale
+# stone of the bands across it, and the half block of its kerb. Its edges are the hub's own tan stone.
+Paving = namedtuple("Paving", "middle mended dark pale kerb")
+PAVING = {
+    "North": Paving([("Rock_Marble_Cobble", 3), (bh.MARBLE_BRICK, 1)], [(bh.QUARTZ_DECO, 1)], "Rock_Stone_Brick_Smooth",
+                    bh.MARBLE_BRICK, "Rock_Marble_Brick_Half"),
+    "West": Paving([("Soil_Clay_Brick", 3), ("Soil_Clay_Cobble_Orange", 1)], [("Rock_Lime_Cobble", 1)],
+                   "Rock_Stone_Brick", bh.CHALK, "Rock_Chalk_Brick_Half"),
+    "South": Paving([("Rock_Sandstone_White_Cobble", 2), ("Rock_Lime_Brick", 1)],
+                    [("Soil_Clay_Cobble_Orange", 1)], "Soil_Clay_Brick", bh.CHALK, "Rock_Lime_Brick_Half"),
+    "East": Paving([("Rock_Stone_Brick_Smooth", 3), ("Rock_Stone_Brick", 1)], [("Rock_Stone_Brick_Mossy", 1)],
+                   "Rock_Ledge_Brick_Smooth", bh.MARBLE_BRICK, "Rock_Marble_Cobble_Half"),
+}
+EDGE = [(bh.QUARTZ_SMOOTH, 4), (bh.QUARTZ, 2), (bh.QUARTZ_COBBLE, 2)]
 # What stands at each end of each broad street, west or north end first (landings.END_PIECES).
 ENDS = {"West": ("arch", "pavilion"), "East": ("pavilion", "arch"), "North": ("lantern", "great_pot"),
         "South": ("great_pot", "lantern")}
@@ -214,30 +229,116 @@ def way_ground(lot, across, x, z):
 BAND_PAVING = [(bh.QUARTZ_COBBLE, 5), (bh.QUARTZ, 2), ("Soil_Quartzite_Gravel", 1)]
 
 
-def broad_ground(streets, pavers, band, street, x, z):
+def broad_ground(streets, pavers, band, bands, street, x, z):
     t, c = street.coords(x, z)
     away = abs(c + 0.5)
     if away > GUTTER + 1:
         return band(x, 0, z)
     if away > GUTTER:
         return bh.MARBLE_BRICK if one_of(range(9), "gutter", x, 0, z) else "Rock_Marble_Cobble"
+    look = PAVING[street.name]
     for mouth, _ in streets.mouths(street):
         r = math.hypot(t + 0.5 - mouth, c + 0.5)
         if r <= CLEAR:
-            return bh.MARBLE_ORNATE if r < 1 else bh.MARBLE if 2 < r <= 3 else bh.QUARTZ_DECO if r > 3 else bh.CHALK
-    return pavers[street.name](t, c + 0.5)
+            return BRIGHT if r < 1 else look.pale if r <= 2 else landings.INNER[quarter(x, z)][1] if r <= 3 else look.dark
+    laid = bands.get(t)
+    if laid and laid[0] is None:
+        return look.dark
+    stone = laid and laid[0](laid[1], c + 0.5)
+    return {"dark": look.dark, "pale": look.pale, "bright": BRIGHT}[stone] if stone else pavers[street.name](t, c + 0.5)
+
+
+# The bands laid across a way: each (a, u) -> "dark", "pale", "bright" (a glowing stone) or None (the way's own stones), `a`
+# the row, -2 to 2, and `u` the way across from the middle line, -3.5 to 3.5.
+
+
+def round_band(a, u):
+    """A round with a glowing heart between two dark rows."""
+    r = math.hypot(a, u)
+    return "bright" if r < 1 else "pale" if r < 2.2 else "dark" if r < 2.9 or abs(a) == 1 else None
+
+
+def diamond_band(a, u):
+    """A pale diamond as wide as the way in a dark border, a glowing stone at each of its two side points."""
+    d = 2 * abs(a) + abs(u) + 0.5
+    return "bright" if a == 0 and abs(u) == 3.5 else "pale" if d <= 3 else "dark" if d <= 6 else None
+
+
+def line_band(a, u):
+    """A line down the worn middle, glowing where it starts and ends, crossed by a dark row."""
+    if abs(u) < 1:
+        return "bright" if abs(a) == 2 else "pale"
+    return "dark" if a == 0 or abs(u) < 2 else None
+
+
+def chevron_band(a, u):
+    """An arrowhead with a glowing tip, a dark one close behind it."""
+    k = a + 2 - int(abs(u))
+    return ("bright" if abs(u) < 1 else "pale") if k == 0 else "dark" if k == 1 else None
+
+
+def chequer_band(a, u):
+    """Three rows of dark and pale stones, two wide, set like a chequer board."""
+    return None if abs(a) == 2 else ("dark", "pale")[(int(math.floor(u / 2.0)) + a) % 2]
+
+
+BANDS = (round_band, diamond_band, line_band, chevron_band, chequer_band)
+
+
+def bands_across(streets, street):
+    """{t: (its band, the row of it)} of the rows laid across the street's way: under each span one of BANDS, never the
+    one before it again, and either side of each lot's way in a plain dark row, whose band is None."""
+    out = {}
+    for lot in streets.hub.lots:
+        for side, (_, (nx, nz)) in bh.SIDES.items():
+            if lot.id != "Concourse" and side != lot.facing[0]:
+                continue
+            half = streets.hub.spans[lot.size] // 2 + BAND - 1      # out from the lot, over the band of the street there
+            x, z = lot.cx + nx * half, lot.cz + nz * half
+            if streets.part(x, z) == ("broad", street) and nx * street.along_x == 0 and nz * (not street.along_x) == 0:
+                wide = int(math.ceil(WAY[lot.size][2]))
+                middle = street.coords(lot.cx, lot.cz)[0]
+                out.update({middle - wide - 1: (None, 0), middle + wide: (None, 0)})
+    last = None
+    for t in hub_lamps.both_ways(streets, street, hub_lamps.SPANS):
+        last = one_of([b for b in BANDS if b is not last], "span-band", t, 0, street.line + street.along_x)
+        out.update({t + a: (last, a) for a in range(-2, 3) if t + a not in out})
+    return out
+
+
+def gutter_gaps(streets, street, s):
+    """The cells along the street where its gutter on side `s` stays open, with no kerb and no lamp: before the ways in,
+    the lanes, the grates, the squares and the ring road."""
+    out = set()
+    for t in range(streets.hub.lo, streets.hub.hi + 1):
+        x, z = street.cell(t, GUTTER if s > 0 else -1 - GUTTER)
+        if streets.part(x, z)[0] != "broad" or streets.on_way(x, z) \
+                or any(side == s and -MOUTH <= t - mouth < MOUTH for mouth, side in streets.mouths(street)):
+            out.add(t)
+    return out | {t + k for t, side in grate_places(street) if side == s for k in (0, 1)}
+
+
+def kerbs(tiles, streets, street):
+    """The kerb: half blocks down both gutters, where no lamp stands."""
+    for s in (-1, 1):
+        gaps = gutter_gaps(streets, street, s)
+        for t in range(streets.hub.lo, streets.hub.hi + 1):
+            if t not in gaps:
+                x, z = street.cell(t, GUTTER if s > 0 else -1 - GUTTER)
+                tiles.put(x, 1, z, PAVING[street.name].kerb, over=False)
 
 
 def street_tiles(info):
-    """The streets as Tiles, one prefab to each lot's share of them, with `bays` the bays that stand on them and `spans`
-    the marks of the lamps' pairs."""
+    """The streets as Tiles, one prefab to each lot's share of them, with `bays` the bays that stand on them, `lamps` the
+    broad streets' lamps (hub_lamps.Stand) and `spans` the marks of the posts' pairs."""
     import hub_quarters    # here, not above: it draws with this module's map and streets
     streets = Streets()
     quarters = hub_quarters.Quarters(streets)
     tiles = bh.Tiles(info, [(lot.id, lot.floor) for lot in streets.hub.lots], "Streets", below=4, above=60)
     band = patches("band", BAND_PAVING, 3)
-    pavers = {s.name: worn_way("way-" + s.name, [(bh.QUARTZ_SMOOTH, 5), (bh.QUARTZ, 1)],
-                               [(bh.QUARTZ_COBBLE, 4), (bh.QUARTZ, 2), ("Rock_Lime_Cobble", 2)], MENDED[s.name]) for s in streets.broad}
+    pavers = {s.name: worn_way("way-" + s.name, PAVING[s.name].middle, EDGE, PAVING[s.name].mended)
+              for s in streets.broad}
+    bands = {s.name: bands_across(streets, s) for s in streets.broad}
     for lot in streets.hub.lots:
         x0, z0, x1, z1 = lot.floor
         for z in range(z0, z1 + 1):
@@ -251,28 +352,32 @@ def street_tiles(info):
                 elif part == "square":
                     block = landings.square_ground(quarter(x, z), x - what[0], z - what[1], x, z)
                 elif part == "ring":
-                    block = landings.ring_ground(streets, x, z)
+                    block = hub_ring.ground(streets, x, z)
                 elif part == "broad":
-                    block = broad_ground(streets, pavers, band, what, x, z)
+                    block = broad_ground(streets, pavers, band, bands[what.name], what, x, z)
                 else:
                     block = quarters.ground(x, z)
                 tiles.put(x, 0, z, block)
-    tiles.spans = []
+    tiles.spans, tiles.streets = [], streets
+    tiles.bays = plan_bays(streets)
+    tiles.lamps = hub_lamps.plan(sys.modules[__name__], streets, tiles.bays)
+    hub_lamps.draw(sys.modules[__name__], tiles, streets, tiles.lamps)
     for street in streets.broad:
-        lamps(tiles, streets, street)
-        grates(tiles, streets, street)
+        grates(tiles, street)
+        kerbs(tiles, streets, street)
         for mouth, s in streets.mouths(street):
             landings.marker(tiles, street, mouth, s)
-    tiles.bays = plan_bays(streets)
     for x, z, kind in streets.crossings:
         if kind == "square":
             landings.square(tiles, x, z)
     for bay in tiles.bays:
         draw_bay(tiles, streets, bay)
+    draw_sides(tiles, tiles.bays)
     for street in streets.broad:
+        hub_lamps.light_floor(sys.modules[__name__], tiles, streets, street, PAVING[street.name], bands[street.name])
         for sign, name in zip((-1, 1), ENDS[street.name]):
             landings.end(tiles, street, sign, name)
-    landings.ring_road(tiles, streets)
+    hub_ring.draw(tiles, streets)
     quarters.draw(tiles)
     mark_ways(tiles, streets, quarters)
     return tiles
@@ -280,11 +385,6 @@ def street_tiles(info):
 
 # ---------------------------------------------------------------------------------------------------------------
 # Along the broad streets
-
-
-def lamp_places(streets, street):
-    """The cells along the street where a pair of lamps stands."""
-    return sorted(t for n in LAMPS for t in (n, mirrored(n)) if streets.edge(*street.cell(t, 0)) >= RING)
 
 
 def two_lots(streets, street, t):
@@ -297,29 +397,17 @@ def numbered(tiles, thing, lots):
     return "%s_%d" % (stem, 1 + sum(name.rsplit("_", 1)[0] == stem for name in tiles.marks))
 
 
-def lamps(tiles, streets, street):
-    """The street's lamps in facing pairs, each pair marked as one span a line may be hung across."""
-    for n, t in enumerate(lamp_places(streets, street), 1):
-        for s in (-1, 1):
-            f = street.frame(tiles, s, t, t, GUTTER)
-            top = landings.LAMP_POSTS[LAMP_DESIGN[street.name]](f)
-            tiles.mark(numbered(tiles, "Lamp", two_lots(streets, street, t)), f.at(0)[:1] + (1,) + f.at(0)[1:],
-                       f.front, f.box(-1, 1, 0, 1, top, 1))
-        a, b = street.cell(t, -1 - GUTTER), street.cell(t, GUTTER)
-        name = "Street_Span_%s_%d" % (street.name, n)
-        tiles.mark(name, (a[0], 1, a[1]), "E" if street.along_x else "S",
-                   ((a[0], 1, a[1]), (b[0], landings.SPAN_ROW, b[1])))
-        tiles.spans.append(name)
+def grate_places(street):
+    """[(t, s)] of the first cell of each grate in the street's gutters."""
+    return [(t, one_of((-1, 1), "grate-side", t, 0, street.line)) for n in GRATES for t in (n, mirrored(n))]
 
 
-def grates(tiles, streets, street):
-    for n in GRATES:
-        for t in (n, mirrored(n)):
-            s = one_of((-1, 1), "grate-side", t, 0, street.line)
-            for k in (0, 1):
-                x, z = street.cell(t + k, GUTTER if s > 0 else -1 - GUTTER)
-                tiles.put(x, 0, z, bh.IRON_PLATFORM)
-                tiles.put(x, -1, z, bh.GREEN_LIGHT)
+def grates(tiles, street):
+    for t, s in grate_places(street):
+        for k in (0, 1):
+            x, z = street.cell(t + k, GUTTER if s > 0 else -1 - GUTTER)
+            tiles.put(x, 0, z, bh.IRON_PLATFORM)
+            tiles.put(x, -1, z, bh.GREEN_LIGHT)
 
 
 class Bay:
@@ -367,10 +455,10 @@ def _tree_places(kind, bay, lamps_at):
 
 
 def _plan(streets, salt):
-    """One draw of the plan, the bay with the fewest kinds left to it always next, or None when one has none left."""
+    """One draw of the plan, or None when it runs out of kinds."""
     todo = []
     for street in streets.broad:
-        lamps_at = lamp_places(streets, street)
+        lamps_at = hub_lamps.both_ways(streets, street, hub_lamps.SPANS)
         for s in (-1, 1):
             for t0, t1 in streets.bay_room(street, s):
                 for a, b in _cut(t0, t1, "%s/%s/%d/%d" % (salt, street.name, s, t0)):
@@ -382,20 +470,34 @@ def _plan(streets, salt):
                         if weight and places is not None and kind.least <= bay.long <= kind.most:
                             left[name] = (weight, places)
                     todo.append((bay, left))
+    drawn = lay_apart([(bay.middle, {name: (weight, bay.middle, trees) for name, (weight, trees) in left.items()})
+                       for bay, left in todo], salt, BAY_APART + 2)
+    if drawn is None:
+        return None
     plan = []
+    for n, name, (_, _, trees) in drawn:
+        bay = todo[n][0]
+        bay.kind, bay.trees = name, trees
+        plan.append(bay)
+    return sorted(plan, key=lambda b: (min(abs(b.t0), abs(b.t1)), b.street.name, b.s, b.t0))
+
+
+def lay_apart(places, salt, apart):
+    """One draw of what stands at each of `places` [((x, z), {name: (weight, the cell (x, z) it would stand on, ...)})],
+    [(the place's number, name, that name's option)]: by weight, the place with the fewest names left to it always next,
+    none within `apart` blocks of its like, counted from the cells they stand on; None when a place has no name left."""
+    todo, out = [(n, at, dict(left)) for n, (at, left) in enumerate(places)], []
     while todo:
-        n = min(range(len(todo)), key=lambda k: (len(todo[k][1]), k))
-        bay, left = todo.pop(n)
+        n, (x, z), left = todo.pop(min(range(len(todo)), key=lambda k: (len(todo[k][2]), k)))
         if not left:
             return None
-        x, z = bay.middle
-        bay.kind = ck.pick([(name, weight) for name, (weight, _) in left.items()], salt)(x, 0, z)
-        bay.trees = left[bay.kind][1]
-        plan.append(bay)
-        for other, rest in todo:
-            if bay.kind in rest and math.hypot(other.middle[0] - x, other.middle[1] - z) < BAY_APART + 2:
-                del rest[bay.kind]
-    return sorted(plan, key=lambda b: (min(abs(b.t0), abs(b.t1)), b.street.name, b.s, b.t0))
+        name = ck.pick([(name, option[0]) for name, option in left.items()], salt)(x, 0, z)
+        out.append((n, name, left[name]))
+        ax, az = left[name][1]
+        for _, _, rest in todo:
+            if name in rest and math.hypot(rest[name][1][0] - ax, rest[name][1][1] - az) < apart:
+                del rest[name]
+    return out
 
 
 def _cut(t0, t1, salt):
@@ -420,13 +522,20 @@ def _cut(t0, t1, salt):
     return out
 
 
-def draw_bay(tiles, streets, bay):
-    f = bay.street.frame(tiles, bay.s, bay.t0, bay.t1)
+def scene_of(tiles, bay, n):
+    """The Scene of `n` cells from the bay's first cell on."""
+    t0, t1 = (bay.t0, bay.t0 + n - 1) if bay.street.rightward(bay.s) else (bay.t1 - n + 1, bay.t1)
+    f = bay.street.frame(tiles, bay.s, t0, t1)
     x, z = bay.middle
     look = ck.pick(list(zip(QUARTERS, [int(100 * w) for w in leaning(x, z)])), "look")(x, 0, z)
-    lamps_at = lamp_places(streets, bay.street)
-    scene = bays.Scene(f, bay.long, look, "bay%d,%d" % (x, z), bay.trees,
-                       {i for i in range(bay.long) if bay.along(i) in lamps_at})
+    posts = {l.t for l in tiles.lamps if l.street is bay.street and l.s == bay.s}
+    posts |= set(hub_lamps.both_ways(tiles.streets, bay.street, hub_lamps.SPANS))
+    return bays.Scene(f, n, look, "bay%d,%d" % (x, z), bay.trees, {i for i in range(n) if bay.along(i) in posts}, fine=True)
+
+
+def draw_bay(tiles, streets, bay):
+    scene = scene_of(tiles, bay, bay.long)
+    f = scene.f
     bays.KINDS[bay.kind].draw(scene)
     for i in bay.trees:
         at = f.at(i, 0)
@@ -434,11 +543,35 @@ def draw_bay(tiles, streets, bay):
                    (at[0], 1, at[1]), f.front, f.box(i - 3, 0, -2, i + 3, bays.CROWN_TOP, 2))
 
 
+def draw_sides(tiles, plan):
+    """The low side of each bay toward its lot, and of the open cells after it: by weight, never the kind of the bay
+    before it, nor of one across the street from it."""
+    done = []
+    for bay in sorted(plan, key=lambda b: (b.street.name, b.s, b.t0)):
+        ahead = [b.t0 - bay.t1 - 1 if bay.street.rightward(bay.s) else bay.t0 - b.t1 - 1
+                 for b in plan if b.street is bay.street and b.s == bay.s and b is not bay]
+        gap = min([g for g in ahead if g >= 0] or [0])
+        scene = scene_of(tiles, bay, bay.long + (gap if gap < bays.DEEP + 2 else 0))
+        runs = bays.side_runs(scene)
+        if not runs:
+            continue
+        near = {name for b, name in done if b.street is bay.street
+                and (b.s == bay.s and min(abs(b.t0 - bay.t1), abs(bay.t0 - b.t1)) < 8
+                     or b.s != bay.s and b.t0 <= bay.t1 and bay.t0 <= b.t1)}
+        x, z = bay.middle
+        lean = leaning(x, z)
+        name = ck.pick([(n, int(100 * sum(a * w for a, w in zip(lean, side.weights)))) for n, side in bays.SIDES.items()
+                        if n not in near], "side")(x, 0, z)
+        bays.SIDES[name].draw(scene, runs)
+        done.append((bay, name))
+
+
 def mark_ways(tiles, streets, quarters):
     """Where players walk the streets: the way into each lot out to the middle of its street, and the walk round it. On
-    a broad street that walk is its half of the open way, less the outermost cell, where a season may stand something
-    at a lamp's foot; on the ring road the road; on a lane its share of the lane's walk, one box to each stretch of the
-    bend: the first by the walk's own name, the rest numbered from _2."""
+    a broad street that walk is its whole half of the open way, CLEAR cells from the middle line to the gutter, and
+    past a corner it runs to the edge of the lot's floor, the middle of the lane there; on the ring road the road; on a
+    lane its share of the lane's walk, one box to each stretch of the bend: the first by the walk's own name, the rest
+    numbered from _2."""
     for lot in streets.hub.lots:
         x0, z0, x1, z1 = streets.hub.box(lot)
         fx0, fz0, fx1, fz1 = lot.floor
@@ -455,13 +588,16 @@ def mark_ways(tiles, streets, quarters):
         for side, (cell, room) in {"N": ((lot.cx, z0 - 1), z0 - fz0), "S": ((lot.cx, z1 + 1), fz1 - z1),
                                    "W": ((x0 - 1, lot.cz), x0 - fx0), "E": ((x1 + 1, lot.cz), fx1 - x1)}.items():
             part = streets.part(*cell)[0]
-            reach[side] = (HALF - CLEAR + 2, HALF) if part == "broad" else (2, 5) if part == "ring" else (0, LANE_WALK)
-            reach[side] = (min(reach[side][0], room), min(reach[side][1], room), part == "lane")
-        west, east, north, south = (reach[s][1] if reach[s][2] else 0 for s in "WENS")
-        for side, box in (("N", (x0 - west, z0 - reach["N"][1], x1 + east, z0 - reach["N"][0])),
-                          ("S", (x0 - west, z1 + reach["S"][0], x1 + east, z1 + reach["S"][1])),
-                          ("W", (x0 - reach["W"][1], z0 - north, x0 - reach["W"][0], z1 + south)),
-                          ("E", (x1 + reach["E"][0], z0 - north, x1 + reach["E"][1], z1 + south))):
-            for k, (ax, az, bx, bz) in enumerate(quarters.walks(lot, side) if reach[side][2] else [box], 1):
+            reach[side] = (HALF - CLEAR + 1, HALF) if part == "broad" else (2, 5) if part == "ring" else (0, LANE_WALK)
+            reach[side] = (min(reach[side][0], room), min(reach[side][1], room), part, room)
+
+        def past(side, corner):         # how far the walk along `side` runs past the lot's corner on side `corner`
+            _, far, part, room = reach[corner]
+            return 0 if part != "lane" else room if reach[side][2] == "broad" else far
+        for side, box in (("N", (x0 - past("N", "W"), z0 - reach["N"][1], x1 + past("N", "E"), z0 - reach["N"][0])),
+                          ("S", (x0 - past("S", "W"), z1 + reach["S"][0], x1 + past("S", "E"), z1 + reach["S"][1])),
+                          ("W", (x0 - reach["W"][1], z0 - past("W", "N"), x0 - reach["W"][0], z1 + past("W", "S"))),
+                          ("E", (x1 + reach["E"][0], z0 - past("E", "N"), x1 + reach["E"][1], z1 + past("E", "S")))):
+            for k, (ax, az, bx, bz) in enumerate(quarters.walks(lot, side) if reach[side][2] == "lane" else [box], 1):
                 tiles.mark("%s%s_Walk_%s%s" % (ck.WAY, lot.id, side, "_%d" % k if k > 1 else ""), (ax, 1, az), side,
                            ((ax, 1, az), (bx, 3, bz)))

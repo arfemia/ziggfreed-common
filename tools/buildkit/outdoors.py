@@ -1,10 +1,11 @@
-"""What stands outdoors in any place: a way worn down its middle, a leafy crown cut to the room it has, a line hung
-between two posts. Each brings no look of its own: the place names its blocks.
+"""What stands outdoors in any place: a way worn down its middle, a leafy crown cut to the room it has, a branch under it,
+a line hung between two posts. Each brings no look of its own: the place names its blocks.
 """
 import math
 
-from .canvas import pick
+from .canvas import LYING, pick
 from .noise import salted_noise
+from .shapes import one_of
 
 
 def worn_way(salt, middle, edge, repair=None, half=4.0, slab=4):
@@ -26,11 +27,13 @@ def worn_way(salt, middle, edge, repair=None, half=4.0, slab=4):
     return at
 
 
-def crown(cv, middle, reach, leaves, salt, within=None, ragged=0.35):
+def crown(cv, middle, reach, leaves, salt, within=None, ragged=0.35, broken=0.0, tuft=None):
     """A tree's crown round the cell `middle` (x, y, z), `reach` (rx, ry, rz) cells out each way: a lump, not a ball,
     its edge broken in and out by `ragged`, hollow inside where nobody sees, and only in cells still empty. `leaves` is
     a block or a function (x, y, z) -> block; `within(x, y, z)` False leaves a cell out, so a crown over a street keeps
-    off the house behind it. Returns the cells it drew."""
+    off the house behind it. `broken` (0 to 1) is how much of its underside is bitten out or hangs a leaf lower, so it is
+    no flat ceiling to whoever stands under it, and `tuft` a block of loose leaves hung under it here and there. Returns
+    the cells it drew."""
     cx, cy, cz = middle
     rx, ry, rz = reach
     held = set()
@@ -42,13 +45,55 @@ def crown(cv, middle, reach, leaves, salt, within=None, ragged=0.35):
                 if d + (lump - 0.5) * 2 * ragged * min(1.0, d) <= 1 and (within is None or within(cx + x, cy + y, cz + z)):
                     held.add((cx + x, cy + y, cz + z))
     held = _whole(held)
+    if broken:
+        held = _whole(_bitten(held, broken, salt + "/under", within))
     drawn = []
     near = [(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)]
     for x, y, z in sorted(held):
         if cv.get(x, y, z) is None and any((x + a, y + b, z + c) not in held for a, b, c in near):
             cv.put(x, y, z, leaves(x, y, z) if callable(leaves) else leaves)
             drawn.append((x, y, z))
+    if tuft:
+        lows = _lows(drawn)
+        for x, z in sorted(lows):
+            c = (x, lows[x, z] - 1, z)
+            if one_of(range(4), salt + "/tuft", x, 0, z) == 0 and cv.get(*c) is None and (within is None or within(*c)):
+                cv.put(c[0], c[1], c[2], tuft)
+                drawn.append(c)
     return drawn
+
+
+def _lows(cells):
+    """{(x, z): the lowest row} of the columns of `cells`."""
+    lows = {}
+    for x, y, z in cells:
+        lows[x, z] = min(y, lows.get((x, z), y))
+    return lows
+
+
+def _bitten(held, broken, salt, within):
+    """`held` with its lowest leaves changed column by column: up to two gone where others hang over them, or one more
+    under them where `within` has room."""
+    out = set(held)
+    tops = {(x, z): y for x, y, z in sorted(held, key=lambda c: c[1])}
+    for (x, z), low in sorted(_lows(held).items()):
+        luck = one_of(range(100), salt, x, low, z) / 100.0
+        for k, share in ((0, 0.75), (1, 0.4)):
+            if luck < broken * share and low + k < tops[x, z]:
+                out.discard((x, low + k, z))
+        if luck > 1 - broken * 0.15 and (within is None or within(x, low - 1, z)):
+            out.add((x, low - 1, z))
+    return out
+
+
+def bough(cv, x, y, z, step, long, branch):
+    """A branch grown out from the trunk at (x, y, z), `long` cells the way `step` (dx, dz), through empty cells alone and
+    as far as the first that is not. `branch` stands upright unturned. Draw it before the crown that hides its end."""
+    for k in range(1, long + 1):
+        c = (x + step[0] * k, y, z + step[1] * k)
+        if cv.get(*c) is not None:
+            return
+        cv.put(c[0], c[1], c[2], branch, LYING + (1 if step[0] else 0))
 
 
 def _whole(cells):

@@ -1164,7 +1164,8 @@ def build(write=True):
     problems.extend(hk.placement_problems([RESOURCES], hk.district_files(DISTRICTS)))
     for cv in drawn:
         problems.extend(cv.problems)
-        problems.extend(ck.child_problems(cv, roots))
+    for drawing in [cv for cvs in canvases.values() for cv in cvs] + tiles:
+        problems.extend(ck.child_problems(drawing, roots))
     for cv in [cv for cvs in canvases.values() for cv in cvs] + tiles[0].canvases:
         problems.extend(ck.ground_problems(cv, roots))
     for drawing in [cv for cvs in canvases.values() for cv in cvs] + tiles:
