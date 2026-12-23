@@ -36,6 +36,7 @@ import com.ziggfreed.common.damage.onhit.HitWords;
 import com.ziggfreed.common.stats.condition.BoundGrants;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.stats.damage.NativeOutgoing;
+import com.ziggfreed.common.stats.damage.SentOnHits;
 import com.ziggfreed.common.stats.damage.TypedDamageBonusSystem;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.usegate.UseGateDamageSystem;
@@ -60,7 +61,8 @@ import com.ziggfreed.common.util.SafeLog;
  * target with the hit it paid. Both are decided once a hit: a hit of several causes is several damages sharing one
  * source object, and the later ones take the first landing damage's answer ({@code HitNote}, as vanilla's own branch
  * is answered), so an effect it spent still counts for them. A weak spot puts {@link WeakSpots#hitKey} on the hit and
- * shows the attacker the combat text.
+ * shows the attacker the combat text. A hit sent on whole from another ({@link SentOnHits}) is no weak spot and spends
+ * nothing: the hit it came from was asked.
  */
 public final class WeakSpotSystem extends DamageEventSystem {
 
@@ -98,7 +100,7 @@ public final class WeakSpotSystem extends DamageEventSystem {
             @Nonnull CommandBuffer<EntityStore> commandBuffer, @Nonnull Damage damage) {
         try {
             if (!(damage.getSource() instanceof Damage.EntitySource source)
-                    || source.getSourceType() == DamageSourceType.DoT) {
+                    || source.getSourceType() == DamageSourceType.DoT || SentOnHits.whole(damage)) {
                 return;
             }
             Ref<EntityStore> attacker = source.getRef();
@@ -193,7 +195,7 @@ public final class WeakSpotSystem extends DamageEventSystem {
                 double ours = WeakSpots.bonusFraction(points, WeakSpots.ceilingPercent(stats));
                 double factor = WeakSpots.factorOver(ours, paid);
                 if (factor > 1.0) {
-                    damage.setAmount((float) (damage.getAmount() * factor));
+                    SentOnHits.multiply(damage, factor);
                 }
                 damage.putMetaObject(WeakSpots.hitKey(), (float) Math.max(0.0, ours - paid));
                 whole = WeakSpots.wholeFactor(ours, paid);
