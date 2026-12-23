@@ -1,4 +1,4 @@
-"""Read and write Hytale `.prefab.json` files, and the Y-axis turn math the room tools share.
+"""Read and write Hytale `.prefab.json` files, and the Y-axis turn math every builder shares.
 
 Standard library only; run every tool here with `python -I`. Nothing in this module touches the disk except
 `load_json`, `load_lenient_json`, `load_prefab`, `pool_files` and `write_json`.

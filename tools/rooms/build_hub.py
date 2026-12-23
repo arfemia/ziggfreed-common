@@ -4,7 +4,7 @@ as prefabs the hub's generator paints, plus a check that every district's named 
     python -I tools/rooms/build_hub.py [--check]        (from the ziggfreed-common repository root)
 
 The prefabs go to zc-instance's Server/Prefabs/ZiggfreedCommon/Hub/ (Concourse, the pools Scaffold_Large and
-Scaffold_Small, the tiles of Streets and Surroundings), each drawn on a hubkit.Canvas: anchor-relative, front facing
+Scaffold_Small, the tiles of Streets and Surroundings), each drawn on a canvas.Canvas: anchor-relative, front facing
 North (-Z), the lot's centre on the floor's own layer at Y 0, a player walking Y 1. `--check` writes nothing and also
 fails when a prefab on disk is not what this script draws. Pictures: `preview.py hub --out <folder> --png`.
 
@@ -23,30 +23,37 @@ this script; dress_hub.py draws a season's dressing on those names. A new thing 
 The spot check: each district file's Anchors (Server/ZiggfreedCommon/HubDistricts/) must stand on a cell with ground
 under it and two cells of headroom, inside the lot, or the build fails naming the spot (hubkit.spot_problems).
 
-A consumer's district script imports hubkit, the shapes here (column, pillar, tree, balustrade, scatter, patches,
-foundation, planter, niche, drape, stall) and the palette names, draws its own Canvas with its own stamp, and checks its
-own district files with district_problems; mmo-skills' tools/hub/build_hall.py is one.
+What any built place shares (the canvas, the plain shapes, the noise, the pictures) is the build kit, tools/buildkit/. A
+consumer's district script imports that, hubkit, and from here the hub's own pieces (tree, balustrade, foundation,
+planter, niche, drape, stall) and the palette names, draws its own Canvas with its own stamp, and checks its own
+district files with district_problems; mmo-skills' tools/hub/build_hall.py is one.
 """
 import argparse
 import functools
 import math
 import os
 import sys
-import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
-import blockinfo as bi  # noqa: E402
-import gameids  # noqa: E402
 import hubkit as hk  # noqa: E402
 import hublots  # noqa: E402
+from buildkit import blockinfo as bi  # noqa: E402
+from buildkit import canvas as ck  # noqa: E402
+from buildkit import gameids  # noqa: E402
+from buildkit import prefabio as pio  # noqa: E402
+from buildkit.noise import salted_noise  # noqa: E402
+from buildkit.shapes import (clearing, column, keys, loose_path, near_prefab, one_of, outline, patches,  # noqa: E402
+                             pillar, scatter, stand)
 
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 RESOURCES = os.path.join(REPO, "zc-instance", "src", "main", "resources", "Server")
 PREFABS = os.path.join(RESOURCES, "Prefabs", "ZiggfreedCommon", "Hub")
 DISTRICTS = os.path.join(RESOURCES, "ZiggfreedCommon", "HubDistricts")
 SPOTS = os.path.join(HERE, "spots")     # the marks a dressing finds what this script drew by
+STAMP = "tools/rooms/build_hub.py"
+CLEARINGS = "ZiggfreedCommon.Hub.Clearings"     # the folder of the prefabs of air shapes.stand clears a piece with
 
 # ---------------------------------------------------------------------------------------------------------------
 # The palette
@@ -132,28 +139,11 @@ def m(x):
 # Shapes
 
 
-def column(cv, x, z, y0, y1, block, rot=0):
-    for y in range(y0, y1 + 1):
-        cv.put(x, y, z, block, rot)
-
-
-def pillar(cv, x, z, height, base, middle, cap=None, light=None, y=1):
-    """A pillar standing on the floor at Y `y`: its base, middle blocks up to `height`, a cap, and a light on top."""
-    cv.put(x, y, z, base)
-    column(cv, x, z, y + 1, y + height - 1, middle)
-    top = y + height
-    if cap:
-        cv.put(x, top, z, cap)
-        top += 1
-    if light:
-        cv.put(x, top, z, light)
-
-
 def tree(cv, x, z, trunk_height, radius, trunk=TRUNK, leaves=LEAVES, salt="tree", y=1):
     """A rough old tree: a trunk and a lumpy crown, which never overwrites anything already drawn."""
     column(cv, x, z, y, y + trunk_height - 1, trunk)
     cy = y + trunk_height
-    chance = hk.pick([(True, 5), (False, 1)], salt)
+    chance = ck.pick([(True, 5), (False, 1)], salt)
     for dy in range(-radius + 1, radius):
         for dz in range(-radius, radius + 1):
             for dx in range(-radius, radius + 1):
@@ -163,14 +153,6 @@ def tree(cv, x, z, trunk_height, radius, trunk=TRUNK, leaves=LEAVES, salt="tree"
                 c = (x + dx, cy + dy, z + dz)
                 if cv.inside(*c) and c not in cv.cells:
                     cv.put(c[0], c[1], c[2], leaves)
-
-
-def outline(x0, z0, x1, z1):
-    """[(x, z, turn)] round a rectangle, each cell once: `turn` the rotation a wall, fence or rail there needs. Such a
-    piece runs along X unturned and keeps the turn it is drawn with (the game joins them only when a player places
-    one), so the west and east sides' are turned a quarter to run along theirs."""
-    rows = [(x, z, 0) for z in sorted({z0, z1}) for x in range(x0, x1 + 1)]
-    return rows + [(x, z, 1) for x in sorted({x0, x1}) for z in range(z0 + 1, z1)]
 
 
 def balustrade(cv, is_open, posts=()):
@@ -187,40 +169,6 @@ def balustrade(cv, is_open, posts=()):
             cv.put(x, 1, z, MARBLE_WALL, turn)
 
 
-def scatter(cv, x0, z0, x1, z1, options, salt, density, y=1, only_on=None):
-    """Props on the floor at Y `y` over a rectangle, a stable share of the free cells (`density` out of 100)."""
-    roll = hk.pick([(True, density), (False, 100 - density)], salt + "/roll")
-    choose = hk.pick(options, salt)
-    for z in range(min(z0, z1), max(z0, z1) + 1):
-        for x in range(min(x0, x1), max(x0, x1) + 1):
-            if not cv.inside(x, y, z) or (x, y, z) in cv.cells or not roll(x, y, z) or near_prefab(cv, x, z):
-                continue
-            if only_on and cv.get(x, y - 1, z) not in only_on:
-                continue
-            cv.put(x, y, z, choose(x, y, z))
-
-
-def near_prefab(cv, x, z, margin=1):
-    """Does a prefab `cv` spawns stand over the column (x, z) (its footprint, `margin` wider)? Moss and flowers
-    leave its footing alone, so a spawned prefab never lands on them."""
-    for (cx, _, cz), (key, turns) in cv.children.items():
-        b = hk.child_bounds(prefab_roots(), key, turns)
-        if b and cx + b[0][0] - margin <= x <= cx + b[1][0] + margin \
-                and cz + b[0][2] - margin <= z <= cz + b[1][2] + margin:
-            return True
-    return False
-
-
-def patches(salt, options, size=5):
-    """A block per cell that changes in patches about `size` blocks across, not cell by cell."""
-    chooser = hk.pick(options, salt)
-
-    def at(x, y, z):
-        return chooser(x // size, 0, z // size) if hk.pick([(True, 3), (False, 1)], salt + "/keep")(x, y, z) \
-            else chooser(x, y, z)
-    return at
-
-
 def foundation(cv, block=QUARTZ, core=STONE):
     """Stone under the lot's paving, stepping in as it goes down, so its edge reads as built ground from below."""
     lo, hi = cv.lo, cv.hi
@@ -231,12 +179,8 @@ def foundation(cv, block=QUARTZ, core=STONE):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# The game's own prefabs, placed whole by marker (hubkit.spawn): the hub's painter writes each where its marker
+# The game's own prefabs, placed whole by marker (canvas.Canvas.spawn): the hub's painter writes each where its marker
 # stands, so a vanilla tree costs one cell here. Every key is checked against the installed game by the build.
-
-
-def keys(fmt, numbers):
-    return tuple(fmt % n for n in numbers)
 
 
 LAMP_POSTS = keys("Npc.Kweebec.Oak.Lampposts.Kweebec_Oak_Lampposts_%03d", (1, 3, 5, 7, 9))
@@ -266,69 +210,21 @@ MESAS = keys("Rock_Formations.Pillars.Marble.Large.Pillars_Marble_Large_Pillar_%
 
 @functools.lru_cache(maxsize=None)
 def prefab_roots():
-    """The Server/Prefabs folders a marker's key resolves in: the game's own (its shared source) first, as hubkit's
-    checks read them, then CommonLib's."""
+    """The Server/Prefabs folders a marker's key resolves in: the game's own (its shared source) first, as the
+    canvas's checks read them, then CommonLib's."""
     return [os.path.join(bi.vanilla_server(HERE), "Prefabs"), os.path.join(RESOURCES, "Prefabs")]
 
 
-def one_of(options, salt, x, y, z):
-    """One of `options`, the same on every run for the same salt and place."""
-    return hk.pick([(o, 1) for o in options], salt)(x, y, z)
-
-
-LOOSE_PATH = ("Soil_Pathway", "Soil_Gravel")     # the path a piece brings to drape over a slope
-CLEARINGS = "Clearings"                          # the folder of the prefabs `stand` clears it with
-
-
-def loose_path(key):
-    """The cells of the game's prefab `key`, from its anchor, that hold loose path above its own ground row. The game's
-    world generator lays such path only where there is soil already (the Mask round Houses_Small and Houses_Large), but
-    a marker paints every row, which would leave it standing as a bank before the door."""
-    roots = prefab_roots()
-    ground = hk.ground_row(roots, key)
-    return sorted(c for c, b in hk.child_cells(roots, key, (0, 0, 0), 0).items()
-                  if b and b[0] in LOOSE_PATH and c[1] > ground)
-
-
-def clearing(info, key):
-    """The prefab of air that clears the loose path of the game's prefab `key`, drawn from the game's own file: one cell
-    of air for each cell of `loose_path`, seen from the marker `stand` puts over the piece's own."""
-    over = hk.free_row_over(prefab_roots(), key)
-    cells = [(x, y - over, z) for x, y, z in loose_path(key)]
-    reach = max(max(abs(v) for v in c) for c in cells)
-    cv = hk.Canvas(info, 0, key.split(".")[-1], below=reach, above=reach, bounds=(-reach, -reach, reach, reach),
-                   compact=True)
-    for c in cells:
-        cv.clear(*c)
-    return cv
-
-
-def clearing_key(key):
-    return "ZiggfreedCommon.Hub.%s.%s" % (CLEARINGS, key.split(".")[-1])
-
-
-def stand(cv, x, z, key, turns=0, y=0):
-    """The game's prefab `key` standing on the floor whose blocks are in row `y`, its anchor's column on (x, z): its
-    own ground row (hubkit.ground_row) lies in that row whatever row its anchor is in, so no caller types a height.
-
-    A piece with loose path above its ground takes a second marker, for the prefab of air that clears it (`clearing`,
-    which `build` writes for every such piece a canvas of this script spawns). It must be painted after the piece. The
-    painter expands markers in the order the engine's buffer lists them, which within one column is bottom to top
-    (PrefabBuffer.buildColumn; between columns it is a hash order, no order at all), so it stands in the piece's own
-    column, in the first row over its marker the piece leaves empty."""
-    roots = prefab_roots()
-    at = y - hk.ground_row(roots, key)
-    done = cv.spawn(x, at, z, key, turns)
-    if done and loose_path(key):
-        cv.spawn(x, at + hk.free_row_over(roots, key), z, clearing_key(key), turns)
-    return done
+def hub_stand(cv, x, z, key, turns=0, y=0):
+    """shapes.stand with the hub's prefab folders and its clearings, which `build` writes."""
+    return stand(cv, prefab_roots(), CLEARINGS, x, z, key, turns, y)
 
 
 def vanilla(cv, x, y, z, options, salt, turns=None):
-    """One of the game's prefabs from `options`, standing (`stand`) on the floor in row `y` at (x, z), picked and
+    """One of the game's prefabs from `options`, standing (`hub_stand`) on the floor in row `y` at (x, z), picked and
     turned the same way on every run."""
     t = one_of((0, 1, 2, 3), salt + "/turn", x, y, z) if turns is None else turns
-    return stand(cv, x, z, one_of(options, salt, x, y, z), t, y)
+    return hub_stand(cv, x, z, one_of(options, salt, x, y, z), t, y)
 
 
 def corner(x, z):
@@ -338,10 +234,10 @@ def corner(x, z):
 
 def spawned_box(cv, x, z):
     """The box, for a mark, of what the prefabs standing in the column (x, z) paint."""
-    boxes = [tuple(tuple(p + o for p, o in zip(at, end)) for end in hk.child_bounds(prefab_roots(), key, turns))
+    boxes = [tuple(tuple(p + o for p, o in zip(at, end)) for end in ck.child_bounds(prefab_roots(), key, turns))
              for at, (key, turns) in cv.children.items()
-             if (at[0], at[2]) == (x, z) and hk.child_bounds(prefab_roots(), key, turns)]
-    return hk.pio.union_bounds(boxes)
+             if (at[0], at[2]) == (x, z) and ck.child_bounds(prefab_roots(), key, turns)]
+    return pio.union_bounds(boxes)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -402,10 +298,10 @@ def stall(cv, axis, front, a0, a1, toward, cloth, y=1, height=3, depth=1):
                 column(cv, x, z, y, top + d - 1, TRUNK)
         for a in range(a0, a1 + 1):
             x, z = at(a, d)
-            cv.put(x, top + d, z, roof, hk.facing(toward))
+            cv.put(x, top + d, z, roof, ck.facing(toward))
     for a in range(a0 + 1, a1):
         x, z = at(a)
-        cv.put(x, top - 1, z, roof + "_Flap", hk.facing(OPPOSITE[toward]))
+        cv.put(x, top - 1, z, roof + "_Flap", ck.facing(OPPOSITE[toward]))
 
 
 def drape(cv, axis, line, a0, a1, y0, y1, cloth, trim="Yellow"):
@@ -426,7 +322,7 @@ def drape(cv, axis, line, a0, a1, y0, y1, cloth, trim="Yellow"):
 
 
 def concourse(info):
-    cv = hk.Canvas(info, 64, "Concourse", below=4)
+    cv = ck.Canvas(info, 64, "Concourse", STAMP, below=4)
     lo, hi = cv.lo, cv.hi  # -32, 31
 
     def ground(x, y, z):
@@ -477,14 +373,14 @@ def concourse(info):
     moss(cv)
     for name, x0, z0, x1, z1 in (("North", -4, lo, 3, 0), ("South", -4, 0, 3, hi), ("West", lo, -4, 0, 3),
                                  ("East", 0, -4, hi, 3)):
-        cv.mark(hk.WAY + "Avenue_" + name, ((x0 + x1) // 2, 1, (z0 + z1) // 2), name[0], ((x0, 1, z0), (x1, 3, z1)))
+        cv.mark(ck.WAY + "Avenue_" + name, ((x0 + x1) // 2, 1, (z0 + z1) // 2), name[0], ((x0, 1, z0), (x1, 3, z1)))
     return cv
 
 
 def landing(cv):
     """The arrival: void crystal in the floor where players land, the rose round it, crystals on the diagonals and a
     ring of eight lantern pillars just outside, open along the avenues."""
-    crystals = hk.pick(VOID_CRYSTALS, "rose")
+    crystals = ck.pick(VOID_CRYSTALS, "rose")
     for x, z in ((4, 4), (m(4), 4), (4, m(4)), (m(4), m(4))):
         cv.put(x, 1, z, MARBLE_DECO)
         cv.put(x, 2, z, crystals(x, 2, z))
@@ -553,7 +449,7 @@ def garden(cv, sx, sz):
     salt = "garden%d%d" % (sx, sz)
     if (sx, sz) == (1, -1):
         vanilla(cv, cx + 1, 0, cz - 1, FOUNTAIN, salt, turns=0)
-        scatter(cv, cx - 8, cz - 8, cx + 8, cz + 8, FLOWERS, salt + "f", 25, only_on=(GRASS,))
+        scatter(cv, prefab_roots(), cx - 8, cz - 8, cx + 8, cz + 8, FLOWERS, salt + "f", 25, only_on=(GRASS,))
         return
     vanilla(cv, cx - sx, 0, cz - sz, BEECHES, salt)
     cv.mark("Garden_Tree_" + corner(cx, cz), (cx - sx, 1, cz - sz), "S" if cz < 0 else "N",
@@ -562,10 +458,10 @@ def garden(cv, sx, sz):
     cv.put(cx - sx * 2, 1, cz + sz * 3, KWEEBEC_LANTERN, over=False)
     cv.put(cx + sx * 3, 1, cz - sz * 2, KWEEBEC_LANTERN, over=False)
     if (sx, sz) == (-1, 1):
-        cv.put(cx + sx * 2, 1, cz - sz * 4, STATUE, hk.facing("N"), over=False)
-    crystals = hk.pick(VOID_CRYSTALS, salt + "c")
+        cv.put(cx + sx * 2, 1, cz - sz * 4, STATUE, ck.facing("N"), over=False)
+    crystals = ck.pick(VOID_CRYSTALS, salt + "c")
     cv.put(cx - sx * 4, 1, cz + sz * 1, crystals(cx, 1, cz), over=False)
-    scatter(cv, cx - 8, cz - 8, cx + 8, cz + 8, FLOWERS, salt + "f", 40, only_on=(GRASS,))
+    scatter(cv, prefab_roots(), cx - 8, cz - 8, cx + 8, cz + 8, FLOWERS, salt + "f", 40, only_on=(GRASS,))
 
 
 def planter(cv, x, z, salt, height=4, radius=2):
@@ -610,14 +506,14 @@ def map_board(cv):
         pillar(cv, x, z, 3, MARBLE_PILLAR_BASE, MARBLE_PILLAR)
     cv.fill(x0 + 1, 1, z, x0 + 3, 1, z, MARBLE_DECO)
     for x in range(x0 + 1, x0 + 4):
-        cv.put(x, 2, z, MAP_BOARD, hk.facing("S"))
+        cv.put(x, 2, z, MAP_BOARD, ck.facing("S"))
     cv.fill(x0, 3, z, x0 + 4, 3, z, MARBLE_ORNATE)
     cv.put(x0 + 2, 4, z, LANTERN)
     cv.mark("Map_Board", (x0 + 2, 1, z), "S", ((x0, 1, z), (x0 + 4, 4, z)))
     cv.put(x0 + 5, 1, z + 1, MARBLE_DECO)
-    cv.put(x0 + 5, 2, z + 1, LORE_WELCOME, hk.facing("S"))
+    cv.put(x0 + 5, 2, z + 1, LORE_WELCOME, ck.facing("S"))
     cv.put(m(x0 + 2), 1, z, MARBLE_ORNATE)
-    cv.put(m(x0 + 2), 2, z, STATUE, hk.facing("S"))
+    cv.put(m(x0 + 2), 2, z, STATUE, ck.facing("S"))
 
 
 def niche(cv, cx, cz, wall, trim, roof):
@@ -642,8 +538,8 @@ def temple_door(cv):
     cx, cz = m(15), m(15)
     niche(cv, cx, cz, MARBLE_BRICK, MARBLE_ORNATE, MARBLE_HALF)
     cv.fill(cx - 2, 0, cz - 2, cx + 2, 0, cz + 2, MARBLE_ORNATE)
-    cv.put(cx, 1, cz - 1, DOOR_TEMPLE, hk.facing("S"))
-    cv.put(cx - 1, 3, cz - 2, "Goblin_Painting_ForgottenTemple", hk.facing("S"))
+    cv.put(cx, 1, cz - 1, DOOR_TEMPLE, ck.facing("S"))
+    cv.put(cx - 1, 3, cz - 2, "Goblin_Painting_ForgottenTemple", ck.facing("S"))
     for x in (cx - 4, cx + 4):
         cv.put(x, 1, cz + 2, BRAZIER)
     cv.put(cx, 7, cz - 1, LANTERN)
@@ -658,8 +554,8 @@ def overworld_door(cv):
     cx, cz = 15 - 1, m(15)
     niche(cv, cx, cz, IRON, IRON_ORNATE, IRON_HALF)
     cv.fill(cx - 2, 0, cz - 2, cx + 2, 0, cz + 2, IRON_SMOOTH)
-    cv.put(cx, 1, cz - 1, DOOR_OVERWORLD, hk.facing("S"))
-    cv.put(cx - 1, 3, cz - 2, "Goblin_Painting_Portal", hk.facing("S"))
+    cv.put(cx, 1, cz - 1, DOOR_OVERWORLD, ck.facing("S"))
+    cv.put(cx - 1, 3, cz - 2, "Goblin_Painting_Portal", ck.facing("S"))
     for x in (cx - 4, cx + 4):
         cv.put(x, 1, cz + 2, GOBLIN_BRAZIER)
     column(cv, cx + 4, cz - 3, 1, 8, PIPE_GLOWY)
@@ -681,7 +577,7 @@ def notice_boards(cv):
         cv.put(x0 + 2, 4, z, LANTERN)
         cv.put(x0 + 3, 4, z, LANTERN)
         cv.mark("Notice_Board_" + ("West" if x0 < 0 else "East"), (x0 + 2, 1, z), "N", ((x0, 1, z), (x0 + 5, 4, z)))
-        cv.put(x0 + 2, 1, z - 3, BENCH, hk.facing("S"))
+        cv.put(x0 + 2, 1, z - 3, BENCH, ck.facing("S"))
 
 
 def construction_corner(cv):
@@ -708,11 +604,11 @@ def construction_corner(cv):
     cv.put(x0 + 10, 2, z0 + 2, CRATE)
     cv.put(x0 + 11, 1, z0 + 4, SCRAP)
     cv.put(x0 - 1, 1, z0 + 1, SCRAP)
-    rubble = hk.pick(RUBBLE, "concourse-site")
+    rubble = ck.pick(RUBBLE, "concourse-site")
     for x, z in ((x0 + 2, z0 + 5), (x0 + 7, z0 + 4), (x0 - 1, z0 + 2)):
         cv.put(x, 1, z, rubble(x, 1, z))
     cv.put(x0 - 2, 1, z0 + 3, GOBLIN_TABLE)
-    cv.put(x0 - 2, 2, z0 + 3, LORE_WORK_ORDER, hk.facing("W"))
+    cv.put(x0 - 2, 2, z0 + 3, LORE_WORK_ORDER, ck.facing("W"))
     cv.put(x0 - 2, 2, z0 + 4, GOBLIN_CANDLE)
     cv.put(x0 - 3, 1, z0 + 3, GOBLIN_STOOL)
     stall(cv, "z", x0 - 3, z0 + 2, z0 + 5, "W", "Leather", depth=2)
@@ -722,19 +618,19 @@ def kweebec_corner(cv):
     """The Kweebecs' bit of the old garden, north-west: a pot, a lantern and their note on its stand."""
     x, z = m(20), m(21)
     cv.put(x, 1, z, MARBLE_DECO, over=False)
-    cv.put(x, 2, z, LORE_KWEEBEC, hk.facing("E"))
+    cv.put(x, 2, z, LORE_KWEEBEC, ck.facing("E"))
     cv.put(x - 1, 1, z, TEMPLE_POT, over=False)
     cv.put(x, 1, z + 1, KWEEBEC_LANTERN, over=False)
 
 
 def moss(cv):
     """Moss creeping over the paving's outer half, never on the avenues."""
-    patch = hk.pick([(MOSS_RUG, 1), (None, 11)], "moss")
+    patch = ck.pick([(MOSS_RUG, 1), (None, 11)], "moss")
     for z in range(cv.lo + 1, cv.hi):
         for x in range(cv.lo + 1, cv.hi):
             r = max(abs(x + 0.5), abs(z + 0.5))
             if 14 <= r <= 28 and (x, 1, z) not in cv.cells and cv.get(x, 0, z) == MARBLE \
-                    and not near_prefab(cv, x, z):
+                    and not near_prefab(cv, prefab_roots(), x, z):
                 b = patch(x, 1, z)
                 if b:
                     cv.put(x, 1, z, b)
@@ -789,7 +685,7 @@ def hedge(cv, inset, gap):
 def building_sign(cv, x, z):
     """The sign every unbuilt lot has at its way in (something new opens there soon), a goblin brazier across the path
     from it to light it."""
-    cv.put(x, 1, z, SIGN_BUILDING, hk.facing("N"))
+    cv.put(x, 1, z, SIGN_BUILDING, ck.facing("N"))
     cv.put(m(x), 1, z, IRON)
     cv.put(m(x), 2, z, GOBLIN_BRAZIER)
 
@@ -826,7 +722,7 @@ def yard(cv, x0, z0, salt):
     cv.put(x0 + 2, 1, z0 + 3, BARREL)
     cv.put(x0 + 1, 2, z0 + 3, CRATE)
     cv.put(x0 + 3, 1, z0 + 3, SACK)
-    scatter(cv, x0 - 2, z0 - 2, x0 + 6, z0 + 5, RUBBLE + [(SCRAP, 1)], salt, 12)
+    scatter(cv, prefab_roots(), x0 - 2, z0 - 2, x0 + 6, z0 + 5, RUBBLE + [(SCRAP, 1)], salt, 12)
 
 
 def site_office(cv, x0, z0):
@@ -855,10 +751,10 @@ def builders_pipe(cv, ground=QUARTZ):
 
 def large_site(info, number, soil=SITE_GROUND, path_depth=18):
     """A large unbuilt lot begun: its ground, the way in, the sign, two braziers and the builder's pipe."""
-    cv = hk.Canvas(info, hk.SPANS["Large"], "Scaffold_Large_%03d" % number, below=4)
+    cv = ck.Canvas(info, hk.SPANS["Large"], "Scaffold_Large_%03d" % number, STAMP, below=4)
     site(cv, "large%d" % number, 6, path_depth, soil)
     builders_pipe(cv)
-    cv.put(5, 1, cv.lo + 3, SIGN_BUILDING, hk.facing("N"))
+    cv.put(5, 1, cv.lo + 3, SIGN_BUILDING, ck.facing("N"))
     for x in (m(6), 6):
         column(cv, x, cv.lo + 2, 1, 2, IRON)
         cv.put(x, 3, cv.lo + 2, GOBLIN_BRAZIER)
@@ -945,7 +841,8 @@ def rising_theatre(info):
     for x, z in ((-23, -20), (-24, 25)):
         vanilla(cv, x, 0, z, BEECHES, "theatre-tree")
     hedge(cv, 1, 14)
-    scatter(cv, cv.lo + 2, cv.lo + 2, cv.hi - 2, cv.hi - 2, FLOWERS, "theatre-flowers", 16, only_on=(GRASS,))
+    scatter(cv, prefab_roots(), cv.lo + 2, cv.lo + 2, cv.hi - 2, cv.hi - 2, FLOWERS, "theatre-flowers", 16,
+            only_on=(GRASS,))
     return cv
 
 
@@ -955,9 +852,9 @@ def rising_quarter(info):
     cv = large_site(info, 3, GREEN_GROUND, 22)
     cv.fill(-3, 0, -10, 2, 0, 12, QUARTZ_COBBLE)
     cv.fill(-10, 0, -9, 9, 0, -7, QUARTZ_COBBLE)
-    stand(cv, -19, 2, HOUSES_LARGE[0], 3)
-    stand(cv, 19, 4, HOUSES_LARGE[1], 1)
-    stand(cv, 0, 18, FLOWERBED[0], 0)
+    hub_stand(cv, -19, 2, HOUSES_LARGE[0], 3)
+    hub_stand(cv, 19, 4, HOUSES_LARGE[1], 1)
+    hub_stand(cv, 0, 18, FLOWERBED[0], 0)
     scaffold_tower(cv, 27, -9, 9, (4, 8))
     scaffold_tower(cv, -11, 14, 7, (4,))
     timber_frame(cv, 12, 18, 24, 27, 5)
@@ -965,20 +862,21 @@ def rising_quarter(info):
     stall(cv, "x", -20, -26, -20, "N", "Orange", depth=2)
     cv.fill(-25, 1, -21, -22, 1, -21, CRATE)
     cv.put(-20, 1, -21, BARREL, over=False)
-    stand(cv, -15, -22, CART[0], 0)
+    hub_stand(cv, -15, -22, CART[0], 0)
     yard(cv, 20, -25, "quarter-yard")
     for x, z in ((-22, 24), (12, -20)):
         vanilla(cv, x, 0, z, YOUNG_BEECHES, "quarter-tree")
     for x, z in ((-6, -4), (5, 8)):
         lamp_post(cv, x, z, "quarter-lamp")
     hedge(cv, 1, 14)
-    scatter(cv, cv.lo + 2, cv.lo + 2, cv.hi - 2, cv.hi - 2, FLOWERS, "quarter-flowers", 14, only_on=(GRASS,))
+    scatter(cv, prefab_roots(), cv.lo + 2, cv.lo + 2, cv.hi - 2, cv.hi - 2, FLOWERS, "quarter-flowers", 14,
+            only_on=(GRASS,))
     return cv
 
 
 def small_site(info, number, soil=GREEN_GROUND, path_depth=6):
     """A small unbuilt lot begun: its ground, the way in and the sign."""
-    cv = hk.Canvas(info, hk.SPANS["Small"], "Scaffold_Small_%03d" % number, below=3)
+    cv = ck.Canvas(info, hk.SPANS["Small"], "Scaffold_Small_%03d" % number, STAMP, below=3)
     site(cv, "small%d" % number, 4, path_depth, soil)
     building_sign(cv, 3, cv.lo + 2)
     return cv
@@ -1018,7 +916,7 @@ def plot_frame(info):
     for x, y, block in ((3, 1, CRATE), (3, 2, CRATE), (4, 1, BARREL), (2, 1, IRON_STACK)):
         cv.put(x, y, fz0 + 2, block)
     cv.put(-3, 1, 0, SCRAP)
-    rubble = hk.pick(RUBBLE, "small")
+    rubble = ck.pick(RUBBLE, "small")
     for x, z in ((8, 6), (-9, -2), (8, -3)):
         cv.put(x, 1, z, rubble(x, 1, z))
     fence(cv, 1, 8)
@@ -1028,13 +926,14 @@ def plot_frame(info):
 def plot_cottage(info):
     """A house almost done: one of the Enkindled's cottages (the game's own), a scaffold tower still at its side."""
     cv = small_site(info, 2)
-    stand(cv, -2, 1, HOUSES_SMALL[0], 0)
+    hub_stand(cv, -2, 1, HOUSES_SMALL[0], 0)
     scaffold_tower(cv, 6, 2, 8, (4, 7))
     cv.put(8, 1, 7, CRATE)
     cv.put(9, 1, 7, BARREL)
     cv.put(7, 1, -3, SACK)
     hedge(cv, 0, 8)
-    scatter(cv, cv.lo + 1, cv.lo + 1, cv.hi - 1, cv.hi - 1, FLOWERS, "cottage-flowers", 30, only_on=(GRASS,))
+    scatter(cv, prefab_roots(), cv.lo + 1, cv.lo + 1, cv.hi - 1, cv.hi - 1, FLOWERS, "cottage-flowers", 30,
+            only_on=(GRASS,))
     return cv
 
 
@@ -1046,13 +945,14 @@ def plot_garden(info):
     for x, z, _ in outline(-6, -4, 5, 7):
         cv.put(x, 0, z, QUARTZ_COBBLE)
     cv.fill(-2, 0, cv.lo, 1, 0, -5, QUARTZ_COBBLE)
-    stand(cv, 0, 2, FLOWERBED[0], 0)
+    hub_stand(cv, 0, 2, FLOWERBED[0], 0)
     for x, z in ((-9, -6), (8, -6), (-9, 9), (8, 9)):
         tree(cv, x, z, 5, 3, BEECH_TRUNK, BEECH_LEAVES, "garden-tree%d,%d" % (x, z))
-    cv.put(-9, 1, 2, BENCH, hk.facing("E"))
-    cv.put(8, 1, 2, BENCH, hk.facing("W"))
+    cv.put(-9, 1, 2, BENCH, ck.facing("E"))
+    cv.put(8, 1, 2, BENCH, ck.facing("W"))
     hedge(cv, 0, 8)
-    scatter(cv, cv.lo + 1, cv.lo + 1, cv.hi - 1, cv.hi - 1, FLOWERS, "garden-flowers", 34, only_on=(GRASS,))
+    scatter(cv, prefab_roots(), cv.lo + 1, cv.lo + 1, cv.hi - 1, cv.hi - 1, FLOWERS, "garden-flowers", 34,
+            only_on=(GRASS,))
     return cv
 
 
@@ -1062,7 +962,7 @@ def plot_market(info):
     for (x0, x1, z), cloth in (((-10, -5, 0), "Red"), ((4, 9, 0), "Blue"), ((-4, 3, 8), "Yellow")):
         stall(cv, "x", z, x0, x1, "N", cloth, depth=2)
         cv.fill(x0 + 1, 1, z + 1, x1 - 1, 1, z + 1, lambda x, y, zz: (CRATE, BARREL, SACK, CRATE)[x % 4])
-    stand(cv, -8, 7, CART[0], 1)
+    hub_stand(cv, -8, 7, CART[0], 1)
     cv.put(8, 1, 8, CRATE)
     cv.put(9, 1, 8, CRATE)
     cv.put(9, 2, 8, CRATE)
@@ -1076,19 +976,19 @@ def plot_grove(info):
     """A plot still wild: a great beech, a ring of the Kweebecs' stools, a mossy boulder, ferns."""
     cv = small_site(info, 5, GREEN_GROUND, 8)
     vanilla(cv, 3, 0, 4, BEECHES, "grove-tree", turns=0)
-    stand(cv, -7, 1, KWEEBEC_SEATS[0], 0)
+    hub_stand(cv, -7, 1, KWEEBEC_SEATS[0], 0)
     vanilla(cv, -8, 0, 8, MOSSY_STONES, "grove-stone")
     cv.put(-4, 1, -4, KWEEBEC_LANTERN)
     cv.put(8, 1, -5, KWEEBEC_LANTERN)
-    scatter(cv, cv.lo + 1, cv.lo + 1, cv.hi - 1, cv.hi - 1, FLOWERS + [("Plant_Fern", 4)], "grove-flowers", 40,
-            only_on=(GRASS,))
+    scatter(cv, prefab_roots(), cv.lo + 1, cv.lo + 1, cv.hi - 1, cv.hi - 1, FLOWERS + [("Plant_Fern", 4)],
+            "grove-flowers", 40, only_on=(GRASS,))
     return cv
 
 
 def plot_store(info):
     """The builders' store: a stone granary (the Enkindled's) between scaffold towers, stock stacked before it."""
     cv = small_site(info, 6, SITE_GROUND)
-    stand(cv, 0, 4, GRANARY[0], 0)
+    hub_stand(cv, 0, 4, GRANARY[0], 0)
     scaffold_tower(cv, -9, 2, 7, (3, 6))
     yard(cv, 5, -6, "store-yard")
     cv.fill(-10, 1, -6, -8, 1, -5, "Wood_Beech_Trunk", 0)
@@ -1222,10 +1122,11 @@ def street_tiles(info):
         for along, other in ((z, (x + 1, z)), (x, (x, z + 1))):
             if other in ground and streets.lot(*other) is not streets.lot(x, z) and along % 8 == 4:
                 median(tiles, streets, x, z, along)
-    roll = hk.pick([(True, 34), (False, 66)], "verge-roll")
-    plants = hk.pick(FLOWERS, "verge")
+    roll = ck.pick([(True, 34), (False, 66)], "verge-roll")
+    plants = ck.pick(FLOWERS, "verge")
     for (x, z), block in sorted(ground.items()):
-        if block == GRASS and roll(x, 1, z) and tiles.get(x, 1, z) is None and not near_prefab(tiles, x, z, 0):
+        if block == GRASS and roll(x, 1, z) and tiles.get(x, 1, z) is None \
+                and not near_prefab(tiles, prefab_roots(), x, z, 0):
             tiles.put(x, 1, z, plants(x, 1, z))
     mark_ways(tiles, streets)
     return tiles
@@ -1242,7 +1143,7 @@ def mark_ways(tiles, streets):
                 continue
             near = (lot.cx if ax else x1 + 1 if nx > 0 else x0 - 1, lot.cz if az else z1 + 1 if nz > 0 else z0 - 1)
             far = (lot.cx if ax else fx1 if nx > 0 else fx0, lot.cz if az else fz1 if nz > 0 else fz0)
-            tiles.mark("%s%s_%s" % (hk.WAY, lot.id, side), (near[0], 1, near[1]), side,
+            tiles.mark("%s%s_%s" % (ck.WAY, lot.id, side), (near[0], 1, near[1]), side,
                        ((near[0] - half * ax, 1, near[1] - half * az),
                         (far[0] + (half - 1) * ax, 3, far[1] + (half - 1) * az)))
         for side, box in (("N", (x0 - WALK, z0 - WALK, x1 + WALK, z0 - KERB)),
@@ -1250,7 +1151,7 @@ def mark_ways(tiles, streets):
                           ("W", (x0 - WALK, z0 - WALK, x0 - KERB, z1 + WALK)),
                           ("E", (x1 + KERB, z0 - WALK, x1 + WALK, z1 + WALK))):
             box = max(box[0], fx0), max(box[1], fz0), min(box[2], fx1), min(box[3], fz1)
-            tiles.mark("%s%s_Walk_%s" % (hk.WAY, lot.id, side), (box[0], 1, box[1]), side,
+            tiles.mark("%s%s_Walk_%s" % (ck.WAY, lot.id, side), (box[0], 1, box[1]), side,
                        ((box[0], 1, box[1]), (box[2], 3, box[3])))
 
 
@@ -1289,9 +1190,9 @@ def median(tiles, streets, x, z, along):
 def square(tiles, x, z):
     """A corner of the Concourse's own crossing: the Enkindled's fountain, or their flower bed with benches."""
     if x * z < 0:
-        stand(tiles, x, z, FOUNTAIN[0], 0)
+        hub_stand(tiles, x, z, FOUNTAIN[0], 0)
     else:
-        stand(tiles, x, z, FLOWERBED[0], 0)
+        hub_stand(tiles, x, z, FLOWERBED[0], 0)
     for dx, dz in ((-6, -6), (5, -6), (-6, 5), (5, 5)):
         lamp = (x + dx, z + dz)
         tiles.put(lamp[0], 1, lamp[1], MARBLE_ORNATE)
@@ -1310,9 +1211,9 @@ def green(tiles, x, z):
                     tiles.put(x + dx, 0, z + dz, GRASS)
         vanilla(tiles, x, 0, z, OAKS, "green-oak")
         return
-    stand(tiles, x - 4, z - 1, STALLS[0], 0)
-    stand(tiles, x + 3, z + 1, STALLS[1], 2)
-    stand(tiles, x - 1, z + 5, CART[0], 1)
+    hub_stand(tiles, x - 4, z - 1, STALLS[0], 0)
+    hub_stand(tiles, x + 3, z + 1, STALLS[1], 2)
+    hub_stand(tiles, x - 1, z + 5, CART[0], 1)
 
 
 def street_corner(tiles, x, z):
@@ -1380,7 +1281,7 @@ class Tiles:
 
     def __init__(self, info, rects, folder, below, above):
         self.folder = folder
-        self.canvases = [hk.Canvas(info, 0, "%s_%s" % (folder, name), below=below, above=above, bounds=rect,
+        self.canvases = [ck.Canvas(info, 0, "%s_%s" % (folder, name), STAMP, below=below, above=above, bounds=rect,
                                    compact=True) for name, rect in rects]
         self.names = [name for name, _ in rects]
         self.rect = tuple(f(r[i] for _, r in rects) for f, i in ((min, 0), (min, 1), (max, 2), (max, 3)))
@@ -1388,16 +1289,16 @@ class Tiles:
         self.marks = {}
 
     def mark(self, name, cell, front, box):
-        """hubkit.Canvas.mark, for a drawing cut into tiles: one mark, whatever tiles its box crosses."""
+        """canvas.Canvas.mark, for a drawing cut into tiles: one mark, whatever tiles its box crosses."""
         if name in self.marks:
-            raise hk.DrawError("%s: two marks are named %s" % (self.folder, name))
-        self.marks[name] = hk.mark_row(name, cell, front, box, self.rect)
+            raise ck.DrawError("%s: two marks are named %s" % (self.folder, name))
+        self.marks[name] = ck.mark_row(name, cell, front, box, self.rect)
 
     def of(self, x, z):
         for cv in self.canvases:
             if cv.x0 <= x <= cv.x1 and cv.z0 <= z <= cv.z1:
                 return cv
-        raise hk.DrawError("%s: no tile holds the cell %s" % (self.folder, (x, z)))
+        raise ck.DrawError("%s: no tile holds the cell %s" % (self.folder, (x, z)))
 
     def put(self, x, y, z, block, rotation=0, over=True):
         return self.of(x, z).put(x, y, z, block, rotation, over)
@@ -1422,20 +1323,6 @@ class Tiles:
     @property
     def children(self):
         return self._children
-
-
-def noise(x, z, scale, salt):
-    """Smooth value noise in 0..1 over the ground, about `scale` blocks between its hills."""
-    gx, gz = x / float(scale), z / float(scale)
-    ix, iz = int(math.floor(gx)), int(math.floor(gz))
-    fx, fz = gx - ix, gz - iz
-
-    def h(a, b):
-        return (zlib.crc32(("%s|%d,%d" % (salt, a, b)).encode("utf-8")) & 0xFFFF) / 65535.0
-    sx, sz = fx * fx * (3 - 2 * fx), fz * fz * (3 - 2 * fz)
-    north = h(ix, iz) + (h(ix + 1, iz) - h(ix, iz)) * sx
-    south = h(ix, iz + 1) + (h(ix + 1, iz + 1) - h(ix, iz + 1)) * sx
-    return north + (south - north) * sz
 
 
 def ring_at(x, z):
@@ -1502,21 +1389,21 @@ def meadow_y(x, z):
     e = d - (width - rim)
     if d < 3 or e > -3 or on_path(x, z):
         return 0
-    return int(min(2.0, max(0.0, (noise(x, z, 11, "hills") - 0.45) * 6)))
+    return int(min(2.0, max(0.0, (salted_noise(x, z, 11, "hills") - 0.45) * 6)))
 
 
 def cliff_bottom(x, z):
     """How far below the meadow the rim's outer face drops at (x, z)."""
-    return -(CLIFF[0] + int(round((CLIFF[1] - CLIFF[0]) * noise(x, z, 9, "cliff"))))
+    return -(CLIFF[0] + int(round((CLIFF[1] - CLIFF[0]) * salted_noise(x, z, 9, "cliff"))))
 
 
 def ring(tiles):
     """The meadow's ground (turf on low hills, the paths to the overlooks) and the rocky rim round it, its outer face
     dropping to a cliff, the rim closed off whole where it meets an overlook."""
-    rock = hk.pick(RIM_ROCK, "rim-rock")
-    cap = hk.pick(RIM_CAP, "rim-cap")
-    rim_plants = hk.pick(RIM_PLANTS, "rim-plants")
-    path = hk.pick(PATH, "meadow-path")
+    rock = ck.pick(RIM_ROCK, "rim-rock")
+    cap = ck.pick(RIM_CAP, "rim-cap")
+    rim_plants = ck.pick(RIM_PLANTS, "rim-plants")
+    path = ck.pick(PATH, "meadow-path")
     band = RING_WIDTH[1] + RIM + 2
     for z in range(HUB_LO - band, HUB_HI + band + 1):
         for x in range(HUB_LO - band, HUB_HI + band + 1):
@@ -1530,7 +1417,7 @@ def ring(tiles):
                     tiles.put(x, y, z, DIRT)
                 tiles.put(x, h, z, path(x, 0, z) if on_path(x, z) else GRASS)
                 continue
-            top = RIM_TOP[0] + int(round((RIM_TOP[1] - RIM_TOP[0]) * noise(x, z, 7, "rim-top")))
+            top = RIM_TOP[0] + int(round((RIM_TOP[1] - RIM_TOP[0]) * salted_noise(x, z, 7, "rim-top")))
             by_overlook = any(in_overlook(x + dx, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
             if e > rim - 1.2 or by_overlook:
                 bottom = cliff_bottom(x, z)
@@ -1548,8 +1435,8 @@ def ring(tiles):
 
 def meadow_plants(tiles, taken):
     """Grass and flowers over the meadow's turf, off the paths and clear of every prefab footprint in `taken`."""
-    plants = hk.pick(MEADOW_PLANTS, "meadow-plants")
-    roll = hk.pick([(True, 22), (False, 78)], "meadow-roll")
+    plants = ck.pick(MEADOW_PLANTS, "meadow-plants")
+    roll = ck.pick([(True, 22), (False, 78)], "meadow-roll")
     band = RING_WIDTH[1]
     for z in range(HUB_LO - band, HUB_HI + band + 1):
         for x in range(HUB_LO - band, HUB_HI + band + 1):
@@ -1590,7 +1477,7 @@ def overlooks(tiles):
                         tiles.put(x, 1, z, MARBLE_WALL, turn)
                         tiles.put(x, 2, z, BRONZE_FENCE, turn)
         bx, bz = side_cell(side, 0, o1 - 2)
-        tiles.put(bx, 1, bz, BENCH, hk.facing(side))
+        tiles.put(bx, 1, bz, BENCH, ck.facing(side))
 
 
 def hanging_rocks(tiles):
@@ -1623,13 +1510,13 @@ def meadow_props(tiles, roots):
     band = RING_WIDTH[1]
     for z in range(HUB_LO - band, HUB_HI + band + 1, TREES_EVERY):
         for x in range(HUB_LO - band, HUB_HI + band + 1, TREES_EVERY):
-            jx = x + int(noise(x, z, 3, "prop-jx") * 9) - 4
-            jz = z + int(noise(x, z, 3, "prop-jz") * 9) - 4
+            jx = x + int(salted_noise(x, z, 3, "prop-jx") * 9) - 4
+            jz = z + int(salted_noise(x, z, 3, "prop-jz") * 9) - 4
             d, width, rim = ring_at(jx, jz)
             room = (width - rim) - d
             if d <= 0 or room < 2 or on_path(jx, jz) or in_overlook(jx, jz):
                 continue
-            roll = noise(jx, jz, 2, "prop-kind")
+            roll = salted_noise(jx, jz, 2, "prop-kind")
             if d >= 15 and room >= 13 and roll < 0.35:
                 options, salt = GREAT_OAKS, "great-oak"
             elif d >= 12 and room >= 11 and roll < 0.55:
@@ -1644,10 +1531,10 @@ def meadow_props(tiles, roots):
                 continue
             key = one_of(options, salt, jx, 0, jz)
             turns = one_of((0, 1, 2, 3), salt + "/turn", jx, 0, jz)
-            b = hk.child_bounds(roots, key, turns)
+            b = ck.child_bounds(roots, key, turns)
             if not b or not footprint_ok(jx, jz, b, taken):
                 continue
-            stand(tiles, jx, jz, key, turns, meadow_y(jx, jz))
+            hub_stand(tiles, jx, jz, key, turns, meadow_y(jx, jz))
             taken.append((jx + b[0][0], jz + b[0][2], jx + b[1][0], jz + b[1][2]))
     return taken
 
@@ -1670,20 +1557,20 @@ def footprint_ok(x, z, bounds, taken):
 def islet(tiles, x, z, top, salt):
     """A grassy island floating at (x, z) with its turf at `top`: rock tapering away below, one of the game's beeches
     on it, flowers."""
-    r = 5 + int(noise(x, z, 1, salt + "r") * 4)
-    rock = hk.pick(RIM_ROCK, salt + "rock")
-    plants = hk.pick(MEADOW_PLANTS, salt + "plants")
+    r = 5 + int(salted_noise(x, z, 1, salt + "r") * 4)
+    rock = ck.pick(RIM_ROCK, salt + "rock")
+    plants = ck.pick(MEADOW_PLANTS, salt + "plants")
     for dz in range(-r, r + 1):
         for dx in range(-r, r + 1):
             k = math.hypot(dx, dz) / (r + 0.3)
-            k += (noise(x + dx, z + dz, 3, salt + "edge") - 0.5) * 0.25
+            k += (salted_noise(x + dx, z + dz, 3, salt + "edge") - 0.5) * 0.25
             if k > 1:
                 continue
             depth = 1 + int((1 - k) ** 0.8 * r * 1.5)
             for y in range(top - depth, top):
                 tiles.put(x + dx, y, z + dz, DIRT if y >= top - 2 else rock(x + dx, y, z + dz))
             tiles.put(x + dx, top, z + dz, GRASS)
-            if abs(dx) + abs(dz) > 4 and hk.pick([(True, 30), (False, 70)], salt)(dx, 0, dz):
+            if abs(dx) + abs(dz) > 4 and ck.pick([(True, 30), (False, 70)], salt)(dx, 0, dz):
                 tiles.put(x + dx, top + 1, z + dz, plants(dx, top + 1, dz))
     vanilla(tiles, x, top, z, BEECHES, salt + "tree")
 
@@ -1698,7 +1585,7 @@ def islands(tiles, roots):
         options = ISLAND_KINDS[kind]
         key = one_of(options, salt, x, 0, z)
         turns = one_of((0, 1, 2, 3), salt + "/turn", x, 0, z)
-        b = hk.child_bounds(roots, key, turns)
+        b = ck.child_bounds(roots, key, turns)
         tiles.spawn(x, top - b[1][1], z, key, turns)
 
 
@@ -1759,8 +1646,8 @@ def district_problems(cv, prefab_key, servers):
     problems = list(cv.problems)
     if not any((d.get("Prefab") or {}).get("Base") == prefab_key for d in own.values()):
         problems.append("%s: no district file is built from %s" % (cv.name, prefab_key))
-    problems.extend(hk.child_problems(cv, roots))
-    problems.extend(hk.ground_problems(cv, roots))
+    problems.extend(ck.child_problems(cv, roots))
+    problems.extend(ck.ground_problems(cv, roots))
     problems.extend(hk.spot_problems(own, {prefab_key: cv}, STREET, roots))
     problems.extend(hk.placement_problems(servers, dict(hk.district_files(DISTRICTS), **own)))
     missing, notes = gameids.problems([cv], [RESOURCES] + list(servers), hublots.TEMPLATE, HERE)
@@ -1779,22 +1666,23 @@ def build(write=True):
     drawn = [cv for cvs in canvases.values() for cv in cvs] + [cv for t in tiles for cv in t.canvases]
     # The clearings first: the checks below read them from their files, as they read every prefab a canvas spawns.
     spawned = sorted({key for cv in drawn for key, _ in cv.children.values()})
-    cleared = [clearing(info, key) for key in spawned if loose_path(key)]
-    put_out([(os.path.join(PREFABS, CLEARINGS, cv.name + ".prefab.json"), cv) for cv in cleared], write)
-    hk.forget_prefabs()
+    cleared = [clearing(info, roots, key, STAMP) for key in spawned if loose_path(roots, key)]
+    put_out([(os.path.join(RESOURCES, "Prefabs", *CLEARINGS.split("."), cv.name + ".prefab.json"), cv)
+             for cv in cleared], write)
+    ck.forget_prefabs()
     problems = check_spots(canvases, roots)
     problems.extend(hk.placement_problems([RESOURCES], hk.district_files(DISTRICTS)))
     for cv in drawn:
         problems.extend(cv.problems)
-        problems.extend(hk.child_problems(cv, roots))
+        problems.extend(ck.child_problems(cv, roots))
     for cv in [cv for cvs in canvases.values() for cv in cvs] + tiles[0].canvases:
-        problems.extend(hk.ground_problems(cv, roots))
+        problems.extend(ck.ground_problems(cv, roots))
     missing, notes = gameids.problems(drawn, [RESOURCES], hublots.TEMPLATE, HERE)
     problems.extend(missing)
     for note in notes:
         print(note)
     if problems:
-        raise hk.DrawError("\n".join(problems))
+        raise ck.DrawError("\n".join(problems))
     out = []
     for name, cvs in canvases.items():
         folder = os.path.join(PREFABS, name) if len(cvs) > 1 else PREFABS
@@ -1805,10 +1693,10 @@ def build(write=True):
     for name, cvs in canvases.items():
         for cv in cvs:
             if cv.marks:
-                hk.put_marks(SPOTS, cv.name, "ZiggfreedCommon.Hub." + name, cv.marks, write)
+                ck.put_marks(SPOTS, cv.name, "ZiggfreedCommon.Hub." + name, cv.marks, write)
     for t in tiles:
         if t.marks:
-            hk.put_marks(SPOTS, t.folder, "ZiggfreedCommon.Hub.%s.*" % t.folder, t.marks, write)
+            ck.put_marks(SPOTS, t.folder, "ZiggfreedCommon.Hub.%s.*" % t.folder, t.marks, write)
     if not write:
         print("CLEAN: %d prefabs and their marks match what this script draws" % (len(out) + len(cleared)))
     return canvases, tiles
@@ -1818,9 +1706,9 @@ def put_out(prefabs, write):
     """Write each (path, canvas) whose cells changed, or without `write` stop at the first that is not on disk."""
     for path, cv in prefabs:
         if not write:
-            hk.check_written(cv, path)
+            ck.check_written(cv, path)
             continue
-        changed = hk.write(cv, path)
+        changed = ck.write(cv, path)
         print("%s %s (%d cells, %d prefabs spawned)" % (
             "wrote" if changed else "unchanged", os.path.relpath(path, REPO), len(cv.cells), len(cv.children)))
 
@@ -1831,7 +1719,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         build(write=not args.check)
-    except hk.DrawError as e:
+    except ck.DrawError as e:
         print(str(e), file=sys.stderr)
         return 2
     return 0

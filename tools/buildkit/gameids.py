@@ -22,8 +22,8 @@ import json
 import os
 import re
 
-import blockinfo as bi
-import prefabio as pio
+from . import blockinfo as bi
+from . import prefabio as pio
 
 LINES = (("release", "the installed game"), ("pre-release", "the next game version"))
 FILE_REF = re.compile(r"\.(png|blockymodel|blockyanim|ogg|particlesystem|particlespawner)$")

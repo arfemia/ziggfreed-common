@@ -3,7 +3,7 @@ that gets in a player's way. It knows no season: a season is a spec, and what it
 
     python -I tools/rooms/dress_hub.py --spec <file> --out <Server/Prefabs> [--check] [--previews <folder> [--png]]
 
-A dressing goes on names, never on coordinates: the hub's builders mark what they draw (hubkit.Canvas.mark, written to
+A dressing goes on names, never on coordinates: the hub's builders mark what they draw (canvas.Canvas.mark, written to
 `tools/*/spots/<prefab>.json` beside each), and a spec says what to put on which mark. The builders' prefabs and marks
 are read from disk, from every repository family.properties names, so a pack's own district is dressed the same way as
 CommonLib's with no edit here. After a builder moves something, run this again and the dressing moves with it.
@@ -16,7 +16,7 @@ box away first), and one of:
 
 - `Tree`: a full fir drawn there. `Height`, `Radius`, `Trunk`, `Leaves` (a block, or two: the leaves open to the sky,
   then the rest), optional `Skirt` (the first row with leaves), `Foot` (a block laid round it on bare ground that need not stay open).
-- `Prefab`: a prefab, the game's or a pack's, standing on the ground (build_hub.stand); a list picks one a mark.
+- `Prefab`: a prefab, the game's or a pack's, standing on the ground (shapes.stand); a list picks one a mark.
 - `Block`: one block, on the first free ground from the mark out toward its front that need not stay open, or with `Up`
   hung on the front of the marked thing that many rows over its foot, or the first row above that it can hang in; with a
   `Shift`, exactly there. A list picks one a mark. Of the things an `At` with a `*` names, one with nowhere to hang it
@@ -47,17 +47,16 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
-import blockinfo as bi  # noqa: E402
 import build_hub as bh  # noqa: E402
-import gameids  # noqa: E402
 import hubkit as hk  # noqa: E402
 import hublots  # noqa: E402
-import iso  # noqa: E402
-import persp  # noqa: E402
-import prefabio as pio  # noqa: E402
 import preview  # noqa: E402
+from buildkit import blockinfo as bi  # noqa: E402
+from buildkit import canvas as ck  # noqa: E402
+from buildkit import gameids, iso, persp, workspace  # noqa: E402
+from buildkit import prefabio as pio  # noqa: E402
 
 STAMP = "tools/rooms/dress_hub.py"
 STREETS = "Streets"
@@ -79,21 +78,11 @@ YAW_SIDE = {0: "N", 90: "W", 180: "S", 270: "E"}
 
 
 def repositories(start):
-    """The folders of every repository and pack the nearest family.properties at or above `start` names, those that
-    exist; CommonLib's own repository alone when there is no such file."""
-    d = os.path.abspath(start)
-    while not os.path.isfile(os.path.join(d, "family.properties")):
-        up = os.path.dirname(d)
-        if up == d:
-            return [bh.REPO]
-        d = up
+    """CommonLib's own repository, then every other repository and pack of the workspace round `start`."""
     out = [bh.REPO]
-    with open(os.path.join(d, "family.properties"), encoding="utf-8") as f:
-        for row in f:
-            key, eq, value = row.strip().partition("=")
-            path = os.path.normpath(os.path.join(d, value.strip())) if eq and key.startswith(("repo.", "pack.")) else ""
-            if path and os.path.isdir(path) and os.path.normcase(path) not in map(os.path.normcase, out):
-                out.append(path)
+    for path in workspace.folders(start):
+        if os.path.normcase(path) not in map(os.path.normcase, out):
+            out.append(path)
     return out
 
 
@@ -161,7 +150,7 @@ class Hub:
                 lot for did, d in self.districts.items() if (d.get("Prefab") or {}).get("Base") == key
                 for lot in self.standing(did)]
             for name, m in sorted(marks.items()):
-                if name.startswith(hk.WAY):
+                if name.startswith(ck.WAY):
                     for lot in lots:
                         a, b = to_world(pio.xyz_tuple(m["Min"]), lot), to_world(pio.xyz_tuple(m["Max"]), lot)
                         out.append((name, tuple(map(min, a, b)), tuple(map(max, a, b))))
@@ -255,7 +244,7 @@ def of_a_tree(name):
 # One target being dressed
 
 
-class NoPlace(hk.DrawError):
+class NoPlace(ck.DrawError):
     """One marked thing has nowhere to hang the piece."""
 
 
@@ -273,20 +262,20 @@ class Target:
         else:
             district = hub.districts.get(on)
             if district is None or not hub.standing(on):
-                raise hk.DrawError("a piece is on %s, which is no district with a lot, nor %s" % (on, STREETS))
+                raise ck.DrawError("a piece is on %s, which is no district with a lot, nor %s" % (on, STREETS))
             self.lot, base = hub.standing(on)[0], (district.get("Prefab") or {}).get("Base")
             half = hk.SPANS[self.lot.size] // 2
             rect = (-half, -half, hk.SPANS[self.lot.size] - half - 1, hk.SPANS[self.lot.size] - half - 1)
             self.now = dict(preview.district_cells(hub.own_roots, district, hub.roots, self.lot.id)[0])
             self.closed = set()
         if base not in hub.marks:
-            raise hk.DrawError("%s has no marks: its builder writes none for %s" % (on, base))
+            raise ck.DrawError("%s has no marks: its builder writes none for %s" % (on, base))
         self.marks = hub.marks[base]
         self.key = key
         # {cell: (the kind of piece that drew it, the side its mark faces)} of each block the dressing writes itself:
         # never a cell it clears, nor one a prefab it spawns paints.
         self.by = {}
-        self.cv = hk.Canvas(self.info, 0, key.split(".")[-1], above=60, stamp=STAMP, bounds=rect, compact=True)
+        self.cv = ck.Canvas(self.info, 0, key.split(".")[-1], STAMP, above=60, bounds=rect, compact=True)
         self.fillers = {tuple(c[i] + d[i] for i in range(3)) for c, (n, r) in self.now.items()
                         if not self.info.get(n).full for d in self.info.get(n).fillers(r)}
 
@@ -294,7 +283,7 @@ class Target:
         """[(name, mark)] the pattern `At` names."""
         found = [n for n in sorted(self.marks) if fnmatch.fnmatchcase(n, pattern)]
         if not found:
-            raise hk.DrawError("%s has no mark %s" % (self.on, pattern))
+            raise ck.DrawError("%s has no mark %s" % (self.on, pattern))
         return [(n, self.marks[n]) for n in found]
 
     def free(self, c):
@@ -307,13 +296,13 @@ class Target:
     def put(self, c, block, side=None, over=False):
         """Draw `block` at `c` facing `side`. `over` lets it take a block's place (ground, a cloth)."""
         blk = self.info.get(block)
-        rotation = hk.facing(side) if side and blk.variant_rotation in ("NESW", "UpDownNESW") else 0
+        rotation = ck.facing(side) if side and blk.variant_rotation in ("NESW", "UpDownNESW") else 0
         cells = [c] + [tuple(c[i] + d[i] for i in range(3)) for d in blk.fillers(rotation)]
         for cell in cells:
             if (cell[0], cell[2]) in self.closed:
-                raise hk.DrawError("%s: %s at %s leaves the streets for a lot" % (self.on, block, c))
+                raise ck.DrawError("%s: %s at %s leaves the streets for a lot" % (self.on, block, c))
             if not over and not self.free(cell):
-                raise hk.DrawError("%s: %s at %s lands on %s" % (self.on, block, c, self.now.get(
+                raise ck.DrawError("%s: %s at %s lands on %s" % (self.on, block, c, self.now.get(
                     cell, ("another block's filler",))[0]))
         self.cv.put(c[0], c[1], c[2], block, rotation)
         for cell in cells[1:]:
@@ -357,7 +346,7 @@ def shifted(m, cell, shift):
 
 
 def one(options, salt, cell):
-    return hk.pick([(o, 1) for o in options], salt)(*cell) if isinstance(options, list) else options
+    return ck.pick([(o, 1) for o in options], salt)(*cell) if isinstance(options, list) else options
 
 
 def draw_tree(t, name, m, piece):
@@ -367,7 +356,7 @@ def draw_tree(t, name, m, piece):
     leaves = tree["Leaves"] if isinstance(tree["Leaves"], list) else [tree["Leaves"]]
     skirt = int(tree.get("Skirt", max(HANG_FROM, height // 6)))
     tier = max(3, height // 6)
-    ragged = hk.pick([(False, 6), (True, 1)], "tree-edge")
+    ragged = ck.pick([(False, 6), (True, 1)], "tree-edge")
     crown = set()
     for y in range(skirt, height + 1):
         p = (y - skirt) % tier
@@ -392,7 +381,7 @@ def draw_tree(t, name, m, piece):
             for dz in range(-int(reach), int(reach) + 1):
                 c = (x + dx, y0, z + dz)
                 ground = t.now.get((c[0], y0 - 1, c[2]), ("",))[0]
-                if math.hypot(dx, dz) <= reach and t.free(c) and hk.natural_ground(ground) \
+                if math.hypot(dx, dz) <= reach and t.free(c) and ck.natural_ground(ground) \
                         and t.world(c) not in t.hub.kept_open():
                     t.put(c, tree["Foot"])
     finish_tree(t, name, drawn, dict(tree, **{k: piece[k] for k in ("Top", "Hang", "Every") if k in piece}))
@@ -402,7 +391,7 @@ def draw_prefab(t, name, m, piece):
     x, y, z = pio.xyz_tuple(m["Cell"])
     keys = piece["Prefab"] if isinstance(piece["Prefab"], list) else [piece["Prefab"]]
     ways = [(key, turn) for key in keys for turn in range(4)]
-    first = hk.pick([(i, 1) for i in range(len(ways))], name)(x, y, z)
+    first = ck.pick([(i, 1) for i in range(len(ways))], name)(x, y, z)
     # The mark's own pick first, then the next that fits, so a tree in a tight planter turns its branches away.
     why = None
     for key, turns in ways[first:] + ways[:first]:
@@ -411,14 +400,14 @@ def draw_prefab(t, name, m, piece):
             break
         why = why or bad
     else:
-        raise hk.DrawError("%s: no prefab of the piece on %s fits there: %s" % (t.on, name, why))
+        raise ck.DrawError("%s: no prefab of the piece on %s fits there: %s" % (t.on, name, why))
     before = dict(t.cv.children)
-    bh.stand(t.cv, x, z, key, turns, y - 1)
+    bh.hub_stand(t.cv, x, z, key, turns, y - 1)
     leaves = []
     for at, (child, turn) in t.cv.children.items():
         if at in before:
             continue
-        for c, b in hk.child_cells(t.hub.roots, child, at, turn).items():
+        for c, b in ck.child_cells(t.hub.roots, child, at, turn).items():
             t.by.pop(c, None)
             if b is None:
                 t.now.pop(c, None)
@@ -430,10 +419,10 @@ def draw_prefab(t, name, m, piece):
 
 def misfit(t, key, at, turns):
     """Why the prefab `key` cannot stand at `at` turned `turns`, or None."""
-    if hk.child_prefab(t.hub.roots, key) is None:
+    if ck.child_prefab(t.hub.roots, key) is None:
         return "the prefab %s is shipped by no prefab folder" % key
-    foot = (at[0], at[1] - 1 - hk.ground_row(t.hub.roots, key), at[2])
-    for c, b in sorted(hk.child_cells(t.hub.roots, key, foot, turns).items()):
+    foot = (at[0], at[1] - 1 - ck.ground_row(t.hub.roots, key), at[2])
+    for c, b in sorted(ck.child_cells(t.hub.roots, key, foot, turns).items()):
         if b is None:
             continue
         if not t.cv.inside(*c) or (c[0], c[2]) in t.closed:
@@ -454,7 +443,7 @@ def finish_tree(t, name, leaves, piece):
         t.put((tip[0], tip[1] + 1, tip[2]), piece["Top"])
     if not piece.get("Hang"):
         return
-    here = hk.pick([(True, 1), (False, int(piece.get("Every", 6)) - 1)], name + "/hang")
+    here = ck.pick([(True, 1), (False, int(piece.get("Every", 6)) - 1)], name + "/hang")
     placed = 0
     for c in sorted(leaves):
         for i, (side, (dx, dz)) in enumerate(sorted(VECTOR.items())):
@@ -464,7 +453,7 @@ def finish_tree(t, name, leaves, piece):
                 t.put(at, one(piece["Hang"], name + "/piece", at), side)
                 placed += 1
     if not placed:
-        raise hk.DrawError("%s: nothing found a leaf to hang on at %s" % (t.on, name))
+        raise ck.DrawError("%s: nothing found a leaf to hang on at %s" % (t.on, name))
 
 
 def draw_block(t, name, m, piece):
@@ -478,7 +467,7 @@ def draw_block(t, name, m, piece):
             c = (start[0] + fx * i, start[1], start[2] + fz * i)
             if t.free(c) and t.solid_under(c) and t.world(c) not in t.hub.kept_open():
                 return t.put(c, block, m["Front"])
-        raise hk.DrawError("%s: no free ground for %s before %s" % (t.on, block, name))
+        raise ck.DrawError("%s: no free ground for %s before %s" % (t.on, block, name))
     if "Shift" in piece:
         return t.put((start[0], start[1] + int(piece["Up"]), start[2]), block, m["Front"])
     lo, hi = pio.xyz_tuple(m["Min"]), pio.xyz_tuple(m["Max"])
@@ -511,7 +500,7 @@ def draw_run(t, name, m, piece):
             t.put(c, piece["Run"], m["Front"])
             placed += 1
     if not placed:
-        raise hk.DrawError("%s: %s found no free cell along %s" % (t.on, piece["Run"], name))
+        raise ck.DrawError("%s: %s found no free cell along %s" % (t.on, piece["Run"], name))
 
 
 def draw_drape(t, name, m, piece):
@@ -527,7 +516,7 @@ def draw_drape(t, name, m, piece):
                     t.put(c, piece["Drape"], over=True)
                     placed += 1
     if not placed:
-        raise hk.DrawError("%s: %s found no cloth and no open cell at %s" % (t.on, piece["Drape"], name))
+        raise ck.DrawError("%s: %s found no cloth and no open cell at %s" % (t.on, piece["Drape"], name))
 
 
 DRAW = {"Tree": draw_tree, "Prefab": draw_prefab, "Block": draw_block, "Run": draw_run, "Drape": draw_drape}
@@ -556,7 +545,7 @@ def read_spec(path):
                     if k not in piece["Tree"]]
         bad += ["piece %d's %s is no key of a %s piece" % (i + 1, k, kinds[0]) for k in sorted(extra)]
     if bad:
-        raise hk.DrawError("\n".join(bad))
+        raise ck.DrawError("\n".join(bad))
     return spec
 
 
@@ -568,7 +557,7 @@ def dressings(server, season):
         if dresses and d.get("Season") == season:
             on = STREETS if dresses.get("Streets") else dresses.get("District")
             if on in out:
-                raise hk.DrawError("%s and %s both dress %s for %s: a spec draws one" % (out[on][0], did, on, season))
+                raise ck.DrawError("%s and %s both dress %s for %s: a spec draws one" % (out[on][0], did, on, season))
             out[on] = (did, d)
     return out
 
@@ -582,7 +571,7 @@ def draw(hub, spec, files):
             if on in files:
                 key = (files[on][1].get("Prefab") or {}).get("Base")
             elif files:
-                raise hk.DrawError("no dressing file of %s dresses %s, so its prefab would never be painted" % (
+                raise ck.DrawError("no dressing file of %s dresses %s, so its prefab would never be painted" % (
                     spec["Season"], on))
             else:
                 base = streets_key() if on == STREETS else (hub.districts.get(on, {}).get("Prefab") or {}).get("Base")
@@ -606,7 +595,7 @@ def draw(hub, spec, files):
                         if before.get(c) != b and b[0] != pio.EMPTY_BLOCK and c not in t.cv.children)
     unused = sorted("%s (%s)" % (did, on) for on, (did, _) in files.items() if on not in targets)
     if unused:
-        raise hk.DrawError("no piece of the spec draws on what these dressing files dress, so an old prefab would ship: "
+        raise ck.DrawError("no piece of the spec draws on what these dressing files dress, so an old prefab would ship: "
                            + ", ".join(unused))
     return list(targets.values())
 
@@ -635,8 +624,8 @@ def problems(hub, spec, targets, files, server):
     kept = hub.kept_open()
     switches = spec.get("SwitchesFrom")
     for t in targets:
-        out += t.cv.problems + hk.child_problems(t.cv, hub.roots)
-        out += hk.ground_problems(t.cv, hub.roots)
+        out += t.cv.problems + ck.child_problems(t.cv, hub.roots)
+        out += ck.ground_problems(t.cv, hub.roots)
         turns = hk.TURNS[t.lot.facing] if t.lot else 0
         seen = set()
         layer = t.layer()
@@ -659,7 +648,7 @@ def problems(hub, spec, targets, files, server):
                 out.append("%s is a container, which the hub's painter writes as air: stand it as a prop" % what)
             if switches is not None and uses(info, name) in ("switch", "use") and c[1] < switches:
                 out.append("%s can be switched off by hand below row %d" % (what, switches))
-            own = c in t.by and t.cv.cells[c][:2] == b    # else a spawned prefab paints it (hk.child_problems)
+            own = c in t.by and t.cv.cells[c][:2] == b    # else a spawned prefab paints it (ck.child_problems)
             if own and not (of_a_tree(name) and t.by[c][0] in ("Tree", "Prefab")):
                 why = unheld(t, c, name, rot)
                 if why:
@@ -678,7 +667,7 @@ def unheld(t, c, name, rot):
     """Why nothing holds the block the dressing put at `c`, or None: a hanging one needs what is behind it, a run or a
     cloth the thing it is fixed to, a tree's own tip and foot what is under them, and any other solid ground."""
     kind, front = t.by[c]
-    side = next(s for s, r in hk.FRONT.items() if r == rot & 3) if hangs(t.info, name) else front
+    side = next(s for s, r in ck.FRONT.items() if r == rot & 3) if hangs(t.info, name) else front
     behind = (c[0] - VECTOR[side][0], c[1], c[2] - VECTOR[side][1])
     under = (c[0], c[1] - 1, c[2])
     if hangs(t.info, name):
@@ -693,7 +682,7 @@ def unheld(t, c, name, rot):
 
 def stand_in(t):
     """A canvas holding the target as it stands dressed, for hubkit's own spot check."""
-    cv = hk.Canvas(t.info, 0, t.key, below=t.cv.below + 8, above=t.cv.above + 20,
+    cv = ck.Canvas(t.info, 0, t.key, STAMP, below=t.cv.below + 8, above=t.cv.above + 20,
                    bounds=(t.cv.x0, t.cv.z0, t.cv.x1, t.cv.z1))
     cv.cells = {c: (n, r, 0) for c, (n, r) in t.now.items()}
     cv.fillers = t.fillers
@@ -833,7 +822,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         return run(args)
-    except hk.DrawError as e:
+    except ck.DrawError as e:
         print(str(e), file=sys.stderr)
         return 2
 
@@ -847,13 +836,13 @@ def run(args):
     targets = draw(hub, spec, files)
     found = problems(hub, spec, targets, files, server)
     if found:
-        raise hk.DrawError("\n".join(found))
+        raise ck.DrawError("\n".join(found))
     for t in targets:
         path = os.path.join(out, *t.key.split(".")) + pio.PREFAB_SUFFIX
         if args.check:
-            hk.check_written(t.cv, path)
+            ck.check_written(t.cv, path)
         else:
-            print("%s %s (%d cells, %d prefabs spawned)" % ("wrote" if hk.write(t.cv, path) else "unchanged", t.key,
+            print("%s %s (%d cells, %d prefabs spawned)" % ("wrote" if ck.write(t.cv, path) else "unchanged", t.key,
                                                             len(t.cv.cells), len(t.cv.children)))
     if args.check:
         print("CLEAN: %d dressing prefabs match %s" % (len(targets), os.path.basename(args.spec)))

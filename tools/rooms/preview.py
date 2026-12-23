@@ -32,13 +32,13 @@ import sys
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
-import blockinfo  # noqa: E402
-import hublots
 import hubkit  # noqa: E402
-import iso  # noqa: E402
-import prefabio as pio  # noqa: E402
+import hublots  # noqa: E402
+from buildkit import blockinfo, iso  # noqa: E402
+from buildkit import canvas as ck  # noqa: E402
+from buildkit import prefabio as pio  # noqa: E402
 
 ZC_SERVER = os.path.normpath(os.path.join(HERE, "..", "..", "zc-instance", "src", "main", "resources", "Server"))
 
@@ -606,7 +606,7 @@ def district_cells(lib_roots, district, child_roots=None, lot=None):
         for c in spawns:
             cells.pop(c, None)
         for c, (key, turns) in sorted(spawns.items()):
-            for cc, b in hubkit.child_cells(child_roots, key, c, turns).items():
+            for cc, b in ck.child_cells(child_roots, key, c, turns).items():
                 if not (lo <= cc[0] <= hi and lo <= cc[2] <= hi):
                     continue
                 if b is None:
@@ -653,7 +653,7 @@ def painted_cells(keys, lib_roots, child_roots, keep):
             files = pio.pool_files(root, key)
             for path in files:
                 stem = key[:-1] + os.path.basename(path)[:-len(pio.PREFAB_SUFFIX)] if key.endswith(".*") else key
-                for c, b in hubkit.child_cells(list(child_roots) + [root], stem, (0, 0, 0), 0).items():
+                for c, b in ck.child_cells(list(child_roots) + [root], stem, (0, 0, 0), 0).items():
                     if not keep(*c):
                         continue
                     if b is None:
