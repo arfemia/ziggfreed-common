@@ -2,7 +2,7 @@
 up, so a stall, a shrine or a bench needs no compass in its drawing. A piece is turned, never mirrored, so a block two
 cells wide keeps its cells beside it.
 """
-from .canvas import LYING, NORMAL, facing
+from .canvas import LYING, NORMAL, RAISED, facing
 
 LOOKS = ("front", "right", "back", "left")      # the sides of a piece, as someone facing it sees them
 
@@ -40,6 +40,11 @@ class Frame:
         laid so holds nothing on its long sides: what hangs from it hangs from a full block let into it."""
         x, z = self.at(i, j)
         return self.cv.put(x, y, z, block, LYING + ((self.fz != 0) == (along == "i")), over)
+
+    def raised(self, i, y, j, block, over=True):
+        """A half block in its cell's upper half, for what stands on it."""
+        x, z = self.at(i, j)
+        return self.cv.put(x, y, z, block, RAISED, over)
 
     def get(self, i, y, j):
         x, z = self.at(i, j)

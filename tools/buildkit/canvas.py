@@ -39,6 +39,7 @@ NORMAL = {name[0]: vec for name, vec in pio.FACING_VEC.items()}     # the step (
 WAY = "Way_"    # a mark whose name starts so is ground players walk: a dressing leaves it open
 SPAWNER = "Prefab_Spawner_Block"
 WATER = "Water_Source"      # the game's own standing water, whose cells are full at level 1 (its MaxFluidLevel)
+RAISED = 8      # the rotation index of a half block that fills its cell's upper half, or of a plant that hangs
 LYING = 4       # the rotation index of a beam or a pipe laid along Z; one more lays it along X
 
 
@@ -49,6 +50,12 @@ class DrawError(Exception):
 def facing(front):
     """The rotation index that turns a block's front toward `front` (S, E, N or W)."""
     return FRONT[front]
+
+
+def upturned(front):
+    """The rotation index of a stair or a roof hung upside down with its front toward `front`: tipped over, it comes to
+    face the other way, so it is turned about as well."""
+    return 8 + (FRONT[front] + 2) % 4
 
 
 class Canvas:
@@ -300,18 +307,20 @@ def _child_cells(prefab_roots, key, turns, depth, whole=False):
 def child_problems(canvas, prefab_roots):
     """Each prefab `canvas` spawns that no root ships (gameids asks the installed game itself), and each that lands on a
     block the canvas drew above the ground it stands in (its marker's row), so a vanilla tree or lamp post never eats a
-    sign, a seat or a wall."""
-    out = []
+    sign, a seat or a wall. `canvas` may be a drawing cut into `canvases`: a prefab reaches over the edge of its tile."""
+    out, drawn = [], {}
+    for cv in getattr(canvas, "canvases", None) or [canvas]:
+        drawn.update(cv.cells)
     for cell, (key, turns) in sorted(canvas.children.items()):
         if child_prefab(prefab_roots, key) is None:
             out.append("%s: the prefab %s at %s is shipped by no prefab folder" % (canvas.name, key, cell))
             continue
         hit = sorted(c for c, b in child_cells(prefab_roots, key, cell, turns).items()
-                     if b is not None and c[1] > cell[1] and c in canvas.cells and canvas.cells[c][0] != "Empty"
-                     and c not in canvas.children and not natural_ground(canvas.cells[c][0]))
+                     if b is not None and c[1] > cell[1] and c in drawn and drawn[c][0] != "Empty"
+                     and c not in canvas.children and not natural_ground(drawn[c][0]))
         if hit:
             out.append("%s: the prefab %s at %s lands on %d drawn block(s), first %s at %s" % (
-                canvas.name, key, cell, len(hit), canvas.cells[hit[0]][0], hit[0]))
+                canvas.name, key, cell, len(hit), drawn[hit[0]][0], hit[0]))
     return out
 
 

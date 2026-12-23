@@ -1,5 +1,5 @@
 """What the hub's broad streets lead to: the four plaza squares where two of them cross, the marker where a lane comes
-in, what stands at each end, the lamps along them and the ring road round the whole hub. hub_streets.py places them.
+in and what stands at each end. hub_streets.py places them; the lamps are hub_lamps.py's, the ring road hub_ring.py's.
 
 Each quarter of the hub keeps its own hand: the Kweebecs' gardens north-west, the goblin builders north-east, the
 market south-west, the old temple and its water south-east.
@@ -11,44 +11,11 @@ from buildkit import canvas as ck
 from buildkit.canvas import NORMAL
 from buildkit.frame import Frame
 from buildkit.noise import salted_noise
-from buildkit.outdoors import crown, hung_line
+from buildkit.outdoors import bough, crown, hung_line
 from buildkit.shapes import one_of, patches
 
 SQUARE = 8                  # half a plaza square
-SPAN_ROW = 9                # the row a line between a pair of lamps ties to
 OLD_MAPLE = "Orbis.Trees.Maple.Stage_3.Maple_Stage3_001"
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# The lamps, each drawn on a one-cell frame that faces the way. Returns the top row it reaches.
-
-
-def marble_lamp(f):
-    """A marble post with a lantern hung either side of it, along the street, and one on its head."""
-    f.put(0, 1, 0, bh.MARBLE_PILLAR_BASE)
-    f.column(0, 0, 2, 8, "Rock_Marble_Brick_Beam")
-    f.put(0, SPAN_ROW, 0, bh.MARBLE_ORNATE)
-    for i in (-1, 1):
-        f.put(i, SPAN_ROW, 0, "Rock_Marble_Brick_Half")
-        f.put(i, SPAN_ROW - 1, 0, bh.LANTERN + "_Ceiling")
-    f.put(0, SPAN_ROW + 1, 0, bh.LANTERN)
-    return SPAN_ROW + 1
-
-
-def timber_lamp(f):
-    """A dark timber post on a stone foot, a warm lantern on a long arm back over the bays, a smaller one lower down."""
-    f.put(0, 1, 0, bh.QUARTZ_PILLAR_BASE)
-    f.column(0, 0, 2, 4, "Rock_Quartzite_Brick_Beam")
-    f.column(0, 0, 5, SPAN_ROW - 1, "Wood_Darkwood_Beam")
-    f.put(0, SPAN_ROW, 0, "Wood_Darkwood_Ornate")
-    f.put(0, SPAN_ROW, 1, "Wood_Darkwood_Planks_Half")
-    f.put(0, SPAN_ROW - 1, 1, "Deco_Lantern_Ceiling")
-    f.put(1, SPAN_ROW - 2, 0, "Wood_Darkwood_Planks_Half")
-    f.put(1, SPAN_ROW - 3, 0, "Deco_Lantern_Ceiling")
-    return SPAN_ROW
-
-
-LAMP_POSTS = {"marble": marble_lamp, "timber": timber_lamp}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -64,9 +31,13 @@ INNER = {   # the ground of a square's middle, by quarter, and the ring round it
 WORN = patches("square", [(bh.QUARTZ_SMOOTH, 5), (bh.QUARTZ, 2)], 3)
 
 
+BRIGHT = "Rock_Crystal_Yellow_Block"
+SPOKES = 16                 # the wedges of stone laid round a square's middle
+
+
 def square_ground(quarter, u, v, x, z):
-    """The paving of a square, (u, v) counted from its middle: its own ground round the centrepiece, a ring, then the
-    street's own stone."""
+    """The paving of a square, (u, v) counted from its middle: its own ground round the centrepiece, a ring, wedges of two
+    stones round that with a glowing stone at each side's middle, an outer ring, then the street's own stone."""
     r = math.hypot(u + 0.5, v + 0.5)
     middle, ring = INNER[quarter]
     if r <= 4.9:
@@ -75,7 +46,18 @@ def square_ground(quarter, u, v, x, z):
         return ring
     if quarter == "South_East" and salted_noise(x, z, 2, "cracks") > 0.78:
         return bh.MOSS
+    if r <= 7.6:
+        if min(abs(u + 0.5), abs(v + 0.5)) < 1 and r > 6.4:
+            return BRIGHT
+        wedge = int((math.atan2(v + 0.5, u + 0.5) / (2 * math.pi) + 1.5 / SPOKES) * SPOKES) % 2
+        return SPOKE_STONES[quarter][wedge]
+    if r <= 8.6:
+        return ring
     return WORN(x, 0, z)
+
+
+SPOKE_STONES = {"North_West": ("Rock_Marble_Cobble", bh.QUARTZ_SMOOTH), "North_East": ("Rock_Stone_Brick_Smooth", bh.QUARTZ),
+                "South_West": ("Rock_Sandstone_White_Cobble", bh.QUARTZ), "South_East": ("Rock_Marble_Cobble", bh.QUARTZ_COBBLE)}
 
 
 def square(tiles, x, z):
@@ -157,7 +139,10 @@ def rising_statue(tiles, x, z):
     for y in (4, 8):
         for u in (2, 3):
             for v in range(-3, 3):
-                tiles.put(x + u, y, z + v, "Wood_Deadwood_Planks_Half")
+                if v in (-3, 2):                          # a full block on each post, the thin deck flush with its top
+                    tiles.put(x + u, y, z + v, "Wood_Deadwood_Planks")
+                else:
+                    tiles.put(x + u, y, z + v, "Wood_Deadwood_Planks_Half", ck.RAISED)
     for v in range(-3, 3):
         tiles.put(x + 3, 9, z + v, "Wood_Deadwood_Fence", 1)
     for y in (1, 2, 3):
@@ -235,11 +220,47 @@ def covered_well(tiles, x, z):
 
 def old_fountain(tiles, x, z):
     """The Enkindled's fountain, gone to moss: green over its rim, the paving round it lifted, what is left of four
-    pillars at the corners. The old figure on its head is what the street sees of it from afar."""
-    bh.hub_stand(tiles, x, z, bh.FOUNTAIN[0], 0)
-    top = ck.child_bounds(bh.prefab_roots(), bh.FOUNTAIN[0])[1][1]
-    tiles.put(x, top + 1, z, bh.MARBLE_ORNATE)
-    tiles.put(x, top + 2, z, bh.STATUE, ck.facing("N"))
+    pillars at the corners. Steps are built up out of the water round its column, and a cornice carved of turned-over
+    stairs carries a broad cap, green hanging from under it: the old figure standing there is what the street sees of it
+    from afar."""
+    roots, key = bh.prefab_roots(), bh.FOUNTAIN[0]
+    bh.hub_stand(tiles, x, z, key, 0)
+    at = next(c for c, (k, _) in tiles.children.items() if k == key and (c[0], c[2]) == (x, z))
+    own = {c: b[0] for c, b in ck.child_cells(roots, key, at, 0).items() if b}
+
+    def put(u, y, v, block, turn=0):                      # what the fountain fills is its own
+        if (x + u, y, z + v) not in own:
+            tiles.put(x + u, y, z + v, block, turn)
+    top = ck.child_bounds(roots, key)[1][1]
+    look = {(0, -1): "N", (0, 1): "S", (1, 0): "E", (-1, 0): "W"}
+    corners_ = [(u, v) for u in (-1, 1) for v in (-1, 1)]
+
+    def step(u, y, v, block, turn=0):                     # ...and nothing is stepped up on half a block of it
+        under = own.get((x + u, y - 1, z + v)) or tiles.get(x + u, y - 1, z + v)
+        if under in (bh.QUARTZ, bh.MARBLE_BRICK):
+            put(u, y, v, block, turn)
+    sides = [(2 * u + (k if v else 0), 2 * v + (k if u else 0), way) for (u, v), way in look.items() for k in (-1, 0, 1)]
+    for u, v in [c[:2] for c in sides] + corners_ + list(look):
+        put(u, 1, v, bh.MARBLE_BRICK)
+    for u, v, way in sides:                               # two flights of steps and a lantern on two of their corners
+        step(u, 2, v, "Rock_Marble_Brick_Stairs", ck.facing(way))
+    for u, v in corners_ + list(look):
+        step(u, 2, v, bh.MARBLE_BRICK)
+    for (u, v), way in look.items():
+        step(u, 3, v, "Rock_Marble_Brick_Stairs", ck.facing(way))
+    for u, v in corners_:
+        step(u, 3, v, bh.KWEEBEC_LANTERN if u == -v else "Rock_Marble_Brick_Half")
+    put(0, top + 1, 0, bh.MARBLE_DECO)                    # the cornice, its cap a half block thick, and the plinth on it
+    for (u, v), way in look.items():
+        put(u, top + 1, v, "Rock_Marble_Brick_Stairs", ck.upturned(way))
+        put(u, top + 2, v, "Rock_Marble_Brick_Half")
+    for u, v in corners_:
+        put(u, top + 1, v, bh.MARBLE_BRICK)
+        put(u, top + 2, v, "Rock_Marble_Brick_Half")
+    put(0, top + 2, 0, bh.MARBLE_ORNATE)
+    put(0, top + 3, 0, bh.STATUE, ck.facing("N"))
+    for u, v in corners_[:3]:                             # two rows of green hanging from three of its corners
+        put(u, top, v, "Plant_Vine_Green_Hanging", ck.RAISED)
     wild = ck.pick([("Plant_Moss_Rug_Green", 4), ("Plant_Fern", 2), ("Rubble_Marble", 1), ("Plant_Grass_Lush", 2),
                     ("Plant_Flower_Bushy_Blue", 1)], "fountain-wild")
     for v in range(-7, 8):
@@ -271,7 +292,10 @@ def flower_urn(f):
     for i in (-1, 0, 1):
         for j in (0, 1, 2):
             f.put(i, 1, j, bh.MARBLE_BRICK if (i, j) == (0, 1) else "Rock_Marble_Brick_Half")
-            f.put(i, 5, j, bh.MARBLE_ORNATE if (i, j) == (0, 1) else "Rock_Marble_Brick_Half")
+            if j == 1:                  # whole under the bowl and where its lanterns hang
+                f.put(i, 5, j, bh.MARBLE_BRICK if i else bh.MARBLE_ORNATE)
+            else:
+                f.raised(i, 5, j, "Rock_Marble_Brick_Half")
             if (i, j) != (0, 1):
                 f.put(i, 6, j, "Plant_Leaves_Crystal" if i and j != 1 else "Plant_Leaves_Beech")
     f.put(0, 2, 1, bh.MARBLE_PILLAR_BASE)
@@ -319,7 +343,7 @@ def fallen_column(f):
     """One of the temple's great columns broken off at head height, moss on the break, a lantern left on its drum."""
     for i in (-1, 0, 1):
         for j in (0, 1, 2):
-            f.put(i, 1, j, "Rock_Marble_Cobble" if (i, j) in ((0, 1), (1, 0)) else "Rock_Marble_Cobble_Half")
+            f.put(i, 1, j, "Rock_Marble_Cobble" if (i, j) in ((0, 1), (1, 0), (-1, 0), (1, 2)) else "Rock_Marble_Cobble_Half")
     f.put(0, 2, 1, bh.MARBLE_PILLAR_BASE)
     f.column(0, 1, 3, 6, bh.MARBLE_PILLAR)
     f.put(0, 7, 1, "Rock_Marble_Cobble")
@@ -404,7 +428,7 @@ def pavilion(f):
 
 def great_lantern(f):
     """A stone lantern taller than the lamps, on steps: the light the street runs to."""
-    f.fill(-4, 1, 0, 3, 1, 3, bh.MARBLE_HALF)
+    f.fill(-4, 1, 0, 3, 1, 3, lambda i, y, j: bh.MARBLE_BRICK if i in (-4, 3) and j in (1, 2) else bh.MARBLE_HALF)
     f.fill(-2, 1, 0, 1, 1, 3, bh.MARBLE_BRICK)
     f.fill(-1, 2, 1, 0, 2, 2, bh.MARBLE_ORNATE)
     f.fill(-1, 3, 1, 0, 5, 2, bh.QUARTZ)
@@ -423,20 +447,43 @@ def great_lantern(f):
 
 
 def great_pot(f):
-    """A clay pot as tall as a man with a tree in blossom grown out of it."""
-    clay, rim = "Soil_Clay_Cobble_Orange", "Soil_Clay_Smooth_Cyan"
+    """A clay pot taller than a man, narrow at its foot and wide at its lip, a tree in blossom grown out of it and green
+    trailing down its sides."""
+    clay, dark, band = "Soil_Clay_Cobble_Orange", "Soil_Clay_Brick", "Soil_Clay_Smooth_Cyan"
     corner = lambda i, j: i in (-2, 1) and j in (0, 3)
-    f.fill(-1, 1, 1, 0, 1, 2, clay)
-    f.fill(-2, 1, 0, 1, 1, 3, lambda i, y, j: None if corner(i, j) else clay)
-    f.fill(-2, 2, 0, 1, 2, 3, clay)
-    f.fill(-2, 3, 0, 1, 3, 3, lambda i, y, j: rim if i in (-2, 1) or j in (0, 3) else bh.GRASS)
-    f.column(-1, 1, 4, 8, "Wood_Oak_Trunk")
+    inner = lambda i, j: -1 <= i <= 0 and 1 <= j <= 2
+    out = lambda i, j: "front" if j == 0 else "back" if j == 3 else "left" if i == -2 else "right"
+    f.fill(-1, 1, 1, 0, 1, 2, dark)                       # the foot, the belly's underside curving out over it
+    for i in range(-2, 2):
+        for j in range(4):
+            if inner(i, j):
+                f.put(i, 5, j, bh.GRASS)
+            elif corner(i, j):
+                f.put(i, 5, j, "Soil_Clay_Cobble_Orange_Half")
+            else:
+                x, z = f.at(i, j)
+                f.cv.put(x, 1, z, "Soil_Clay_Brick_Stairs", ck.upturned(f.side(out(i, j))))
+                f.put(i, 5, j, "Soil_Clay_Cobble_Orange_Half")
+    f.fill(-2, 2, 0, 1, 4, 3, lambda i, y, j: None if corner(i, j)
+           else band if y == 3 else clay)
+    for i in (-3, 2):                                     # its handles
+        for j in (1, 2):
+            f.put(i, 4, j, "Soil_Clay_Brick_Stairs", "left" if i < 0 else "right")
+    f.put(-2, 4, 0, "Plant_Leaves_Beech")               # what trails over its lip
+    f.put(1, 4, 3, "Plant_Leaves_Beech")
+    f.put(1, 3, 3, "Plant_Leaves_Beech")
+    f.column(-1, 1, 6, 10, "Wood_Oak_Trunk")
+    f.put(0, 6, 2, "Plant_Flower_Bushy_White")
+    f.put(-1, 6, 2, "Plant_Fern")
     (ax, az), (bx, bz) = f.at(-7, -3), f.at(5, 3)
     x0, x1, z0, z1 = min(ax, bx), max(ax, bx), min(az, bz), max(az, bz)
     cx, cz = f.at(-1, 1)
     wide = f.fx == 0
-    crown(f.cv, (cx, 9, cz), (4, 2.6, 2) if wide else (2, 2.6, 4), "Plant_Leaves_Crystal", "pot-tree",
-          lambda x, y, z: x0 <= x <= x1 and z0 <= z <= z1 and y >= 6)
+    for d, y in ((1, 8), (-1, 7)):
+        a, b = f.at(-1 + d, 1)
+        bough(f.cv, cx, y, cz, (a - cx, b - cz), 2, "Wood_Oak_Branch_Long")
+    crown(f.cv, (cx, 11, cz), (4, 2.6, 2) if wide else (2, 2.6, 4), "Plant_Leaves_Crystal", "pot-tree",
+          lambda x, y, z: x0 <= x <= x1 and z0 <= z <= z1 and y >= 8, broken=0.9)
     for i in range(-5, 5):
         for j in range(4):
             if f.get(i, 1, j) is None and one_of(range(10), "pot-fall", f.x + i, 0, f.z + j) < 4:
@@ -463,110 +510,3 @@ def end(tiles, street, sign, name):
     side = {-1: "West" if street.along_x else "North", 1: "East" if street.along_x else "South"}[sign]
     tiles.mark("End_%s_%s" % (street.name, side), f.at(0, 1)[:1] + (1,) + f.at(0, 1)[1:], front,
                f.box(-5, 1, 0, 4, 11, 3))
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# The ring road
-
-
-ROAD = [(bh.QUARTZ_COBBLE, 5), ("Soil_Pathway", 4), ("Soil_Gravel", 1)]
-OPEN = 4                    # half the opening kept at each side's middle, for the paths to the overlooks
-ROAD_EVERY = 13             # blocks of road between two things at its edge
-
-
-def ring_ground(streets, x, z):
-    """Cobble and trodden earth, its outer edge wandering into the meadow's turf, a grass verge along the lots."""
-    e = streets.edge(x, z)
-    a = x if abs(z + 0.5) > abs(x + 0.5) else z
-    if min(abs(x + 0.5), abs(z + 0.5)) <= OPEN - 1:
-        return bh.QUARTZ_COBBLE
-    if e == 7:
-        return bh.GRASS if streets.on_lot(*_inward(x, z)) else patches("road", ROAD, 3)(x, 0, z)
-    ragged = 1.6 + 2.6 * (salted_noise(a, 7 if x + z > 0 else 91, 5, "road-edge") - 0.5)
-    if e < ragged:
-        return bh.GRASS
-    if salted_noise(x, z, 4, "road-turf") > 0.93:
-        return bh.GRASS
-    return patches("road", ROAD, 3)(x, 0, z)
-
-
-def _inward(x, z):
-    """The cell next to (x, z) toward the hub's middle, across the ring road."""
-    if abs(z + 0.5) >= abs(x + 0.5):
-        return x, z + (1 if z < 0 else -1)
-    return x + (1 if x < 0 else -1), z
-
-
-def road_lamp(f, salt):
-    """A plain post with one warm lantern over the road."""
-    f.put(0, 1, 1, bh.QUARTZ_PILLAR_BASE)
-    f.column(0, 1, 2, 5, "Wood_Darkwood_Beam")
-    f.put(0, 6, 1, "Wood_Darkwood_Ornate")
-    f.put(0, 6, 0, "Wood_Darkwood_Planks_Half")
-    f.put(0, 5, 0, "Deco_Lantern_Ceiling")
-
-
-def road_bench(f, salt):
-    """A bench with its back to the road, looking out over the meadow."""
-    f.put(0, 1, 0, "Furniture_Village_Bench", "back")
-    f.put(-2, 1, 0, "Plant_Bush_Green")
-    f.put(2, 1, 0, "Furniture_Village_Pot")
-
-
-def road_wall(f, salt):
-    """A field wall fallen in the middle."""
-    for i in range(-4, 5):
-        high = int(round(2.3 - 2.2 * (1 - abs(i) / 4.0) + 1.0 * (salted_noise(f.x + i, f.z, 2, salt) - 0.5)))
-        for y in range(1, high + 1):
-            f.put(i, y, 1, "Rock_Stone_Cobble_Mossy" if (i + y) % 3 else bh.QUARTZ_COBBLE)
-        if high < 2:
-            f.put(i, high + 1, 1, "Rock_Quartzite_Cobble_Half" if high else "Rubble_Stone")
-    f.put(-2, 1, 2, "Plant_Fern_Tall")
-    f.put(1, 1, 2, "Plant_Bush")
-
-
-def road_rocks(f, salt):
-    """Boulders and brambly green at the road's edge."""
-    for i, j, high in ((-1, 1, 2), (0, 1, 2), (0, 2, 1), (1, 2, 1), (-1, 2, 2), (2, 1, 1)):
-        for y in range(1, high + 1):
-            f.put(i, y, j, "Rock_Quartzite" if (i + j + y) % 3 else bh.MOSS)
-        if (i + j) % 2:
-            f.put(i, high + 1, j, "Plant_Moss_Rug_Green")
-    for i, j, plant in ((-2, 1, "Plant_Fern"), (-2, 2, "Plant_Bush"), (3, 2, "Plant_Bush_Green"), (1, 1, "Plant_Fern_Tall")):
-        f.put(i, 1, j, plant)
-
-
-def road_bushes(f, salt):
-    """A clump of bushes and tall flowers."""
-    for i, j, plant in ((-2, 1, "Plant_Bush_Green"), (-1, 2, "Plant_Bush"), (0, 1, "Plant_Leaves_Beech"),
-                        (0, 2, "Plant_Leaves_Beech"), (1, 2, "Plant_Leaves_Beech"), (1, 1, "Plant_Flower_Tall_Violet"),
-                        (2, 2, "Plant_Bush_Green"), (-1, 1, "Plant_Flower_Common_Yellow2")):
-        f.put(i, 1, j, plant)
-    f.put(0, 2, 2, "Plant_Leaves_Beech")
-
-
-ROAD_PIECES = (road_lamp, road_wall, road_bench, road_lamp, road_bushes, road_rocks)
-
-
-def ring_road(tiles, streets):
-    """What stands at the ring road's outer edge, one thing every ROAD_EVERY blocks, never by an end of a broad street
-    nor across the open middle of a side, and grass and flowers on its turf."""
-    n = 0
-    for front in ("S", "W", "N", "E"):                     # the hub's north side first, round with the sun
-        nx, nz = NORMAL[front]
-        for a in range(-104, 105, ROAD_EVERY):
-            if abs(a) < OPEN + 7 or abs(abs(a) - streets.near) < 12:
-                continue
-            x, z = (a, -120 if nz > 0 else 119) if nz else (-120 if nx > 0 else 119, a)
-            f = Frame(tiles, x + 2 * nx, z + 2 * nz, front)
-            f.fill(-1, 0, 0, 1, 0, 2, bh.GRASS)
-            ROAD_PIECES[n % len(ROAD_PIECES)](f, "road%d,%d" % (x, z))
-            n += 1
-    plants = ck.pick(bh.MEADOW_PLANTS, "road-plants")
-    for lot in streets.hub.lots:
-        x0, z0, x1, z1 = lot.floor
-        for z in range(z0, z1 + 1):
-            for x in range(x0, x1 + 1):
-                if streets.edge(x, z) < 8 and tiles.get(x, 0, z) == bh.GRASS and tiles.get(x, 1, z) is None \
-                        and salted_noise(x, z, 3, "road-meadow") > 0.45 and one_of(range(10), "road-sow", x, 0, z) < 5:
-                    tiles.put(x, 1, z, plants(x, 1, z))
