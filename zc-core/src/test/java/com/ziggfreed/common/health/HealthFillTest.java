@@ -82,4 +82,31 @@ class HealthFillTest {
             assertFalse(carries(shared, EntityStatMaximizeUpdate.class), "no Maximize rewrote it");
         }
     }
+
+    /**
+     * An additive reconcile works from the asset's max plus the other additive modifiers, lands on a whole point,
+     * takes over a multiplier an older build saved under its key without a heal, and multiplies with another key's.
+     */
+    @Test
+    void anAdditiveReconcileReplacesAMultiplierAndMultipliesWithTheOthers() {
+        try (EngineAssetStores.Swap ignored = EngineAssetStores.statTypes(sharedHealth())) {
+            EntityStatMap stats = freshMap();
+            stats.putModifier(0, "Test_Npc_Max", new StaticModifier(Modifier.ModifierTarget.MAX,
+                    StaticModifier.CalculationType.ADDITIVE, 8f));
+            stats.putModifier(0, KEY, doubledMax());
+
+            assertTrue(reconcileAdditive(stats), "the saved multiplier is replaced");
+            assertEquals(116f, stats.get(0).getMax(), "108 x 1.075 = 116.1, on a whole point");
+            assertEquals(100f, stats.get(0).get(), "a replace never heals");
+            assertFalse(reconcileAdditive(stats), "the same amount again writes nothing");
+
+            stats.putModifier(0, "Test_Party", doubledMax());
+            assertFalse(reconcileAdditive(stats), "another multiplier does not move the base");
+            assertEquals(232f, stats.get(0).getMax(), "the two scales multiply");
+        }
+    }
+
+    private static boolean reconcileAdditive(@Nonnull EntityStatMap stats) {
+        return HealthUtil.reconcileOnMap(stats, 1.075, KEY, StaticModifier.CalculationType.ADDITIVE);
+    }
 }

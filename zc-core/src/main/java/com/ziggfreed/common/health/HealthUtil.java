@@ -384,6 +384,9 @@ public final class HealthUtil {
      * unconditionally with the freshly folded factor and stale HP never accumulates. World-thread only; fully
      * try-guarded (any engine throw degrades to {@code false}).
      *
+     * <p>For a key that is the only scaler of the stat: the engine sums multiplicative modifiers, so a factor that
+     * must multiply with another mod's goes through {@link #reconcileMaxHealthAdditive(Holder, double, String)}.
+     *
      * @param holder the pre-add entity holder (must carry an {@link EntityStatMap})
      * @param factor multiplicative scale on the post-balance max ({@code 1.0} = no scale / remove any prior), nudged
      *               so the scaled max lands on a whole point
@@ -393,7 +396,7 @@ public final class HealthUtil {
     public static boolean reconcileMaxHealth(@Nonnull Holder<EntityStore> holder, double factor, @Nonnull String key) {
         try {
             EntityStatMap stats = holder.getComponent(EntityStatsModule.get().getEntityStatMapComponentType());
-            return reconcileOnMap(stats, factor, key);
+            return reconcileOnMap(stats, factor, key, StaticModifier.CalculationType.MULTIPLICATIVE);
         } catch (Throwable t) {
             warn("reconcileMaxHealth(holder)", t);
             return false;
@@ -413,9 +416,70 @@ public final class HealthUtil {
             return false;
         }
         try {
-            return reconcileOnMap(statMap(store, ref), factor, key);
+            return reconcileOnMap(statMap(store, ref), factor, key, StaticModifier.CalculationType.MULTIPLICATIVE);
         } catch (Throwable t) {
             warn("reconcileMaxHealth(ref)", t);
+            return false;
+        }
+    }
+
+    /**
+     * {@link #reconcileMaxHealth(Holder, double, String)} written as an ADDITIVE Health-MAX modifier: under
+     * {@code key} goes the amount that takes the base to {@code product} times itself,
+     * {@code max(1, round(base x product)) - base}. The base is the Health asset's max plus every additive MAX
+     * modifier under another key, the engine's own {@code NPC_Max} included. The additive amount makes the max whole
+     * before any multiplier and over a whole base; another multiplicative key on the stat, or a fractional base, can
+     * still leave a fraction.
+     *
+     * <p><b>Which one to call.</b> The engine adds first, then multiplies once by the SUM of the multiplicative
+     * modifiers, so two multiplicative keys add to each other (2.0 and 1.5 make 3.5, not 3.0).
+     * <ul>
+     *   <li>{@link #reconcileMaxHealth} when {@code key} is the only thing that scales the stat (an encounter).</li>
+     *   <li>This one when the product must multiply with multiplicative modifiers others put on the stat (a party
+     *       effect, an encounter's scale).</li>
+     * </ul>
+     *
+     * <p><b>The amount is fixed against the base at the time of the call.</b> When another additive MAX modifier
+     * arrives or changes later (the engine rewrites {@code NPC_Max} on a role change), it no longer matches: call
+     * this again with the same product, and it works from the new base and replaces its own amount.
+     *
+     * <p>Otherwise the contract is {@link #reconcileMaxHealth}'s: a product of exactly {@code 1.0} strips the key;
+     * the first apply fills to the new max and a replace never heals; the same amount again writes nothing. A
+     * multiplicative modifier an older build saved under {@code key} is replaced, and no other key is touched.
+     * World-thread only; fully try-guarded.
+     *
+     * @param holder  the pre-add entity holder (must carry an {@link EntityStatMap})
+     * @param product scale on the base ({@code 1.0} = no scale / remove any prior)
+     * @param key     unique, mod-prefixed modifier key (the reconcile handle; avoid engine stat keys)
+     * @return {@code true} if the modifier state changed this call (put / replaced / removed); {@code false} otherwise
+     */
+    public static boolean reconcileMaxHealthAdditive(@Nonnull Holder<EntityStore> holder, double product,
+                                                     @Nonnull String key) {
+        try {
+            EntityStatMap stats = holder.getComponent(EntityStatsModule.get().getEntityStatMapComponentType());
+            return reconcileOnMap(stats, product, key, StaticModifier.CalculationType.ADDITIVE);
+        } catch (Throwable t) {
+            warn("reconcileMaxHealthAdditive(holder)", t);
+            return false;
+        }
+    }
+
+    /**
+     * Ref form of {@link #reconcileMaxHealthAdditive(Holder, double, String)}, for an already-added entity: what a
+     * caller runs again once the base has changed. World-thread only; fully try-guarded.
+     *
+     * @return {@code true} if the modifier state changed this call; {@code false} otherwise
+     */
+    public static boolean reconcileMaxHealthAdditive(@Nonnull Store<EntityStore> store,
+                                                     @Nonnull Ref<EntityStore> ref, double product,
+                                                     @Nonnull String key) {
+        if (!ref.isValid()) {
+            return false;
+        }
+        try {
+            return reconcileOnMap(statMap(store, ref), product, key, StaticModifier.CalculationType.ADDITIVE);
+        } catch (Throwable t) {
+            warn("reconcileMaxHealthAdditive(ref)", t);
             return false;
         }
     }
@@ -453,14 +517,19 @@ public final class HealthUtil {
     // internals
     // ---------------------------------------------------------------------
 
-    /** Shared reconcile over a resolved {@link EntityStatMap} (Holder + Ref forms delegate here). */
-    private static boolean reconcileOnMap(@Nullable EntityStatMap stats, double factor,
-                                          @Nonnull String key) {
+    /**
+     * Shared reconcile over a resolved {@link EntityStatMap}: the Holder and Ref forms of both kinds delegate here.
+     * {@code kind} is the modifier written: a multiplier ({@link #wholeMaxFactor}) or an amount
+     * ({@link #additiveMaxAmount}). A modifier of the other kind under {@code key} is replaced, never kept.
+     */
+    static boolean reconcileOnMap(@Nullable EntityStatMap stats, double factor, @Nonnull String key,
+                                  @Nonnull StaticModifier.CalculationType kind) {
         if (stats == null) {
             return false;
         }
         int hp = DefaultEntityStatTypes.getHealth();
-        if (stats.get(hp) == null) {
+        EntityStatValue health = stats.get(hp);
+        if (health == null) {
             return false; // stat not ready (balancing pending)
         }
         Modifier existing = stats.getModifier(hp, key);
@@ -471,12 +540,17 @@ public final class HealthUtil {
             stats.removeModifier(hp, key); // recalculate clamps current HP to the un-scaled max
             return true;
         }
-        float amount = wholeMaxFactor(stats.get(hp), key, factor);
-        if (existing instanceof StaticModifier sm && Math.abs(sm.getAmount() - amount) < 1.0e-4f) {
+        float amount = kind == StaticModifier.CalculationType.ADDITIVE
+                ? additiveMaxAmount(health, key, factor) : wholeMaxFactor(health, key, factor);
+        if (Float.isNaN(amount)) {
+            return false; // the stat's asset is gone: no base to work from
+        }
+        if (existing instanceof StaticModifier sm && sm.getTarget() == Modifier.ModifierTarget.MAX
+                && sm.getCalculationType() == kind && Math.abs(sm.getAmount() - amount) < 1.0e-4f) {
             return false; // already at the wanted amount
         }
         boolean firstApply = existing == null;
-        stats.putModifier(hp, key, maxModifier(amount));
+        stats.putModifier(hp, key, new StaticModifier(Modifier.ModifierTarget.MAX, kind, amount));
         if (firstApply) {
             fillToMax(stats, hp); // heal to the new full max ONLY on first apply; a replace/shrink clamps
         }
@@ -506,33 +580,69 @@ public final class HealthUtil {
         if (type == null) {
             return asked;
         }
-        boolean hasAdditive = false;
-        float additive = 0f;
         Map<String, Modifier> modifiers = health.getModifiers();
         if (modifiers != null) {
             for (Map.Entry<String, Modifier> entry : modifiers.entrySet()) {
-                if (key.equals(entry.getKey()) || !(entry.getValue() instanceof StaticModifier sm)
-                        || sm.getTarget() != Modifier.ModifierTarget.MAX) {
-                    continue;
-                }
-                if (sm.getCalculationType() == StaticModifier.CalculationType.MULTIPLICATIVE) {
+                if (!key.equals(entry.getKey())
+                        && isMaxModifier(entry.getValue(), StaticModifier.CalculationType.MULTIPLICATIVE)) {
                     return asked; // the engine sums multipliers: another one leaves no single whole amount
                 }
-                hasAdditive = true;
-                additive += sm.getAmount();
             }
         }
-        // Summed first, then added once, in the engine's own order, so the float base matches its fold.
-        float base = hasAdditive ? type.getMax() + additive : type.getMax();
+        float base = maxBase(type, modifiers, key);
         if (!(base > 0f)) {
             return asked;
         }
-        float target = Math.max(1f, Math.round(base * factor));
+        float target = wholeTarget(base, factor);
         float amount = target / base;
         while (base * amount > target) {
             amount = Math.nextDown(amount);
         }
         return amount;
+    }
+
+    /**
+     * What an additive MAX modifier under {@code key} adds so that the max, before any multiplier, is {@code product}
+     * times the base, on a whole point when the base is whole (over a fractional base the float sum can end a hair
+     * off it). Other multiplicative modifiers do not change the amount: the engine multiplies after it adds, which
+     * can leave the final max a fraction. NaN when the stat's asset is not loaded.
+     */
+    private static float additiveMaxAmount(@Nonnull EntityStatValue health, @Nonnull String key, double product) {
+        EntityStatType type = EntityStatType.getAssetMap().getAsset(health.getIndex());
+        if (type == null) {
+            return Float.NaN;
+        }
+        float base = maxBase(type, health.getModifiers(), key);
+        return wholeTarget(base, product) - base;
+    }
+
+    /** {@code base} scaled by {@code factor} to the nearest whole point, never under 1. */
+    private static float wholeTarget(float base, double factor) {
+        return Math.max(1f, Math.round(base * factor));
+    }
+
+    /**
+     * The max a scale under {@code key} works from: the stat asset's max plus every other additive MAX modifier (the
+     * engine's own {@code NPC_Max} is one). Summed first, then added once, in the order of the engine's
+     * {@code EntityStatValue.computeModifiers}, so the float base matches its fold.
+     */
+    private static float maxBase(@Nonnull EntityStatType type, @Nullable Map<String, Modifier> modifiers,
+                                 @Nonnull String key) {
+        float additive = 0f;
+        if (modifiers != null) {
+            for (Map.Entry<String, Modifier> entry : modifiers.entrySet()) {
+                if (!key.equals(entry.getKey())
+                        && isMaxModifier(entry.getValue(), StaticModifier.CalculationType.ADDITIVE)) {
+                    additive += ((StaticModifier) entry.getValue()).getAmount();
+                }
+            }
+        }
+        return type.getMax() + additive;
+    }
+
+    private static boolean isMaxModifier(@Nullable Modifier modifier, @Nonnull StaticModifier.CalculationType kind) {
+        return modifier instanceof StaticModifier sm && sm.getTarget() == Modifier.ModifierTarget.MAX
+                && sm.getCalculationType() == kind;
     }
 
     /** Raise a single stat (by its {@link DefaultEntityStatTypes} index) to its max; try-guarded to a no-op. */
