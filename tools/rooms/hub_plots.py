@@ -7,7 +7,8 @@ from the designs of the quarter its lot stands in (DESIGNS, by the lot's number 
 takes are filled from SPARE. Nothing here lists a file's number: rename a lot, or add one, and the pool settles again.
 
 Every drawing is a site at work: open at its front (North, -Z), a cobbled way in, the sign, what is being built, and
-nothing in it that opens, burns or can be slept in. The tallest thing stands at the back.
+nothing in it that opens, burns or can be slept in. The tallest thing stands at the back. It lights itself: lamps in its
+trade's hand by what it builds, one of them high enough to show its shape at night (`lamp`).
 """
 import functools
 import math
@@ -19,6 +20,10 @@ import hublots
 from buildkit import canvas as ck
 from buildkit.shapes import column, one_of, outline, patches, pillar, scatter
 
+MARKET_LAMP, HUNG_LAMP = "Deco_Lantern", "Deco_Lantern_Ceiling"
+HUNG_KWEEBEC = "Furniture_Kweebec_Lantern_Ceiling"
+WATER_LIGHT = "Rock_Crystal_Blue_Block"         # under still water and in the temple's floors, by its pale fires
+COALS = "Rock_Volcanic_Cracked_Lava"            # a hearth's: a whole block that glows and burns nobody
 BASKET = "Halloween_Basket_Straw"
 VILLAGE_CRATE = "Furniture_Village_Crate"
 RUIN_GROUND = [(bh.MOSS, 3), ("Soil_Gravel_Mossy", 4), (bh.GRASS, 4)]
@@ -55,13 +60,19 @@ def plot(info, number):
 
 
 def small_site(info, number, soil=bh.GREEN_GROUND, path_depth=6):
-    """A small unbuilt lot begun: its ground, the way in, the sign and a post of its quarter's across from it."""
+    """A small unbuilt lot begun: its ground, the way in, its quarter's gateway and the sign."""
     design, lot = pool()[number - 1]
     quarter = lot.id.rsplit("_", 1)[0] if lot else next((q for q, own in DESIGNS.items() if design in own), "South_West")
     cv = ck.Canvas(info, hk.SPANS["Small"], "Scaffold_Small_%03d" % number, bh.STAMP, below=3)
     bh.site(cv, "small%d" % number, 4, path_depth, soil)
-    gates.sign_and_post(cv, quarter, int(lot.id[-1]) if lot else number, 3, cv.lo + 2)
+    gates.gateway(cv, quarter, int(lot.id[-1]) if lot else number)
     return cv
+
+
+def lamp(cv, x, z, light, post, high=1):
+    """A light a player can see, on a post `high` blocks tall: every build lights itself, in its own trade's hand."""
+    column(cv, x, z, 1, high, post)
+    cv.put(x, high + 1, z, light)
 
 
 def flowers(cv, options, salt, density, only_on=(bh.GRASS,)):
@@ -78,18 +89,46 @@ def beam(cv, x, y, z, block, along):
 
 
 def plot_garden(info, number):
-    """A garden square laid out ahead of the house: a stone flower bed (the Enkindled's), young trees, benches."""
-    cv = small_site(info, number, [(bh.GRASS, 1)], 5)
-    for x, z, _ in outline(-7, -5, 6, 8):
-        cv.put(x, 0, z, bh.QUARTZ_COBBLE)
-    for x, z, _ in outline(-6, -4, 5, 7):
-        cv.put(x, 0, z, bh.QUARTZ_COBBLE)
-    cv.fill(-2, 0, cv.lo, 1, 0, -5, bh.QUARTZ_COBBLE)
-    bh.hub_stand(cv, 0, 2, bh.FLOWERBED[0], 0)
-    for x, z in ((-9, -6), (8, -6), (-9, 9), (8, 9)):
-        bh.tree(cv, x, z, 5, 3, bh.BEECH_TRUNK, bh.BEECH_LEAVES, "garden%d-tree%d,%d" % (number, x, z))
-    cv.put(-9, 1, 2, bh.BENCH, ck.facing("E"))
-    cv.put(8, 1, 2, bh.BENCH, ck.facing("W"))
+    """A garden with its pavilion up: eight goldenwood posts round a marble floor, a stepped roof under a crown of glowing
+    crystal, a bed of shining orchids in the middle of it, a round walk outside, young trees and benches."""
+    cv = small_site(info, number, [(bh.GRASS, 1)], 9)
+
+    def out(x, z):
+        return math.hypot(x + 0.5, z - 2.5)
+    for x in range(-9, 9):
+        for z in range(-6, 12):
+            r = out(x, z)
+            if r < 5.7:
+                cv.put(x, 0, z, bh.MARBLE_ORNATE if r < 2.3 else bh.CHALK if r < 3.6 else bh.MARBLE if r < 4.7 else bh.MARBLE_BRICK)
+            elif 6.6 <= r < 8.0:
+                cv.put(x, 0, z, bh.QUARTZ_COBBLE if one_of(range(5), "garden-walk", x, 0, z) else bh.QUARTZ_SMOOTH)
+    cv.fill(-2, 0, -5, 1, 0, -3, bh.QUARTZ_COBBLE)
+    posts = {(sx, sz) for a, b in ((4, 1), (1, 4)) for sx in (a, -1 - a) for sz in (3 + b, 2 - b)}
+    for x, z in sorted(posts):
+        cv.put(x, 1, z, bh.MARBLE_BRICK)
+        column(cv, x, z, 2, 4, "Wood_Goldenwood_Beam")
+    for y, near, far in ((5, 3.6, 5.7), (6, 2.9, 5.0), (7, 1.7, 3.7), (8, 0.0, 2.3)):
+        for x in range(-7, 7):
+            for z in range(-4, 10):
+                if near <= out(x, z) < far:
+                    cv.put(x, y, z, "Wood_Goldenwood_Ornate" if (x, z) in posts and y == 5 else "Wood_Goldenwood_Planks")
+    for x in (-1, 0):
+        for z in (2, 3):
+            cv.put(x, 9, z, "Rock_Crystal_White_Block")
+            cv.put(x, 10, z, "Wood_Goldenwood_Planks_Half")
+            cv.put(x, 1, z, bh.MARBLE_ORNATE)
+            cv.put(x, 2, z, "Plant_Flower_Orchid_Cyan")
+    for x in (3, -4):
+        for z in (6, -1):
+            cv.put(x, 4, z, HUNG_KWEEBEC)       # between two posts, from the eave
+        cv.put(x, 1, 2, bh.BENCH, ck.facing("W" if x > 0 else "E"))
+    for x, z in sorted(posts):                  # flowers climb over the eave at the posts
+        if one_of(range(3), "climber", x, 0, z):
+            cv.put(x, 6, z, "Plant_Leaves_Wisteria_Wild", over=False)
+    for x, z in ((-10, -7), (9, -7), (-10, 9), (9, 9)):
+        bh.tree(cv, x, z, 4, 2, bh.BEECH_TRUNK, bh.BEECH_LEAVES, "garden%d-tree%d,%d" % (number, x, z))
+    for x, z in ((-7, -5), (6, -5), (-10, 3), (9, 3), (-7, 10), (6, 10), (-11, -4), (-11, 7)):
+        lamp(cv, x, z, bh.KWEEBEC_LANTERN, bh.MARBLE_ORNATE)
     bh.hedge(cv, 0, 8)
     flowers(cv, bh.FLOWERS, "flowers", 34)
     return cv
@@ -103,6 +142,11 @@ def plot_grove(info, number):
     bh.vanilla(cv, -8, 0, 8, bh.MOSSY_STONES, "grove-stone")
     cv.put(-4, 1, -4, bh.KWEEBEC_LANTERN)
     cv.put(8, 1, -5, bh.KWEEBEC_LANTERN)
+    # The Kweebecs' own lamp posts by the seats and behind the beech, lanterns on stumps in the dark under it.
+    bh.lamp_post(cv, -9, 4, "grove-lamp")
+    bh.lamp_post(cv, 8, 8, "grove-lamp")
+    for x, z in ((-2, 5), (-3, 10), (8, 1), (3, -2)):
+        lamp(cv, x, z, bh.KWEEBEC_LANTERN, bh.BEECH_TRUNK)
     flowers(cv, bh.FLOWERS + [("Plant_Fern", 4)], "flowers", 40)
     return cv
 
@@ -142,6 +186,10 @@ def plot_orchard(info, number):
         cv.put(x, y, z, block)
     for y in (1, 2, 3):
         cv.put(-6, y, 1, "Furniture_Crude_Ladder", ck.facing("W"), over=False)
+    for x in (-3, 2):                       # lanterns under the lean-to's roof, down the aisle and between the rows
+        cv.put(x, 4, 10, HUNG_KWEEBEC)
+    for x, z in ((-3, -3), (2, 2), (-9, -2), (-8, 4), (-9, -9), (9, -9), (6, -7), (6, 3), (10, -2), (-8, 9), (8, 9)):
+        lamp(cv, x, z, bh.KWEEBEC_LANTERN, "Wood_Goldenwood_Ornate")
     bh.hedge(cv, 0, 8)
     flowers(cv, [("Plant_Grass_Lush_Short", 5), ("Plant_Flower_Common_White", 2), ("Plant_Petals_White", 2)], "grass", 20)
     return cv
@@ -182,7 +230,7 @@ def plot_herbs(info, number):
                 cv.put(x, y, z, glass)
     for x in range(x0, x1 + 1):
         for z, y in ((z0, 5), (z1, 5), (6, 8)):
-            beam(cv, x, y, z, frame, "x")
+            cv.put(x, y, z, "Wood_Goldenwood_Planks_Half")
         if x in (x0, -3, 2, x1):
             cv.put(x, 7, 6, "Wood_Goldenwood_Planks")
             for z, y in ((4, 6), (5, 7), (8, 6), (7, 7)):
@@ -198,6 +246,12 @@ def plot_herbs(info, number):
     cv.fill(8, 1, 5, 9, 2, 5, glass)
     cv.put(8, 1, 7, bh.CRATE)
     cv.put(0, 1, 7, bh.KWEEBEC_LANTERN)
+    for x in (-3, 2):                       # under the glasshouse's ridge, so the panes shine
+        cv.put(x, 6, 6, HUNG_KWEEBEC)
+    for x, z in ((-4, -3), (3, -3), (-10, -3), (9, -3), (-9, 1), (8, 1), (-9, 8), (8, 9), (-9, -10), (8, -10)):
+        lamp(cv, x, z, bh.KWEEBEC_LANTERN, bh.MARBLE_BRICK)
+    for x, y, z in ((-11, 5, 6), (10, 5, 7), (-9, 5, 10), (8, 5, 10), (10, 2, -6)):       # on the wall, for both sides of it
+        cv.put(x, y, z, bh.KWEEBEC_LANTERN)
     flowers(cv, [("Plant_Grass_Lush_Short", 3), ("Plant_Flower_Common_White", 1)], "grass", 14)
     return cv
 
@@ -224,6 +278,11 @@ def plot_frame(info, number):
     rubble = ck.pick(bh.RUBBLE, "small")
     for x, z in ((8, 6), (-9, -2), (8, -3)):
         cv.put(x, 1, z, rubble(x, 1, z))
+    # The night shift's fires: on the two front posts of the frame, on the floor inside, round the outside.
+    for x in (fx0, fx1):
+        cv.put(x, 6, fz0, bh.GOBLIN_BRAZIER)
+    for x, z in ((-3, -6), (2, -6), (-4, 4), (3, 4), (10, 8), (-9, -5), (8, -6), (-9, 2), (8, 1), (-6, 9), (4, 9)):
+        lamp(cv, x, z, bh.GOBLIN_BRAZIER, bh.IRON)
     bh.fence(cv, 1, 8)
     return cv
 
@@ -236,8 +295,28 @@ def plot_store(info, number):
     bh.yard(cv, 5, -6, "store-yard")
     cv.fill(-10, 1, -6, -8, 1, -5, "Wood_Beech_Trunk", 0)
     cv.fill(-10, 2, -6, -9, 2, -5, "Wood_Beech_Trunk", 0)
+    # Fires at the granary's corners, on the scaffold's posts and by the stock.
+    for x, z in ((-6, 3), (1, -1), (-9, 3), (-6, -2), (6, -1), (7, 5), (-7, 9), (3, 9), (-7, -8), (3, -5)):
+        lamp(cv, x, z, bh.GOBLIN_BRAZIER, bh.IRON)
+    cv.put(-7, 8, 2, bh.GOBLIN_BRAZIER)
     bh.fence(cv, 1, 8)
     return cv
+
+
+def hearth(cv, x, z):
+    """The smith's hearth where the cutters' tools are drawn sharp: a brick mouth of coals to the front at (x, z), an iron
+    hood, a pipe for its smoke, a pail and the irons beside it."""
+    for a in (x - 1, x + 1):
+        column(cv, a, z, 1, 2, "Rock_Stone_Brick")
+        cv.put(a, 3, z, bh.IRON_HALF)
+    cv.put(x, 1, z, COALS)
+    cv.put(x, 3, z, bh.IRON)
+    cv.fill(x - 1, 1, z + 1, x + 1, 2, z + 1, "Rock_Stone_Brick")
+    cv.put(x, 3, z + 1, bh.IRON)
+    column(cv, x, z + 1, 4, 6, "Metal_Goblin_Iron_Pipe_Long")
+    cv.put(x, 7, z + 1, "Metal_Goblin_Iron_Pipe_Chimney")
+    cv.put(x + 2, 1, z, "Deco_Bucket")
+    cv.put(x - 2, 1, z, bh.IRON_STACK)
 
 
 def plot_cutters(info, number):
@@ -278,6 +357,11 @@ def plot_cutters(info, number):
                            (-10, 1, -7, bh.CRATE), (-10, 2, -7, bh.CRATE), (-9, 1, -7, bh.BARREL),
                            (8, 1, -7, bh.IRON_STACK), (8, 2, -7, bh.IRON_STACK), (9, 1, -7, bh.SCRAP)):
         cv.put(x, y, z, block)
+    hearth(cv, -7, 9)
+    # A fire on the block they are dressing, so the pale face shows, and more round the pit.
+    cv.put(-2, 5, 3, bh.GOBLIN_BRAZIER)
+    for x, z in ((-5, -5), (4, -6), (6, 3), (-5, 6), (1, 9), (7, 7), (-5, 0), (-9, 8), (-9, -9)):
+        lamp(cv, x, z, bh.GOBLIN_BRAZIER, bh.IRON)
     bh.fence(cv, 0, 8)
     return cv
 
@@ -333,6 +417,11 @@ def plot_tower(info, number):
                            (9, 1, -5, bh.QUARTZ), (8, 2, -5, bh.QUARTZ), (9, 1, -3, bh.IRON_STACK),
                            (-9, 1, -5, "Soil_Sand"), (-8, 1, -5, "Soil_Gravel_Sand_Half"), (-9, 1, -6, "Deco_Bucket")):
         cv.put(x, y, z, block)
+    # Fires on the scaffold's heads and on the floor inside, whose light comes out of the windows, and round the foot.
+    for x in (-9, 8):
+        cv.put(x, 10, 2, bh.GOBLIN_BRAZIER)
+    for x, z in ((-2, 6), (1, 0), (-5, -5), (5, -7), (-9, -9), (9, 6), (10, -2), (-10, 7), (-4, 10), (5, 10), (-10, -2)):
+        lamp(cv, x, z, bh.GOBLIN_BRAZIER, bh.IRON)
     bh.fence(cv, 0, 8)
     return cv
 
@@ -352,7 +441,19 @@ def plot_market(info, number):
     cv.put(8, 1, 8, bh.CRATE)
     cv.put(9, 1, 8, bh.CRATE)
     cv.put(9, 2, 8, bh.CRATE)
-    cv.put(0, 1, 2, bh.KWEEBEC_LANTERN)
+    # A lantern on each counter, and the market's pole in the middle with one on either arm.
+    for x, z in ((-8, 1), (7, 1), (-1, 9)):
+        cv.put(x, 1, z, "Wood_Hardwood_Planks")
+        cv.put(x, 2, z, MARKET_LAMP)
+    cv.put(0, 1, 3, bh.QUARTZ_PILLAR_BASE)
+    column(cv, 0, 3, 2, 5, "Wood_Hardwood_Beam")
+    for x in (-1, 0, 1):
+        cv.put(x, 6, 3, "Wood_Hardwood_Ornate" if x == 0 else "Wood_Hardwood_Planks")
+    cv.put(0, 7, 3, BASKET)
+    for x in (-1, 1):
+        cv.put(x, 5, 3, HUNG_LAMP)
+    for x, z in ((-4, -5), (3, -4), (-10, 4), (9, 4), (0, 4), (9, -8), (-8, -8), (5, 9), (-6, 10)):
+        lamp(cv, x, z, MARKET_LAMP, "Wood_Hardwood_Ornate")
     for x in (-11, 10):
         bh.tree(cv, x, -7, 4, 2, bh.TRUNK, bh.LEAVES, "market-tree%d" % x)
     return cv
@@ -362,8 +463,13 @@ def plot_cottage(info, number, shop=False):
     """A house almost done: one of the Enkindled's cottages (the game's own), a scaffold tower still at its side. As a
     `shop` it has its awning up beside the door already, and its first goods under it."""
     cv = small_site(info, number)
-    bh.hub_stand(cv, -2, 1, bh.HOUSES_SMALL[0], 0)
+    bh.hub_stand(cv, -2, 1, bh.HOUSES_SMALL[0], 0)      # its door to the way in
     bh.scaffold_tower(cv, 6, 2, 8, (4, 7))
+    cv.put(8, 9, 2, MARKET_LAMP)
+    for x, z in ((1, 8), (-5, 6)):                      # on the floor inside
+        cv.put(x, 1, z, MARKET_LAMP)
+    for x, z in ((-5, -3), (3, -2), (-10, 2), (-10, 8), (-4, 11), (11, -4), (5, 10), (9, 9), (10, 0), (-8, -7), (7, -9)):
+        lamp(cv, x, z, MARKET_LAMP, bh.QUARTZ_COBBLE)
     cv.put(8, 1, 7, bh.CRATE)
     cv.put(9, 1, 7, bh.BARREL)
     if shop:
@@ -394,8 +500,10 @@ def plot_wagons(info, number):
             column(cv, x, z, 2, high, "Wood_Hardwood_Beam")
         for k, z in enumerate(range(z0, z1 + 1)):
             cv.put(x, 6 + k // 3, z, "Wood_Hardwood_Planks")
+            if k and k % 3 == 0:                # the rafter's lower length runs on under the step
+                cv.put(x, 5 + k // 3, z, "Wood_Hardwood_Planks")
     for x in range(x0, x1 + 1):
-        cv.put(x, 5, z0, "Wood_Hardwood_Planks_Half", over=False)
+        cv.put(x, 5, z0, "Wood_Hardwood_Planks_Half", ck.RAISED, over=False)
         cv.put(x, 6, z0, "Wood_Hardwood_Planks", over=False)
         cv.put(x, 8, z1, "Wood_Hardwood_Planks", over=False)
         if x < 1:
@@ -405,7 +513,7 @@ def plot_wagons(info, number):
     for ax, load in ((-9, True), (4, False)):
         for x in range(ax, ax + 4):
             for z in range(5, 8):
-                cv.put(x, 2, z, "Wood_Hardwood_Planks_Half")
+                cv.put(x, 2, z, "Wood_Hardwood_Planks")
             cv.put(x, 3, 7, "Wood_Hardwood_Fence")
             if load and x > ax:
                 cv.put(x, 3, 6, "Ingredient_Hay" if x % 2 else VILLAGE_CRATE)
@@ -421,8 +529,12 @@ def plot_wagons(info, number):
     for x, y, z, block in ((5, 1, -2, "Plant_Hay_Bundle"), (6, 1, 0, "Plant_Hay_Bundle"), (9, 1, -1, "Plant_Hay_Bundle"),
                            (-9, 1, -3, bh.BARREL), (-10, 1, -3, bh.BARREL), (-10, 1, -4, bh.CRATE), (-10, 2, -4, BASKET),
                            (-8, 1, -4, bh.SACK), (-1, 1, 9, VILLAGE_CRATE), (0, 1, 9, VILLAGE_CRATE),
-                           (0, 2, 9, "Plant_Crop_Pumpkin_Item"), (0, 1, 5, "Deco_Lantern")):
+                           (0, 2, 9, "Plant_Crop_Pumpkin_Item"), (0, 1, 5, MARKET_LAMP)):
         cv.put(x, y, z, block)
+    for x in posts:                             # a lantern under every rafter, others about the yard
+        cv.put(x, 5, 6, HUNG_LAMP)
+    for x, z in ((-7, -6), (3, -6), (8, -5), (3, 0), (-6, 0), (-8, 9), (6, 9)):
+        lamp(cv, x, z, MARKET_LAMP, "Wood_Hardwood_Ornate")
     for x, z, turn in outline(-12, -12, 11, 11):
         if z == -12 and -5 <= x <= 4 or (x, 1, z) in cv.cells:
             continue
@@ -515,6 +627,13 @@ def plot_arcade(info, number):
                            (8, 1, -4, "Wood_Hardwood_Planks"), (0, 1, 2, bh.QUARTZ_DECO), (0, 2, 2, "Deco_Lantern"),
                            (8, 1, 8, bh.BARREL), (-10, 1, 8, VILLAGE_CRATE), (-10, 2, 8, BASKET)):
         cv.put(x, y, z, block)
+    # A lantern under the crown of every other arch, more on the counters and by the goblins' wall.
+    for x, z in ((-7, 6), (-3, 6), (1, 6), (6, 6), (-7, -4), (-7, 0), (6, 0)):
+        cv.put(x, 4, z, HUNG_LAMP)
+    for x, z in ((-8, -2), (0, 8), (7, 8), (-9, 8), (8, -2), (7, 4), (-9, -9), (4, -8), (-4, -5), (10, -9)):
+        lamp(cv, x, z, MARKET_LAMP, "Wood_Hardwood_Ornate")
+    for x, y, z in ((-11, 6, 5), (-11, 6, 1), (-11, 6, -4), (-4, 6, 10), (10, 6, 6), (10, 3, -5)):       # on the wall, for both sides of it
+        cv.put(x, y, z, MARKET_LAMP)
     bh.scaffold_tower(cv, 7, -10, 5, (4,))
     return cv
 
@@ -583,6 +702,19 @@ def plot_court(info, number):
     cv.put(-10, 1, -5, "Deco_Bucket")
     cv.put(3, 0, 1, bh.MARBLE_PILLAR)
     cv.put(4, 0, 1, bh.MARBLE_PILLAR, ck.LYING)
+    # The pale fires on the columns that broke off low and on the lintel's two ends, crystals let into the sunk floor.
+    for (x, z), high in sorted(row.items()):
+        if high < 4:
+            cv.put(x, high + 1, z, bh.MARBLE_ORNATE)
+            cv.put(x, high + 2, z, bh.BRAZIER)
+    cv.put(-8, 9, 8, bh.MARBLE_ORNATE)
+    cv.put(-8, 10, 8, bh.BRAZIER)
+    cv.put(3, 9, 8, bh.BRAZIER)
+    cv.put(-2, 6, 10, bh.BRAZIER)
+    for x, z in ((-2, 0), (1, 3), (-2, 3), (1, 0), (-5, 5), (4, 5), (-5, -1), (4, -1)):
+        cv.put(x, -1, z, WATER_LIGHT)
+    for x, z in ((-6, -7), (5, -7), (-6, 9), (5, 9), (10, -3)):
+        lamp(cv, x, z, bh.BRAZIER, bh.MARBLE_ORNATE)
     flowers(cv, WILD, "wild", 26, WILD_GROUND)
     return cv
 
@@ -629,42 +761,59 @@ def plot_pool(info, number):
     cv.put(8, 2, -7, bh.QUARTZ_HALF)
     cv.put(9, 1, -6, "Deco_Bucket")
     cv.put(4, 1, 8, "VFX_Dungeon_Goblin_Temple_Motes") if (4, 8) not in wet else None
+    # Light under the water and a pale fire on each column round it, more along the banks.
+    for x, z in ((-5, 0), (4, 0), (-6, 4), (5, 4), (-3, -2), (2, -2), (-3, 7), (2, 7)):
+        if (x, z) in wet:
+            cv.put(x, -1, z, WATER_LIGHT)
+    for x, z, high in ((-9, 8, 6), (8, 8, 4), (-10, 3, 2), (9, 2, 5), (-8, -5, 3)):
+        cv.put(x, high, z, bh.MARBLE_ORNATE)
+        cv.put(x, high + 1, z, bh.BRAZIER)
+    for x, z in ((6, -6), (-5, 10), (4, 10), (-5, -7), (10, 6), (-10, -1), (9, -2)):
+        lamp(cv, x, z, bh.BRAZIER, bh.MARBLE_ORNATE)
     flowers(cv, WILD, "wild", 34, WILD_GROUND)
     return cv
 
 
 def plot_spring(info, number):
-    """A great arch of the temple fallen over a spring: one foot still up with its curve breaking off in the air, the
-    other in drums on the ground, the water welling up in a basin between them."""
+    """The temple's spring under its great arch: the way leads to a round basin lit from under its water, the arch stands
+    over it from foot to foot, its shoulder worn away on one side, and behind them is the rock the water wells out of."""
     cv = ruin_site(info, number)
     stone = ck.pick(OLD_STONE, "arch")
     z0 = 5
-    left, right = -8, 7
-    for z in (z0, z0 + 1):
-        for x in (left, left + 1):
-            for y in range(1, 8):
-                cv.put(x, y, z, bh.MARBLE_ORNATE if y in (1, 6) else stone(x, y, z))
-        for k, (x, y) in enumerate(((left + 2, 7), (left + 2, 8), (left + 3, 8), (left + 3, 9), (left + 4, 9), (left + 5, 10),
-                                    (left + 4, 10), (left + 6, 10), (left + 1, 8), (left + 7, 10))):
-            if k < 9 or z == z0:
-                cv.put(x, y, z, bh.MARBLE_BRICK if k % 3 else stone(x, y, z))
-        for x in (right - 1, right):
-            for y in range(1, 4 - (x == right - 1) - (z - z0)):
-                cv.put(x, y, z, stone(x, y, z))
-    for x, y, z in ((left, 8, z0), (left + 6, 11, z0), (left + 4, 11, z0 + 1), (right, 4, z0)):
-        cv.put(x, y, z, bh.MOSS_RUG)
-    # The fallen half: voussoirs in a line toward the front, half in the moss.
-    for x, y, z, block in ((4, 1, 3, bh.MARBLE_BRICK), (5, 1, 3, bh.MARBLE_BRICK), (4, 2, 3, "Rock_Marble_Brick_Half"),
-                           (5, 1, 1, stone(5, 1, 1)), (6, 1, 1, stone(6, 1, 1)), (6, 2, 1, bh.MOSS_RUG),
-                           (8, 1, -1, bh.MARBLE_ORNATE), (7, 1, -2, "Rock_Marble_Cobble_Half"), (8, 1, 2, bh.MARBLE_PILLAR),
-                           (9, 1, 4, "Rock_Marble_Cobble"), (3, 1, 5, "Rubble_Marble_Medium"), (9, 1, -4, "Rubble_Marble")):
+    left, right, rise = -9, 8, 4        # the arch's outer feet, and the row its curve springs from
+    for x in range(left, right + 1):
+        u = abs(x + 0.5)
+        top = int(rise + 0.86 * math.sqrt(9.2 ** 2 - u ** 2))
+        foot = int(rise + 0.86 * math.sqrt(6.9 ** 2 - u ** 2)) + 1 if u < 6.9 else 1
+        for z in (z0, z0 + 1):
+            worn = (2 if z > z0 else 1) if 3 <= x <= 5 else 0       # what the weather has had of its east shoulder
+            for y in range(foot, top + 1 - worn):
+                band = y in (1, rise) or u < 1 and y == foot
+                cv.put(x, y, z, bh.MARBLE_ORNATE if band else bh.MARBLE_BRICK if y == foot else stone(x, y, z))
+            if worn or one_of(range(3), "arch-moss", x, 0, z) == 0:
+                cv.put(x, top + 1 - worn, z, bh.MOSS_RUG)
+    for x in (left - 1, right + 1):     # a buttress to each foot
+        column(cv, x, z0, 1, 2, "Rock_Marble_Cobble")
+        cv.put(x, 3, z0, bh.MOSS_RUG)
+    crown = int(rise + 0.86 * math.sqrt(9.2 ** 2 - 0.25))
+    for x in (-1, 0):
+        cv.put(x, crown + 1, z0, bh.MARBLE_ORNATE)
+        cv.put(x, crown + 2, z0, bh.BRAZIER)
+    # What has come down off it: stones in the moss by its east foot.
+    for x, y, z, block in ((7, 1, 1, stone(7, 1, 1)), (8, 1, 1, stone(8, 1, 1)), (8, 2, 1, bh.MOSS_RUG),
+                           (8, 1, -1, bh.MARBLE_ORNATE), (7, 1, -2, "Rock_Marble_Cobble_Half"), (9, 1, 2, bh.MARBLE_PILLAR),
+                           (6, 1, 0, "Rubble_Marble_Medium"), (9, 1, -4, "Rubble_Marble")):
         cv.put(x, y, z, block)
-    basin = {(x, z) for x in range(-5, 3) for z in range(0, 8) if math.hypot(x + 1.5, z - 3.5) <= 3.4}
+    basin = {(x, z) for x in range(-6, 6) for z in range(-1, 9) if math.hypot(x + 0.5, z - 3.5) <= 4.4}
     for x, z in sorted(basin):
-        cv.put(x, -1, z, "Soil_Clay_Smooth_Cyan")
+        shines = math.hypot(x + 0.5, z - 3.5) < 1 or (abs(x + 0.5), abs(z - 3.5)) == (2.5, 2.5)
+        cv.put(x, -1, z, WATER_LIGHT if shines else "Soil_Clay_Smooth_Cyan")
         cv.pour(x, 0, z)
-    for x in range(-6, 4):
-        for z in range(-1, 9):
+    cv.fill(-2, 0, -4, 1, 0, -2, bh.MARBLE_BRICK)
+    for x, z in ((-7, 2), (6, 2), (-4, -3), (3, -3), (-7, -7), (6, -7), (-10, 0), (-5, 9), (4, 9), (10, 2), (-9, 8)):
+        lamp(cv, x, z, bh.BRAZIER, bh.MARBLE_ORNATE)
+    for x in range(-7, 7):
+        for z in range(-2, 10):
             if (x, z) in basin:
                 continue
             near = min(math.hypot(x - a, z - b) for a, b in basin)
@@ -716,6 +865,14 @@ def plot_stones(info, number):
     cv.put(4, 1, 7, bh.MARBLE_BRICK)
     cv.put(5, 1, 7, bh.MARBLE_BRICK)
     cv.put(5, 2, 7, bh.MARBLE_HALF)
+    # The pale fires on the four corner columns and among the stones, crystals let into the cleared floor.
+    for x, z, high in ((x0, z1, 6), (x1, z1, 4), (x0, z0, 2), (x1, z0, 3)):
+        cv.put(x, high, z, bh.MARBLE_ORNATE)
+        cv.put(x, high + 1, z, bh.BRAZIER)
+    for x, z in ((-5, 3), (4, 3), (-1, 7), (0, 2), (-6, 7)):
+        cv.put(x, 0, z, WATER_LIGHT)
+    for x, z in ((-7, -5), (6, -5), (-10, 2), (10, 2), (-4, 11), (4, 11), (-4, -2), (10, 8)):
+        lamp(cv, x, z, bh.BRAZIER, bh.MARBLE_ORNATE)
     flowers(cv, WILD, "wild", 20, WILD_GROUND)
     return cv
 

@@ -1,6 +1,6 @@
 """Reads a finished place through the blocks' own boxes: where feet can stand, what a walker and a wide creature reach, what
 a jumper could, what a leaper who sprints, grabs ledges and climbs vines gets to, where one steps off into nothing, how
-much air stands over a spot, and whether the place is sealed.
+much air stands over a spot, whether the place is sealed, and which blocks touch nothing that holds them (`loose`).
 
 A place is any {cell: (block, rotation)}, its spawned prefabs drawn in (canvas.expanded, or a prefab read back). Cells are
 (x, y, z), x east, y up, z south.
@@ -13,6 +13,9 @@ SIDES = tuple(NORMAL.values())
 AROUND = [(dx, dy, dz) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1) if dx or dy or dz]
 BODY = 0.6      # how wide a player stands
 SLIP = 1.0      # the lowest gap he could slip through
+NEAR = 0.07     # two shapes this close touch: a wall vine or a lantern's ring stands that far off its block
+# What `loose` never names: a crown grows corner on corner, a fruit hangs by its stalk, the rest is not seen at all.
+UNHELD = ("Plant_Leaves_", "Plant_Fruit_", "VFX_", "Barrier")
 
 
 class Leaper:
@@ -157,6 +160,38 @@ class Probe:
                 held.add(there)
                 todo.append(there)
         return None
+
+
+def loose(info, cells, drawn=None):
+    """The cells of `cells` whose own shapes touch nothing that reaches the ground, row 0 and under: shapes that share a
+    side, not a corner or an edge alone. With `drawn`, a canvas's own `cells`, those alone: what
+    hangs inside one of the game's prefabs it spawns is the game's."""
+    boxes, at = {}, {}
+    for c, block in cells.items():
+        if block and block[0] != "Empty":
+            shape = info.get(block[0])
+            boxes[c] = [[tuple(v + o for v, o in zip(p, c)) for p in box] for box in shape.turned(block[1])]
+            for step in shape.reach(block[1]):
+                at.setdefault(tuple(a + b for a, b in zip(c, step)), []).append(c)
+
+    def touch(a, b):
+        for lo, hi in boxes[a]:
+            for low, high in boxes[b]:
+                share = sorted(min(hi[i], high[i]) - max(lo[i], low[i]) for i in range(3))
+                if share[0] >= -NEAR and share[1] > 0.04:       # a sheet of cloth is 0.05 thick
+                    return True
+        return False
+    todo = [c for c in boxes if c[1] <= 0]
+    held = set(todo)
+    while todo:
+        c = todo.pop()
+        for step in info.get(cells[c][0]).reach(cells[c][1], 1):
+            for n in at.get(tuple(a + b for a, b in zip(c, step)), ()):
+                if n not in held and touch(c, n):
+                    held.add(n)
+                    todo.append(n)
+    return sorted(c for c in set(boxes) - held if not cells[c][0].startswith(UNHELD)
+                  and (drawn is None or tuple(drawn.get(c, ())[:2]) == tuple(cells[c][:2])))
 
 
 def room_beside(boxes, part):

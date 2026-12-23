@@ -1,8 +1,11 @@
 """What frames the way into a small lot of the hub: a tall piece on one side of it and a low one on the other, on the
-lane's own ground against the lot's edge, and across from the lot's sign a post of the same stone or wood.
+lane's own ground against the lot's edge, and in the gap of the lot's fence the quarter's gateway over the way, with the
+lot's sign inside it.
 
-Each quarter has three such sets (GATES). The four lots of a quarter take them by turns from a rolled start, so two
-neighbours never look alike. A new set is one tall and one low function here and one more line in GATES.
+A quarter has one shape of gateway (GATEWAYS): a leafed arbor, the goblins' iron gantry, a cloth roof on poles, two broken
+columns. It has three sets of pieces (GATES), which also give the gateway its stone or wood and its dress. The four lots of
+a quarter take the sets by turns from a rolled start, so two neighbours never look alike. A new set is one tall and one low
+function here and one more line in GATES.
 
 A piece is drawn in `Side`'s cells: `a` 0 beside the way and 1 one further along the lane, `b` 0 against the lot and 1 one
 out toward the walk. It keeps to those four columns, and a player walks past it on every other side.
@@ -11,7 +14,7 @@ from collections import namedtuple
 
 import build_hub as bh
 from buildkit import canvas as ck
-from buildkit.shapes import one_of
+from buildkit.shapes import column, one_of
 
 CRATE = "Furniture_Village_Crate"
 BASKET = "Halloween_Basket_Straw"
@@ -145,8 +148,8 @@ def sawn_boards(s, _):
 def cloth_post(s, post):
     s.lamp(post, BASKET)
     s.column(1, 0, 1, 3, "Wood_Hardwood_Beam")
-    s.put(1, 4, 0, "Cloth_Block_Wool_Red")
-    s.put(1, 5, 0, "Cloth_Block_Wool_Yellow_Half")
+    s.put(1, 4, 0, "Wood_Hardwood_Ornate")
+    s.put(1, 5, 0, BASKET)
     s.put(1, 1, 1, CRATE)
 
 
@@ -233,23 +236,102 @@ def overgrown(s, _):
     s.put(1, 1, 1, "Plant_Fern")
 
 
-# By quarter: the tall piece, the low one, the block its lamps stand on, what tops the post inside the lot;
+# ---------------------------------------------------------------------------------------------------------------
+# The gateways, each on the row `z` of an unbuilt lot's fence and the row behind it. Their feet stand at LEFT and RIGHT, as
+# someone coming in sees them, and three rows of air or more stay over the way between them. `post` is the set's own
+# block, `dress` what it wears.
+
+LEFT, RIGHT = 3, -4
+HEAD = 5            # the row of what lies across
+
+
+def arbor(cv, z, post, dress):
+    """Goldenwood posts on stone feet, a plank across them grown over with leaves, a lantern hung at either end."""
+    for x in (RIGHT, LEFT):
+        cv.put(x, 1, z, post)
+        column(cv, x, z, 2, HEAD - 1, "Wood_Goldenwood_Beam")
+        cv.put(x, HEAD, z, "Wood_Goldenwood_Ornate")
+    for x in range(RIGHT + 1, LEFT):
+        cv.put(x, HEAD, z, PLANKS)
+    for x in range(RIGHT, LEFT + 1):
+        roll = one_of(range(6), cv.name + "/arbor", x, 0, z)
+        cv.put(x, HEAD + 1, z, dress if roll else BEECH)
+        if roll < 4:
+            cv.put(x, HEAD, z + 1, BEECH if roll == 1 else dress)
+        if roll == 2:
+            cv.put(x, HEAD + 2, z, dress)
+    for x in (RIGHT + 1, LEFT - 1):
+        cv.put(x, HEAD - 1, z, "Furniture_Kweebec_Lantern_Ceiling")
+
+
+def gantry(cv, z, post, dress):
+    """Two iron posts and a girder, a fire on either head, `dress` drawn up under the girder."""
+    for x in (RIGHT, LEFT):
+        cv.put(x, 1, z, post)
+        column(cv, x, z, 2, HEAD - 1, bh.IRON)
+        cv.put(x, HEAD, z, bh.IRON_ORNATE)
+        cv.put(x, HEAD + 1, z, bh.GOBLIN_BRAZIER)
+    for x in range(RIGHT + 1, LEFT):
+        cv.put(x, HEAD, z, bh.IRON if x in (RIGHT + 1, LEFT - 1) else bh.IRON_SMOOTH)
+    cv.put(RIGHT + 1, HEAD - 1, z, dress)
+
+
+def cloth_roof(cv, z, post, dress):
+    """A pitched roof of striped cloth on two poles, a flap and two lanterns hanging from its beam."""
+    for x in (RIGHT, LEFT):
+        cv.put(x, 1, z, post)
+        column(cv, x, z, 2, HEAD - 1, "Wood_Hardwood_Beam")
+        cv.put(x, HEAD, z, "Wood_Hardwood_Ornate")
+        cv.put(x, HEAD, z + 1, "Wood_Hardwood_Ornate")
+    for x in range(RIGHT, LEFT + 1):
+        cloth = "Cloth_Roof_" + (dress if x % 2 else "White")
+        if RIGHT < x < LEFT:
+            cv.put(x, HEAD, z, "Wood_Hardwood_Planks")
+            cv.put(x, HEAD, z + 1, "Wood_Hardwood_Planks")
+        cv.put(x, HEAD + 1, z, cloth, ck.facing("N"))
+        cv.put(x, HEAD + 1, z + 1, cloth, ck.facing("S"))
+        if RIGHT + 1 < x < LEFT - 1:
+            cv.put(x, HEAD - 1, z, cloth + "_Flap", ck.facing("S"))
+    for x in (RIGHT + 1, LEFT - 1):
+        cv.put(x, HEAD - 1, z, "Deco_Lantern_Ceiling")
+
+
+def broken_columns(cv, z, post, dress):
+    """Two columns of a gate of the temple's, one still carrying the end of its lintel, one broken off short, the pale fire
+    on both. `dress` says whether the left one is the whole one."""
+    whole, short = (LEFT, RIGHT) if dress else (RIGHT, LEFT)
+    inward = 1 if whole == RIGHT else -1
+    cv.put(whole, 1, z, post)
+    column(cv, whole, z, 2, HEAD - 1, bh.MARBLE_PILLAR)
+    cv.put(whole, HEAD, z, bh.MARBLE_ORNATE)
+    cv.put(whole, HEAD + 1, z, bh.BRAZIER)
+    cv.put(whole + inward, HEAD, z, bh.MARBLE_BRICK)
+    cv.put(whole + inward, HEAD + 1, z, bh.MOSS_RUG)
+    cv.put(whole + 2 * inward, HEAD, z, "Rock_Marble_Cobble_Half", ck.RAISED)
+    cv.put(short, 1, z, post)
+    cv.put(short, 2, z, bh.MARBLE_ORNATE)
+    cv.put(short, 3, z, bh.BRAZIER)
+
+
+GATEWAYS = {"North_West": arbor, "North_East": gantry, "South_West": cloth_roof, "South_East": broken_columns}
+
+# By quarter: the tall piece, the low one, the block its lamps and its gateway stand on, what the gateway wears;
 # `shape` is the pillar of the lamp on the kerb: how it is built up of the post ("post") and a glowing stone ("bright").
-Gate = namedtuple("Gate", "tall low post top shape")
+Gate = namedtuple("Gate", "tall low post dress shape")
 SHAPES = (("post", "bright"), ("bright", "post"), ("post",))
 GATES = {
-    "North_West": (Gate(trellis_post, planter, "Wood_Goldenwood_Ornate", "Plant_Flower_Bushy_Violet", SHAPES[0]),
-                   Gate(clipped_post, clipped_step, bh.MARBLE_ORNATE, BEECH, SHAPES[1]),
-                   Gate(urn_post, urns, bh.MARBLE_BRICK, bh.TEMPLE_POT, SHAPES[2])),
-    "North_East": (Gate(stone_courses, tool_rack, bh.QUARTZ, bh.QUARTZ_HALF, SHAPES[0]),
-                   Gate(pipe_ends, rods, bh.IRON, bh.IRON_STACK, SHAPES[1]),
+    "North_West": (Gate(trellis_post, planter, "Wood_Goldenwood_Ornate", WISTERIA, SHAPES[0]),
+                   Gate(clipped_post, clipped_step, bh.MARBLE_ORNATE, "Plant_Leaves_Apple", SHAPES[1]),
+                   Gate(urn_post, urns, bh.MARBLE_BRICK, "Plant_Leaves_Crystal", SHAPES[2])),
+    "North_East": (Gate(stone_courses, tool_rack, bh.QUARTZ, bh.IRON_CHAINS, SHAPES[0]),
+                   Gate(pipe_ends, rods, bh.IRON, "Metal_Goblin_Iron_Pipe_Long", SHAPES[1]),
                    Gate(shoring, sawn_boards, "Wood_Deadwood_Ornate", bh.CRATE, SHAPES[2])),
-    "South_West": (Gate(cloth_post, crate_stack, "Wood_Hardwood_Ornate", CRATE, SHAPES[0]),
-                   Gate(barrel_stack, barrel_low, bh.QUARTZ_COBBLE, bh.BARREL, SHAPES[1]),
-                   Gate(hay_stack, hay_low, "Wood_Hardwood_Planks", "Plant_Crop_Pumpkin_Item", SHAPES[2])),
-    "South_East": (Gate(standing_drums, fallen_drums, bh.MARBLE_ORNATE, bh.MARBLE_PILLAR, SHAPES[0]),
-                   Gate(jamb, jamb_down, MOSSY, "Rock_Marble_Cobble_Half", SHAPES[1]),
-                   Gate(temple_urn, overgrown, bh.MARBLE_BRICK, "Plant_Fern_Tall", SHAPES[2])),
+    "South_West": (Gate(cloth_post, crate_stack, "Wood_Hardwood_Ornate", "Red", SHAPES[0]),
+                   Gate(barrel_stack, barrel_low, bh.QUARTZ_COBBLE, "Blue", SHAPES[1]),
+                   Gate(hay_stack, hay_low, "Wood_Hardwood_Planks", "Yellow", SHAPES[2])),
+    "South_East": (Gate(standing_drums, fallen_drums, bh.MARBLE_ORNATE, True, SHAPES[0]),
+                   Gate(jamb, jamb_down, MOSSY, False, SHAPES[1]),
+                   Gate(temple_urn, overgrown, bh.MARBLE_BRICK, True, SHAPES[2])),
 }
 
 
@@ -270,10 +352,10 @@ def gate_of(lot):
     return gate(name, int(number))
 
 
-def sign_and_post(cv, quarter, number, x, z):
-    """Inside an unbuilt lot: its sign at (x, z), and across the path from it a post of the set's. The lamp and the glowing
-    stone just outside light them both."""
+def gateway(cv, quarter, number):
+    """In the gap of an unbuilt lot's fence, a row in from its edge: its quarter's gateway in the set's stone and dress, and its sign. The arrow on the
+    sign runs up and to the right of whoever reads it, so the sign stands at the left of the way, against the gateway's
+    foot, and the arrow runs through the gateway into the plot."""
     these = gate(quarter, number)
-    cv.put(x, 1, z, bh.SIGN_BUILDING, ck.facing("N"))
-    cv.put(-1 - x, 1, z, these.post)
-    cv.put(-1 - x, 2, z, these.top)
+    GATEWAYS[quarter](cv, cv.lo + 1, these.post, these.dress)
+    cv.put(LEFT - 1, 1, cv.lo + 1, bh.SIGN_BUILDING, ck.facing("N"))

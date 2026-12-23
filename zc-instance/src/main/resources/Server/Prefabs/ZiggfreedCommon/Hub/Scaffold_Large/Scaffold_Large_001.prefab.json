@@ -82556,35 +82556,35 @@
       "z": -14
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": -14
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": -14
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": -14
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": -14
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
@@ -83011,21 +83011,21 @@
       "z": -13
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": -13
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": -13
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
@@ -83473,14 +83473,14 @@
       "z": -12
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": -12
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
@@ -96892,28 +96892,28 @@
       "z": 18
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 18
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
@@ -97340,21 +97340,21 @@
       "z": 19
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 19
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 19
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -1,
       "y": 0,
@@ -97809,21 +97809,21 @@
       "z": 20
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 20
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 20
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -98236,7 +98236,7 @@
       "z": 21
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
@@ -98257,21 +98257,21 @@
       "z": 21
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 21
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 21
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -98705,21 +98705,21 @@
       "z": 22
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 22
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 22
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -99153,21 +99153,21 @@
       "z": 23
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 23
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 23
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -99580,14 +99580,14 @@
       "z": 24
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 24
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -2,
       "y": 0,
@@ -99608,14 +99608,14 @@
       "z": 24
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 24
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -100028,7 +100028,7 @@
       "z": 25
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
@@ -100042,28 +100042,28 @@
       "z": 25
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 25
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 25
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 25
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -100476,21 +100476,21 @@
       "z": 26
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 26
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 26
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -1,
       "y": 0,
@@ -100504,14 +100504,14 @@
       "z": 26
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 26
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -100924,42 +100924,42 @@
       "z": 27
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 27
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 27
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 27
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 27
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 27
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -101365,14 +101365,14 @@
       "z": 28
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 28
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
@@ -101407,7 +101407,7 @@
       "z": 28
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -102282,14 +102282,14 @@
       "z": 30
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 30
     },
     {
-      "name": "Soil_Gravel",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
@@ -102758,7 +102758,7 @@
       "z": 31
     },
     {
-      "name": "Soil_Pathway",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 3,
       "y": 0,
@@ -103301,6 +103301,20 @@
       "rotation": 1,
       "support": 15,
       "x": -30,
+      "y": 1,
+      "z": -29
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": -29
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": 3,
       "y": 1,
       "z": -29
     },
@@ -103494,6 +103508,20 @@
       "name": "Rubble_Quartzite",
       "support": 15,
       "x": -20,
+      "y": 1,
+      "z": -23
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": -23
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 3,
       "y": 1,
       "z": -23
     },
@@ -103802,6 +103830,20 @@
       "z": -17
     },
     {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": -17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 1,
+      "z": -17
+    },
+    {
       "name": "Metal_Goblin_Iron_Fence",
       "rotation": 1,
       "support": 15,
@@ -103902,6 +103944,62 @@
       "z": -12
     },
     {
+      "name": "Rock_Quartzite_Brick_Decorative",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": -3,
+      "y": 1,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": -2,
+      "y": 1,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": -1,
+      "y": 1,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": 0,
+      "y": 1,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": 1,
+      "y": 1,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Decorative",
+      "support": 15,
+      "x": 3,
+      "y": 1,
+      "z": -12
+    },
+    {
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 15,
@@ -104004,6 +104102,48 @@
       "name": "Rock_Quartzite_Brick_Decorative",
       "support": 15,
       "x": -4,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": -3,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": -2,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": -1,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": 0,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": 1,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": 2,
       "y": 1,
       "z": -11
     },
@@ -104115,14 +104255,14 @@
       "z": -10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": -10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
@@ -104136,14 +104276,14 @@
       "z": -10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": -10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -8,
       "y": 1,
@@ -104334,28 +104474,28 @@
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -13,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -104376,28 +104516,28 @@
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -104446,14 +104586,14 @@
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 3,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 4,
       "y": 1,
@@ -104488,28 +104628,28 @@
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
       "z": -9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -104567,21 +104707,21 @@
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -104609,21 +104749,21 @@
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -104672,28 +104812,28 @@
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 3,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 4,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 5,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 6,
       "y": 1,
@@ -104707,35 +104847,35 @@
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 8,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
       "z": -8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -104794,28 +104934,28 @@
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -13,
       "y": 1,
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -104843,7 +104983,7 @@
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
@@ -104857,7 +104997,7 @@
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -104906,21 +105046,21 @@
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 3,
       "y": 1,
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 4,
       "y": 1,
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 5,
       "y": 1,
@@ -104934,7 +105074,7 @@
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 7,
       "y": 1,
@@ -104948,14 +105088,14 @@
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
@@ -104969,7 +105109,7 @@
       "z": -7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -105035,7 +105175,7 @@
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -12,
       "y": 1,
@@ -105049,7 +105189,7 @@
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -105084,14 +105224,14 @@
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -105140,7 +105280,7 @@
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 3,
       "y": 1,
@@ -105161,49 +105301,49 @@
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 7,
       "y": 1,
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 8,
       "y": 1,
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 11,
       "y": 1,
       "z": -6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -105267,21 +105407,21 @@
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -105309,7 +105449,7 @@
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -6,
       "y": 1,
@@ -105323,7 +105463,7 @@
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -105393,42 +105533,42 @@
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 7,
       "y": 1,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 8,
       "y": 1,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -105479,21 +105619,21 @@
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -105507,7 +105647,7 @@
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -8,
       "y": 1,
@@ -105521,21 +105661,21 @@
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -105605,42 +105745,42 @@
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 7,
       "y": 1,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 8,
       "y": 1,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -105712,42 +105852,42 @@
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -105831,7 +105971,7 @@
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 8,
       "y": 1,
@@ -105845,7 +105985,7 @@
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
@@ -105896,7 +106036,7 @@
       "z": -2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -13,
       "y": 1,
@@ -105917,7 +106057,7 @@
       "z": -2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -105931,7 +106071,7 @@
       "z": -2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
@@ -105945,21 +106085,21 @@
       "z": -2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": -2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": -2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -106108,7 +106248,7 @@
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -13,
       "y": 1,
@@ -106136,42 +106276,42 @@
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -106255,7 +106395,7 @@
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 8,
       "y": 1,
@@ -106319,7 +106459,7 @@
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -13,
       "y": 1,
@@ -106347,14 +106487,14 @@
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
@@ -106431,14 +106571,14 @@
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 3,
       "y": 1,
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 4,
       "y": 1,
@@ -106452,7 +106592,7 @@
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 6,
       "y": 1,
@@ -106473,21 +106613,21 @@
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -106530,7 +106670,7 @@
       "z": 1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -13,
       "y": 1,
@@ -106684,21 +106824,21 @@
       "z": 1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 1
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -106756,7 +106896,7 @@
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -13,
       "y": 1,
@@ -106784,7 +106924,7 @@
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
@@ -106868,14 +107008,14 @@
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 3,
       "y": 1,
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 4,
       "y": 1,
@@ -106910,21 +107050,21 @@
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -106968,28 +107108,28 @@
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -13,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -107017,21 +107157,21 @@
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -107101,42 +107241,42 @@
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 7,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 8,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -107201,21 +107341,21 @@
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -107243,21 +107383,21 @@
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -107327,14 +107467,14 @@
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 7,
       "y": 1,
@@ -107362,14 +107502,14 @@
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -107413,21 +107553,21 @@
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -107455,21 +107595,21 @@
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -107539,42 +107679,42 @@
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 7,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 8,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -107645,21 +107785,21 @@
       "z": 6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
@@ -107764,7 +107904,7 @@
       "z": 6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 8,
       "y": 1,
@@ -107792,7 +107932,7 @@
       "z": 6
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -107802,6 +107942,13 @@
       "name": "Rock_Quartzite_Brick_Decorative",
       "support": 15,
       "x": 13,
+      "y": 1,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 22,
       "y": 1,
       "z": 6
     },
@@ -107856,21 +108003,21 @@
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
@@ -107982,28 +108129,28 @@
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -108054,7 +108201,7 @@
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -11,
       "y": 1,
@@ -108068,21 +108215,21 @@
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
@@ -108194,28 +108341,28 @@
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -108273,21 +108420,21 @@
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
@@ -108301,14 +108448,14 @@
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
@@ -108385,7 +108532,7 @@
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 4,
       "y": 1,
@@ -108399,42 +108546,42 @@
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 7,
       "y": 1,
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 8,
       "y": 1,
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 9
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -108485,49 +108632,49 @@
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -12,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
@@ -108611,42 +108758,42 @@
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 7,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 8,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 10
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -108718,35 +108865,35 @@
       "z": 11
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -11,
       "y": 1,
       "z": 11
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
       "z": 11
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 11
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 11
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
@@ -108837,7 +108984,7 @@
       "z": 11
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 6,
       "y": 1,
@@ -108851,21 +108998,21 @@
       "z": 11
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 8,
       "y": 1,
       "z": 11
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 11
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
@@ -108929,7 +109076,7 @@
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -11,
       "y": 1,
@@ -108943,28 +109090,28 @@
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -6,
       "y": 1,
@@ -109034,14 +109181,14 @@
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 4,
       "y": 1,
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 5,
       "y": 1,
@@ -109069,21 +109216,21 @@
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 12
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -109133,7 +109280,7 @@
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -12,
       "y": 1,
@@ -109154,21 +109301,21 @@
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
@@ -109238,21 +109385,21 @@
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 3,
       "y": 1,
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 4,
       "y": 1,
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 5,
       "y": 1,
@@ -109280,21 +109427,21 @@
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 13
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -109359,21 +109506,21 @@
       "z": 14
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
       "z": 14
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 14
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
@@ -109450,21 +109597,21 @@
       "z": 14
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 3,
       "y": 1,
       "z": 14
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 4,
       "y": 1,
       "z": 14
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 5,
       "y": 1,
@@ -109492,21 +109639,21 @@
       "z": 14
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 9,
       "y": 1,
       "z": 14
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 10,
       "y": 1,
       "z": 14
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 11,
       "y": 1,
@@ -109578,42 +109725,42 @@
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -109662,35 +109809,35 @@
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 3,
       "y": 1,
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 4,
       "y": 1,
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 5,
       "y": 1,
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 7,
       "y": 1,
@@ -109711,7 +109858,7 @@
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 10,
       "y": 1,
@@ -109725,7 +109872,7 @@
       "z": 15
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -109783,49 +109930,49 @@
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -10,
       "y": 1,
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -9,
       "y": 1,
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 1,
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -7,
       "y": 1,
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -6,
       "y": 1,
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -4,
       "y": 1,
@@ -109874,14 +110021,14 @@
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 3,
       "y": 1,
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 4,
       "y": 1,
@@ -109895,21 +110042,21 @@
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 6,
       "y": 1,
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 7,
       "y": 1,
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 8,
       "y": 1,
@@ -109937,7 +110084,7 @@
       "z": 16
     },
     {
-      "name": "Rock_Quartzite_Brick_Smooth",
+      "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 12,
       "y": 1,
@@ -110037,56 +110184,56 @@
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick_Decorative",
+      "name": "Wood_Deadwood_Beam",
       "support": 15,
       "x": -4,
       "y": 1,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick_Decorative",
+      "name": "Rock_Quartzite_Brick_Half",
       "support": 15,
       "x": -3,
       "y": 1,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick_Decorative",
+      "name": "Rock_Quartzite_Brick_Half",
       "support": 15,
       "x": -2,
       "y": 1,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick_Decorative",
+      "name": "Rock_Quartzite_Brick_Half",
       "support": 15,
       "x": -1,
       "y": 1,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick_Decorative",
+      "name": "Rock_Quartzite_Brick_Half",
       "support": 15,
       "x": 0,
       "y": 1,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick_Decorative",
+      "name": "Rock_Quartzite_Brick_Half",
       "support": 15,
       "x": 1,
       "y": 1,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick_Decorative",
+      "name": "Rock_Quartzite_Brick_Half",
       "support": 15,
       "x": 2,
       "y": 1,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick_Decorative",
+      "name": "Wood_Deadwood_Beam",
       "support": 15,
       "x": 3,
       "y": 1,
@@ -110174,6 +110321,62 @@
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": -30,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Decorative",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": -3,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": -2,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": -1,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": 0,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": 1,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Half",
+      "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": 18
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Decorative",
+      "support": 15,
+      "x": 3,
       "y": 1,
       "z": 18
     },
@@ -110471,6 +110674,20 @@
       "name": "Rubble_Quartzite_Medium",
       "support": 15,
       "x": -21,
+      "y": 1,
+      "z": 24
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": 24
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": 3,
       "y": 1,
       "z": 24
     },
@@ -110791,70 +111008,14 @@
       "z": 29
     },
     {
-      "name": "Metal_Goblin_Iron_Fence",
+      "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": -5,
       "y": 1,
       "z": 29
     },
     {
-      "name": "Metal_Goblin_Iron_Fence",
-      "support": 15,
-      "x": -4,
-      "y": 1,
-      "z": 29
-    },
-    {
-      "name": "Metal_Goblin_Iron_Fence",
-      "support": 15,
-      "x": -3,
-      "y": 1,
-      "z": 29
-    },
-    {
-      "name": "Metal_Goblin_Iron_Fence",
-      "support": 15,
-      "x": -2,
-      "y": 1,
-      "z": 29
-    },
-    {
-      "name": "Metal_Goblin_Iron_Fence",
-      "support": 15,
-      "x": -1,
-      "y": 1,
-      "z": 29
-    },
-    {
       "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 0,
-      "y": 1,
-      "z": 29
-    },
-    {
-      "name": "Metal_Goblin_Iron_Fence",
-      "support": 15,
-      "x": 1,
-      "y": 1,
-      "z": 29
-    },
-    {
-      "name": "Metal_Goblin_Iron_Fence",
-      "support": 15,
-      "x": 2,
-      "y": 1,
-      "z": 29
-    },
-    {
-      "name": "Metal_Goblin_Iron_Fence",
-      "support": 15,
-      "x": 3,
-      "y": 1,
-      "z": 29
-    },
-    {
-      "name": "Metal_Goblin_Iron_Fence",
       "support": 15,
       "x": 4,
       "y": 1,
@@ -111106,6 +111267,20 @@
       "z": -30
     },
     {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": -29
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -29
+    },
+    {
       "filler": 1024,
       "name": "Zc_Hub_Sign_Building",
       "rotation": 2,
@@ -111148,6 +111323,20 @@
       "x": 29,
       "y": 2,
       "z": -24
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": -23
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -23
     },
     {
       "name": "Rock_Quartzite_Brick",
@@ -111227,6 +111416,20 @@
       "z": -18
     },
     {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": -17
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -17
+    },
+    {
       "name": "Metal_Goblin_Iron_Pipe_Large",
       "support": 15,
       "x": 4,
@@ -111237,6 +111440,20 @@
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": -30,
+      "y": 2,
+      "z": -12
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": -12
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 3,
       "y": 2,
       "z": -12
     },
@@ -111570,6 +111787,34 @@
       "z": -4
     },
     {
+      "name": "Rock_Quartzite_Brick_Pillar_Base",
+      "support": 15,
+      "x": -5,
+      "y": 2,
+      "z": -4
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Base",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": -4
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -4
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Base",
+      "support": 15,
+      "x": 4,
+      "y": 2,
+      "z": -4
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 13,
@@ -111696,6 +111941,34 @@
       "z": 3
     },
     {
+      "name": "Rock_Quartzite_Brick_Pillar_Base",
+      "support": 15,
+      "x": -5,
+      "y": 2,
+      "z": 3
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": 3
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Base",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": 3
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Base",
+      "support": 15,
+      "x": 4,
+      "y": 2,
+      "z": 3
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 13,
@@ -111768,6 +112041,13 @@
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
+      "x": 22,
+      "y": 2,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
       "x": 29,
       "y": 2,
       "z": 6
@@ -111836,6 +112116,34 @@
       "z": 10
     },
     {
+      "name": "Rock_Quartzite_Brick_Pillar_Base",
+      "support": 15,
+      "x": -5,
+      "y": 2,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Base",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Base",
+      "support": 15,
+      "x": 4,
+      "y": 2,
+      "z": 10
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 13,
@@ -111874,6 +112182,13 @@
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 6,
+      "y": 2,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 12,
       "y": 2,
       "z": 11
     },
@@ -111930,13 +112245,6 @@
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -14,
-      "y": 2,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
       "y": 2,
       "z": 14
     },
@@ -112046,56 +112354,14 @@
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Wood_Deadwood_Beam",
       "support": 15,
       "x": -4,
       "y": 2,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -3,
-      "y": 2,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -2,
-      "y": 2,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -1,
-      "y": 2,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 0,
-      "y": 2,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 1,
-      "y": 2,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 2,
-      "y": 2,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Wood_Deadwood_Beam",
       "support": 15,
       "x": 3,
       "y": 2,
@@ -112175,6 +112441,20 @@
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": -30,
+      "y": 2,
+      "z": 18
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": 18
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 3,
       "y": 2,
       "z": 18
     },
@@ -112270,6 +112550,20 @@
       "z": 24
     },
     {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 2,
+      "z": 24
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": 24
+    },
+    {
       "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 29,
@@ -112319,9 +112613,16 @@
       "z": 29
     },
     {
-      "name": "Metal_Goblin_Iron",
+      "name": "Furniture_Goblin_Brazier",
       "support": 15,
-      "x": 0,
+      "x": -5,
+      "y": 2,
+      "z": 29
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 4,
       "y": 2,
       "z": 29
     },
@@ -112649,6 +112950,34 @@
       "z": -4
     },
     {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -5,
+      "y": 3,
+      "z": -4
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": -4
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": -4
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 4,
+      "y": 3,
+      "z": -4
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 13,
@@ -112762,6 +113091,34 @@
       "z": 3
     },
     {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -5,
+      "y": 3,
+      "z": 3
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": 3
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": 3
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 4,
+      "y": 3,
+      "z": 3
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 13,
@@ -112826,6 +113183,13 @@
       "z": 6
     },
     {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 22,
+      "y": 3,
+      "z": 6
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -14,
@@ -112885,6 +113249,34 @@
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -14,
+      "y": 3,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -5,
+      "y": 3,
+      "z": 10
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": 10
+    },
+    {
+      "name": "Furniture_Goblin_Brazier",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 4,
       "y": 3,
       "z": 10
     },
@@ -112931,6 +113323,13 @@
       "z": 11
     },
     {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 12,
+      "y": 3,
+      "z": 11
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 13,
@@ -112970,13 +113369,6 @@
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -14,
-      "y": 3,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
       "y": 3,
       "z": 14
     },
@@ -113086,56 +113478,14 @@
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Wood_Deadwood_Beam",
       "support": 15,
       "x": -4,
       "y": 3,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -3,
-      "y": 3,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -2,
-      "y": 3,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -1,
-      "y": 3,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 0,
-      "y": 3,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 1,
-      "y": 3,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 2,
-      "y": 3,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Wood_Deadwood_Beam",
       "support": 15,
       "x": 3,
       "y": 3,
@@ -113682,6 +114032,13 @@
       "z": -4
     },
     {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -5,
+      "y": 4,
+      "z": -4
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -14,
@@ -113760,6 +114117,20 @@
       "z": 3
     },
     {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -5,
+      "y": 4,
+      "z": 3
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 4,
+      "y": 4,
+      "z": 3
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 13,
@@ -113824,6 +114195,13 @@
       "z": 6
     },
     {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 22,
+      "y": 4,
+      "z": 6
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -14,
@@ -113883,6 +114261,20 @@
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -14,
+      "y": 4,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -5,
+      "y": 4,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 4,
       "y": 4,
       "z": 10
     },
@@ -113929,6 +114321,13 @@
       "z": 11
     },
     {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 12,
+      "y": 4,
+      "z": 11
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": 13,
@@ -113968,13 +114367,6 @@
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -14,
-      "y": 4,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
       "y": 4,
       "z": 14
     },
@@ -114077,72 +114469,16 @@
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -5,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Wood_Deadwood_Beam",
       "support": 15,
       "x": -4,
       "y": 4,
       "z": 17
     },
     {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -3,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -2,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -1,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 0,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 1,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 2,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
+      "name": "Wood_Deadwood_Beam",
       "support": 15,
       "x": 3,
-      "y": 4,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 4,
       "y": 4,
       "z": 17
     },
@@ -114350,6 +114686,13 @@
       "z": -4
     },
     {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -5,
+      "y": 5,
+      "z": -4
+    },
+    {
       "name": "Rock_Quartzite_Brick",
       "support": 15,
       "x": -14,
@@ -114441,1456 +114784,1406 @@
       "z": 3
     },
     {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 5,
-      "z": 4
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -17,
-      "y": 5,
-      "z": 4
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 5,
-      "z": 4
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 4
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 5
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 6
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 7
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 7
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 8
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 8
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -17,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -18,
-      "y": 5,
-      "z": 10
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -17,
-      "y": 5,
-      "z": 10
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -16,
-      "y": 5,
-      "z": 10
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 10
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -17,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -7,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 6,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 12
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 12
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 13
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 13
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": 14
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 14
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 15
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 15
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 16
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 16
-    },
-    {
       "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": -14,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -13,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -12,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -11,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -10,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -8,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -7,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -6,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -5,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -4,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -3,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -2,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -1,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": 13,
-      "y": 5,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 15,
-      "y": 6,
-      "z": -12
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 17,
-      "y": 6,
-      "z": -12
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": -11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 15,
-      "y": 6,
-      "z": -10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 17,
-      "y": 6,
-      "z": -10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 6,
-      "z": 2
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 6,
-      "z": 2
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 6,
-      "z": 4
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 6,
-      "z": 4
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 5
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 6
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 7
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 6,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 12
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 13
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 6,
-      "z": 13
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": 14
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 6,
-      "z": 14
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 15
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 6,
-      "z": 15
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 16
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": 13,
-      "y": 6,
-      "z": 16
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": -14,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -13,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -12,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -11,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -10,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -6,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -5,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -4,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -3,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -2,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -1,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": 13,
-      "y": 6,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 15,
-      "y": 7,
-      "z": -12
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 17,
-      "y": 7,
-      "z": -12
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": -11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 15,
-      "y": 7,
-      "z": -10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 17,
-      "y": 7,
-      "z": -10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 7,
-      "z": 2
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 7,
-      "z": 2
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 7,
-      "z": 4
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 7,
-      "z": 4
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 5
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 6
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 7
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 8
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 7,
-      "z": 9
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 7,
-      "z": 9
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 9
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 7,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 7,
-      "z": 11
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -7,
-      "y": 7,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 6,
-      "y": 7,
-      "z": 11
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 12
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 13
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 7,
-      "z": 14
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 15
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 16
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": -14,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -13,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -12,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -11,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -10,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -9,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -8,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -7,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -6,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -5,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -4,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -3,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -2,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -1,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": 13,
-      "y": 7,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 15,
-      "y": 8,
-      "z": -12
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": 16,
-      "y": 8,
-      "z": -12
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 17,
-      "y": 8,
-      "z": -12
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": -11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": 15,
-      "y": 8,
-      "z": -11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": 16,
-      "y": 8,
-      "z": -11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": 17,
-      "y": 8,
-      "z": -11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 15,
-      "y": 8,
-      "z": -10
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": 16,
-      "y": 8,
-      "z": -10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 17,
-      "y": 8,
-      "z": -10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 8,
-      "z": 2
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 8,
-      "z": 2
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 8,
-      "z": 4
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 8,
-      "z": 4
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 5
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 6
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 7
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 8
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 9
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 10
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -7,
-      "y": 8,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 6,
-      "y": 8,
-      "z": 11
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 12
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 13
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
-      "y": 8,
-      "z": 14
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 15
-    },
-    {
-      "name": "Rock_Quartzite_Brick",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 16
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": -14,
-      "y": 8,
-      "z": 17
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": 13,
-      "y": 8,
-      "z": 17
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 15,
-      "y": 9,
-      "z": -12
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 17,
-      "y": 9,
-      "z": -12
-    },
-    {
-      "name": "Rock_Quartzite_Brick_Pillar_Middle",
-      "support": 15,
-      "x": -14,
-      "y": 9,
-      "z": -11
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 15,
-      "y": 9,
-      "z": -10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 17,
-      "y": 9,
-      "z": -10
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 9,
-      "z": 2
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -17,
-      "y": 9,
-      "z": 2
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 9,
-      "z": 2
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -18,
-      "y": 9,
-      "z": 3
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -17,
-      "y": 9,
-      "z": 3
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -16,
-      "y": 9,
-      "z": 3
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -18,
-      "y": 9,
-      "z": 4
-    },
-    {
-      "name": "Metal_Goblin_Iron_Bars_Platforms",
-      "support": 15,
-      "x": -17,
-      "y": 9,
-      "z": 4
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": -16,
-      "y": 9,
-      "z": 4
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -13,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -12,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -11,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -10,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -9,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -8,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -7,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -6,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -5,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -4,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -3,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -2,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -1,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 0,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 1,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 2,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 3,
-      "y": 9,
-      "z": 11
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
       "support": 15,
       "x": 4,
-      "y": 9,
-      "z": 11
+      "y": 5,
+      "z": 3
     },
     {
-      "name": "Metal_Goblin_Iron_Half",
+      "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 5,
+      "x": -18,
+      "y": 5,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -17,
+      "y": 5,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 5,
+      "z": 4
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 4
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 5
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 22,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 8
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 8
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 5,
+      "z": 9
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -17,
+      "y": 5,
+      "z": 9
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 5,
+      "z": 9
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 9
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 9
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -18,
+      "y": 5,
+      "z": 10
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -17,
+      "y": 5,
+      "z": 10
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -16,
+      "y": 5,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -5,
+      "y": 5,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 5,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -17,
+      "y": 5,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 5,
+      "z": 11
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -7,
+      "y": 5,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 6,
+      "y": 5,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 12,
+      "y": 5,
+      "z": 11
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 11
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 12
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 12
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 13
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 13
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 14
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 14
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 15
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 15
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 16
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 16
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -14,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -13,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -12,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -11,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -10,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -9,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -8,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -7,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 13,
+      "y": 5,
+      "z": 17
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 15,
+      "y": 6,
+      "z": -12
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 17,
+      "y": 6,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 15,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 17,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 6,
+      "z": 2
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 6,
+      "z": 2
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 4,
+      "y": 6,
+      "z": 3
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 6,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 6,
+      "z": 4
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 22,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 7
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 8
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 6,
+      "z": 9
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 6,
+      "z": 9
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 9
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -5,
+      "y": 6,
+      "z": 10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 6,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 6,
+      "z": 11
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -7,
+      "y": 6,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 6,
+      "y": 6,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 12,
+      "y": 6,
+      "z": 11
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 12
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 13
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 6,
+      "z": 13
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 14
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 6,
+      "z": 14
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 15
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 6,
+      "z": 15
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 16
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": 13,
+      "y": 6,
+      "z": 16
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -14,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -13,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -12,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -11,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -10,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -9,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -8,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 13,
+      "y": 6,
+      "z": 17
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 15,
+      "y": 7,
+      "z": -12
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 17,
+      "y": 7,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 15,
+      "y": 7,
+      "z": -10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 17,
+      "y": 7,
+      "z": -10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 7,
+      "z": 2
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 7,
+      "z": 2
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 7,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 7,
+      "z": 4
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 5
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 22,
+      "y": 7,
+      "z": 6
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 7
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 8
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 7,
+      "z": 9
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 7,
+      "z": 9
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 9
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 7,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 7,
+      "z": 11
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -7,
+      "y": 7,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 6,
+      "y": 7,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 12,
+      "y": 7,
+      "z": 11
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 12
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 13
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 14
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 15
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 16
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -14,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -13,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -12,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -11,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -10,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -9,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": -5,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Wood_Deadwood_Planks",
+      "support": 15,
+      "x": 4,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 13,
+      "y": 7,
+      "z": 17
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 15,
+      "y": 8,
+      "z": -12
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": 16,
+      "y": 8,
+      "z": -12
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 17,
+      "y": 8,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": 15,
+      "y": 8,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": 16,
+      "y": 8,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": 17,
+      "y": 8,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 15,
+      "y": 8,
+      "z": -10
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": 16,
+      "y": 8,
+      "z": -10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 17,
+      "y": 8,
+      "z": -10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 8,
+      "z": 2
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 8,
+      "z": 2
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 8,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 8,
+      "z": 4
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 5
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 22,
+      "y": 8,
+      "z": 6
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 7
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 8
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 9
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 10
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -7,
+      "y": 8,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 6,
+      "y": 8,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 12,
+      "y": 8,
+      "z": 11
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 12
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 13
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 14
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 15
+    },
+    {
+      "name": "Rock_Quartzite_Brick",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 16
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -14,
+      "y": 8,
+      "z": 17
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": 13,
+      "y": 8,
+      "z": 17
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 15,
+      "y": 9,
+      "z": -12
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 17,
+      "y": 9,
+      "z": -12
+    },
+    {
+      "name": "Rock_Quartzite_Brick_Pillar_Middle",
+      "support": 15,
+      "x": -14,
+      "y": 9,
+      "z": -11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 15,
+      "y": 9,
+      "z": -10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 17,
+      "y": 9,
+      "z": -10
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 9,
+      "z": 2
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -17,
+      "y": 9,
+      "z": 2
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 9,
+      "z": 2
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -18,
+      "y": 9,
+      "z": 3
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -17,
+      "y": 9,
+      "z": 3
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -16,
+      "y": 9,
+      "z": 3
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -18,
+      "y": 9,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron_Bars_Platforms",
+      "support": 15,
+      "x": -17,
+      "y": 9,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -16,
+      "y": 9,
+      "z": 4
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": 22,
+      "y": 9,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
+      "support": 15,
+      "x": -13,
       "y": 9,
       "z": 11
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
+      "support": 15,
+      "x": -12,
+      "y": 9,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
+      "support": 15,
+      "x": -11,
+      "y": 9,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
+      "support": 15,
+      "x": -10,
+      "y": 9,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
+      "support": 15,
+      "x": -9,
+      "y": 9,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
+      "support": 15,
+      "x": -8,
+      "y": 9,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
+      "support": 15,
+      "x": -7,
+      "y": 9,
+      "z": 11
+    },
+    {
+      "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 6,
       "y": 9,
@@ -115898,6 +116191,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 7,
       "y": 9,
@@ -115905,6 +116199,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 8,
       "y": 9,
@@ -115912,6 +116207,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 9,
       "y": 9,
@@ -115919,6 +116215,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 10,
       "y": 9,
@@ -115926,13 +116223,14 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 11,
       "y": 9,
       "z": 11
     },
     {
-      "name": "Metal_Goblin_Iron_Half",
+      "name": "Metal_Goblin_Iron",
       "support": 15,
       "x": 12,
       "y": 9,
@@ -115982,6 +116280,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": -7,
       "y": 9,
@@ -115989,6 +116288,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 6,
       "y": 9,
@@ -116038,6 +116338,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": -7,
       "y": 9,
@@ -116045,6 +116346,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 6,
       "y": 9,
@@ -116094,6 +116396,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": -7,
       "y": 9,
@@ -116101,15 +116404,9 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 6,
-      "y": 9,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron",
-      "support": 15,
-      "x": 9,
       "y": 9,
       "z": 14
     },
@@ -116157,6 +116454,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": -7,
       "y": 9,
@@ -116164,6 +116462,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 6,
       "y": 9,
@@ -116213,6 +116512,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": -7,
       "y": 9,
@@ -116220,6 +116520,7 @@
     },
     {
       "name": "Metal_Goblin_Iron_Half",
+      "rotation": 8,
       "support": 15,
       "x": 6,
       "y": 9,
@@ -116277,9 +116578,9 @@
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 9,
+      "x": 22,
       "y": 10,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Rock_Quartzite_Brick_Pillar_Middle",
@@ -116305,9 +116606,9 @@
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 9,
+      "x": 22,
       "y": 11,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Rock_Marble_Brick_Ornate",
@@ -116326,209 +116627,216 @@
     {
       "name": "Furniture_Ancient_Crate",
       "support": 15,
-      "x": -1,
+      "x": 11,
       "y": 12,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 9,
+      "x": 22,
       "y": 12,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron_Chains_Vertical",
       "support": 15,
-      "x": -1,
+      "x": 11,
       "y": 13,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 9,
+      "x": 22,
       "y": 13,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron_Chains_Vertical",
       "support": 15,
-      "x": -1,
+      "x": 11,
       "y": 14,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 9,
+      "x": 22,
       "y": 14,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron_Chains_Vertical",
       "support": 15,
-      "x": -1,
+      "x": 11,
       "y": 15,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 9,
+      "x": 22,
       "y": 15,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron_Chains_Vertical",
       "support": 15,
-      "x": -1,
+      "x": 11,
       "y": 16,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 9,
+      "x": 22,
       "y": 16,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron_Chains_Vertical",
       "support": 15,
-      "x": -1,
+      "x": 11,
       "y": 17,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 9,
+      "x": 22,
       "y": 17,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron_Chains_Vertical",
       "support": 15,
-      "x": -1,
+      "x": 11,
       "y": 18,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron",
       "support": 15,
-      "x": 9,
+      "x": 22,
       "y": 18,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -2,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": -1,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 0,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 1,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 2,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 3,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 4,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 5,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 6,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 7,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 8,
-      "y": 19,
-      "z": 14
-    },
-    {
-      "name": "Metal_Goblin_Iron_Half",
-      "support": 15,
-      "x": 9,
-      "y": 19,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron_Half",
       "support": 15,
       "x": 10,
       "y": 19,
-      "z": 14
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 11,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 12,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 13,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 14,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 15,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 16,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 17,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 18,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 19,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 20,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 21,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 22,
+      "y": 19,
+      "z": 6
+    },
+    {
+      "name": "Metal_Goblin_Iron_Half",
+      "support": 15,
+      "x": 23,
+      "y": 19,
+      "z": 6
     },
     {
       "name": "Metal_Goblin_Iron_Ornate",
       "support": 15,
-      "x": 11,
+      "x": 24,
       "y": 19,
-      "z": 14
+      "z": 6
     },
     {
       "name": "Furniture_Goblin_Brazier",
       "support": 15,
-      "x": 11,
+      "x": 24,
       "y": 20,
-      "z": 14
+      "z": 6
     }
   ],
   "version": 8,
   "zcDistrict": "Scaffold_Large_001",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "9d7f4033e7604c3cfc85209be4421ba12fae30de"
+  "zcHash": "54e2d0d2a563cfa75c6eb297bcc73543dc0c5d05"
 }

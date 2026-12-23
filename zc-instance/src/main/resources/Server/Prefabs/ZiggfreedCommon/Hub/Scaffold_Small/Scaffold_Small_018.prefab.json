@@ -9420,28 +9420,28 @@
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -7,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -6,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -5,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -4,
       "y": 0,
@@ -9483,35 +9483,35 @@
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 4,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 5,
       "y": 0,
       "z": -5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 6,
       "y": 0,
@@ -9588,14 +9588,14 @@
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -7,
       "y": 0,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -6,
       "y": 0,
@@ -9609,7 +9609,7 @@
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": -4,
       "y": 0,
@@ -9658,7 +9658,7 @@
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": 3,
       "y": 0,
@@ -9672,14 +9672,14 @@
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 5,
       "y": 0,
       "z": -4
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 6,
       "y": 0,
@@ -9756,21 +9756,21 @@
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -7,
       "y": 0,
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": -6,
       "y": 0,
       "z": -3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -5,
       "y": 0,
@@ -9791,28 +9791,28 @@
       "z": -3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": -3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": -3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": -3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
@@ -9833,7 +9833,7 @@
       "z": -3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": 4,
       "y": 0,
@@ -9847,7 +9847,7 @@
       "z": -3
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 6,
       "y": 0,
@@ -9952,42 +9952,42 @@
       "z": -2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": -2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": -2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": -2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": -2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": -2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -10099,7 +10099,7 @@
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -6,
       "y": 0,
@@ -10113,56 +10113,56 @@
       "z": -1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": -1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 3,
       "y": 0,
@@ -10176,7 +10176,7 @@
       "z": -1
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 5,
       "y": 0,
@@ -10253,7 +10253,7 @@
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 0,
@@ -10267,84 +10267,84 @@
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -6,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -5,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 4,
       "y": 0,
       "z": 0
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 5,
       "y": 0,
@@ -10358,7 +10358,7 @@
       "z": 0
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 7,
       "y": 0,
@@ -10421,7 +10421,7 @@
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 0,
@@ -10435,84 +10435,84 @@
       "z": 1
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -6,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -5,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 4,
       "y": 0,
       "z": 1
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 5,
       "y": 0,
@@ -10526,7 +10526,7 @@
       "z": 1
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 7,
       "y": 0,
@@ -10589,122 +10589,112 @@
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -7,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -6,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -5,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 2
     },
     {
-      "components": {
-        "Components": {
-          "PrefabSpawner": {
-            "FitHeightmap": false,
-            "InheritHeightCondition": true,
-            "InheritSeed": true,
-            "PrefabPath": "Orbis.NPC.Enkindled.Deco_Flowerbeds.Deco_Flowerbed_001"
-          }
-        }
-      },
-      "name": "Prefab_Spawner_Block",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 4,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 5,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 6,
       "y": 0,
       "z": 2
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 7,
       "y": 0,
@@ -10767,112 +10757,112 @@
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -7,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -6,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -5,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 4,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 5,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 6,
       "y": 0,
       "z": 3
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 7,
       "y": 0,
@@ -10935,7 +10925,7 @@
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 0,
@@ -10949,98 +10939,98 @@
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -6,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -5,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 4,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 5,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": 6,
       "y": 0,
       "z": 4
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 7,
       "y": 0,
@@ -11103,112 +11093,112 @@
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -8,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": -7,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -6,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -5,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 4,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 5,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": 6,
       "y": 0,
       "z": 5
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": 7,
       "y": 0,
@@ -11285,7 +11275,7 @@
       "z": 6
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -6,
       "y": 0,
@@ -11299,56 +11289,56 @@
       "z": 6
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Chalk_Brick_Smooth",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 6
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 3,
       "y": 0,
@@ -11362,7 +11352,7 @@
       "z": 6
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 5,
       "y": 0,
@@ -11460,77 +11450,77 @@
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -5,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick_Smooth",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 4,
       "y": 0,
       "z": 7
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": 5,
       "y": 0,
@@ -11614,7 +11604,7 @@
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -7,
       "y": 0,
@@ -11635,56 +11625,56 @@
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Rock_Marble_Brick",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 3,
       "y": 0,
@@ -11705,7 +11695,7 @@
       "z": 8
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Soil_Grass_Full",
       "support": 15,
       "x": 6,
       "y": 0,
@@ -11796,28 +11786,28 @@
       "z": 9
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -5,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -4,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": -2,
       "y": 0,
@@ -11838,28 +11828,28 @@
       "z": 9
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 3,
       "y": 0,
       "z": 9
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 4,
       "y": 0,
@@ -11978,42 +11968,42 @@
       "z": 10
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -3,
       "y": 0,
       "z": 10
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": -2,
       "y": 0,
       "z": 10
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": -1,
       "y": 0,
       "z": 10
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Brick_Smooth",
       "support": 15,
       "x": 0,
       "y": 0,
       "z": 10
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 1,
       "y": 0,
       "z": 10
     },
     {
-      "name": "Soil_Grass_Full",
+      "name": "Rock_Quartzite_Cobble",
       "support": 15,
       "x": 2,
       "y": 0,
@@ -12396,61 +12386,68 @@
       "x": -5,
       "y": 1,
       "z": -11
-    },
-    {
-      "name": "Plant_Flower_Common_Yellow2",
-      "support": 15,
-      "x": 2,
-      "y": 1,
-      "z": -11
-    },
-    {
-      "name": "Plant_Grass_Sharp_Short",
-      "support": 15,
-      "x": 4,
-      "y": 1,
-      "z": -11
-    },
-    {
-      "name": "Plant_Flower_Common_Cyan2",
-      "support": 15,
-      "x": 7,
-      "y": 1,
-      "z": -11
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "support": 15,
-      "x": 11,
-      "y": 1,
-      "z": -11
-    },
-    {
-      "name": "Plant_Leaves_Oak",
-      "support": 15,
-      "x": -12,
-      "y": 1,
-      "z": -10
-    },
-    {
-      "name": "Plant_Grass_Sharp_Short",
-      "support": 15,
-      "x": -10,
-      "y": 1,
-      "z": -10
     },
     {
       "name": "Rock_Marble_Brick",
       "support": 15,
       "x": -4,
       "y": 1,
-      "z": -10
+      "z": -11
     },
     {
       "name": "Zc_Hub_Sign_Building",
       "rotation": 2,
       "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
       "x": 3,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Plant_Grass_Sharp_Short",
+      "support": 15,
+      "x": 4,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Plant_Flower_Common_Cyan2",
+      "support": 15,
+      "x": 7,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "support": 15,
+      "x": 11,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Oak",
+      "support": 15,
+      "x": -12,
+      "y": 1,
+      "z": -10
+    },
+    {
+      "name": "Plant_Grass_Sharp_Short",
+      "support": 15,
+      "x": -10,
+      "y": 1,
+      "z": -10
+    },
+    {
+      "name": "Plant_Grass_Sharp_Short",
+      "support": 15,
+      "x": -4,
       "y": 1,
       "z": -10
     },
@@ -12651,6 +12648,13 @@
       "z": -7
     },
     {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -10,
+      "y": 1,
+      "z": -7
+    },
+    {
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": -4,
@@ -12672,7 +12676,7 @@
       "z": -7
     },
     {
-      "name": "Plant_Grass_Sharp_Short",
+      "name": "Wood_Beech_Trunk",
       "support": 15,
       "x": 9,
       "y": 1,
@@ -12707,7 +12711,7 @@
       "z": -6
     },
     {
-      "name": "Wood_Beech_Trunk",
+      "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": -9,
       "y": 1,
@@ -12742,13 +12746,6 @@
       "z": -6
     },
     {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": 8,
-      "y": 1,
-      "z": -6
-    },
-    {
       "name": "Plant_Flower_Common_Yellow2",
       "support": 15,
       "x": 10,
@@ -12766,6 +12763,27 @@
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": -12,
+      "y": 1,
+      "z": -5
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -7,
+      "y": 1,
+      "z": -5
+    },
+    {
+      "name": "Plant_Flower_Tall_Blue",
+      "support": 15,
+      "x": 5,
+      "y": 1,
+      "z": -5
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 6,
       "y": 1,
       "z": -5
     },
@@ -12805,9 +12823,23 @@
       "z": -4
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -11,
+      "y": 1,
+      "z": -4
+    },
+    {
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": -8,
+      "y": 1,
+      "z": -4
+    },
+    {
+      "name": "Plant_Bush",
+      "support": 15,
+      "x": -7,
       "y": 1,
       "z": -4
     },
@@ -12850,6 +12882,27 @@
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": -8,
+      "y": 1,
+      "z": -3
+    },
+    {
+      "name": "Plant_Grass_Sharp_Short",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": -3
+    },
+    {
+      "name": "Plant_Flower_Common_Red2",
+      "support": 15,
+      "x": -3,
+      "y": 1,
+      "z": -3
+    },
+    {
+      "name": "Plant_Grass_Sharp_Short",
+      "support": 15,
+      "x": 2,
       "y": 1,
       "z": -3
     },
@@ -12899,6 +12952,34 @@
       "name": "Plant_Flower_Common_Cyan2",
       "support": 15,
       "x": -9,
+      "y": 1,
+      "z": -2
+    },
+    {
+      "name": "Plant_Bush",
+      "support": 15,
+      "x": -5,
+      "y": 1,
+      "z": -2
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -2,
+      "y": 1,
+      "z": -2
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 1,
+      "y": 1,
+      "z": -2
+    },
+    {
+      "name": "Plant_Grass_Sharp_Short",
+      "support": 15,
+      "x": 3,
       "y": 1,
       "z": -2
     },
@@ -12938,6 +13019,13 @@
       "z": -1
     },
     {
+      "name": "Plant_Grass_Sharp_Short",
+      "support": 15,
+      "x": -6,
+      "y": 1,
+      "z": -1
+    },
+    {
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": 11,
@@ -12948,13 +13036,6 @@
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": -12,
-      "y": 1,
-      "z": 0
-    },
-    {
-      "name": "Plant_Flower_Tall_Blue",
-      "support": 15,
-      "x": 7,
       "y": 1,
       "z": 0
     },
@@ -13001,9 +13082,9 @@
       "z": 1
     },
     {
-      "name": "Plant_Grass_Sharp_Short",
+      "name": "Rock_Marble_Brick",
       "support": 15,
-      "x": -8,
+      "x": -5,
       "y": 1,
       "z": 1
     },
@@ -13012,7 +13093,14 @@
       "name": "Furniture_Temple_Light_Bench",
       "rotation": 3,
       "support": 15,
-      "x": 8,
+      "x": 3,
+      "y": 1,
+      "z": 1
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 4,
       "y": 1,
       "z": 1
     },
@@ -13038,10 +13126,38 @@
       "z": 2
     },
     {
+      "name": "Plant_Flower_Common_Yellow2",
+      "support": 15,
+      "x": -9,
+      "y": 1,
+      "z": 2
+    },
+    {
+      "name": "Plant_Flower_Common_Yellow2",
+      "support": 15,
+      "x": -7,
+      "y": 1,
+      "z": 2
+    },
+    {
       "name": "Furniture_Temple_Light_Bench",
       "rotation": 1,
       "support": 15,
-      "x": -9,
+      "x": -4,
+      "y": 1,
+      "z": 2
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -1,
+      "y": 1,
+      "z": 2
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 0,
       "y": 1,
       "z": 2
     },
@@ -13049,7 +13165,7 @@
       "name": "Furniture_Temple_Light_Bench",
       "rotation": 3,
       "support": 15,
-      "x": 8,
+      "x": 3,
       "y": 1,
       "z": 2
     },
@@ -13064,6 +13180,20 @@
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": -12,
+      "y": 1,
+      "z": 3
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -10,
+      "y": 1,
+      "z": 3
+    },
+    {
+      "name": "Plant_Grass_Sharp_Short",
+      "support": 15,
+      "x": -7,
       "y": 1,
       "z": 3
     },
@@ -13072,14 +13202,28 @@
       "name": "Furniture_Temple_Light_Bench",
       "rotation": 1,
       "support": 15,
-      "x": -9,
+      "x": -4,
       "y": 1,
       "z": 3
     },
     {
-      "name": "Plant_Flower_Common_Red2",
+      "name": "Rock_Marble_Brick_Ornate",
       "support": 15,
-      "x": -8,
+      "x": -1,
+      "y": 1,
+      "z": 3
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 0,
+      "y": 1,
+      "z": 3
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 9,
       "y": 1,
       "z": 3
     },
@@ -13112,9 +13256,16 @@
       "z": 4
     },
     {
-      "name": "Plant_Bush",
+      "name": "Rock_Marble_Brick",
       "support": 15,
-      "x": -8,
+      "x": -5,
+      "y": 1,
+      "z": 4
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 4,
       "y": 1,
       "z": 4
     },
@@ -13182,6 +13333,13 @@
       "z": 6
     },
     {
+      "name": "Plant_Grass_Sharp_Short",
+      "support": 15,
+      "x": 4,
+      "y": 1,
+      "z": 6
+    },
+    {
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": 11,
@@ -13192,6 +13350,27 @@
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": -12,
+      "y": 1,
+      "z": 7
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -11,
+      "y": 1,
+      "z": 7
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": -2,
+      "y": 1,
+      "z": 7
+    },
+    {
+      "name": "Rock_Marble_Brick",
+      "support": 15,
+      "x": 1,
       "y": 1,
       "z": 7
     },
@@ -13238,6 +13417,20 @@
       "z": 8
     },
     {
+      "name": "Plant_Flower_Common_Yellow2",
+      "support": 15,
+      "x": 3,
+      "y": 1,
+      "z": 8
+    },
+    {
+      "name": "Plant_Flower_Common_Red2",
+      "support": 15,
+      "x": 6,
+      "y": 1,
+      "z": 8
+    },
+    {
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
       "x": 8,
@@ -13262,41 +13455,20 @@
       "name": "Plant_Leaves_Oak",
       "support": 15,
       "x": -12,
-      "y": 1,
-      "z": 9
-    },
-    {
-      "name": "Plant_Bush",
-      "support": 15,
-      "x": -10,
       "y": 1,
       "z": 9
     },
     {
       "name": "Wood_Beech_Trunk",
       "support": 15,
-      "x": -9,
+      "x": -10,
       "y": 1,
       "z": 9
     },
     {
       "name": "Plant_Grass_Sharp_Short",
       "support": 15,
-      "x": -5,
-      "y": 1,
-      "z": 9
-    },
-    {
-      "name": "Plant_Flower_Common_Red2",
-      "support": 15,
-      "x": -4,
-      "y": 1,
-      "z": 9
-    },
-    {
-      "name": "Plant_Flower_Common_Cyan2",
-      "support": 15,
-      "x": -3,
+      "x": -9,
       "y": 1,
       "z": 9
     },
@@ -13304,13 +13476,6 @@
       "name": "Plant_Bush",
       "support": 15,
       "x": 0,
-      "y": 1,
-      "z": 9
-    },
-    {
-      "name": "Plant_Flower_Common_Red2",
-      "support": 15,
-      "x": 3,
       "y": 1,
       "z": 9
     },
@@ -13324,7 +13489,7 @@
     {
       "name": "Wood_Beech_Trunk",
       "support": 15,
-      "x": 8,
+      "x": 9,
       "y": 1,
       "z": 9
     },
@@ -13350,6 +13515,13 @@
       "z": 10
     },
     {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": -7,
+      "y": 1,
+      "z": 10
+    },
+    {
       "name": "Plant_Flower_Common_Red2",
       "support": 15,
       "x": -6,
@@ -13359,21 +13531,14 @@
     {
       "name": "Plant_Flower_Common_Yellow2",
       "support": 15,
-      "x": -3,
-      "y": 1,
-      "z": 10
-    },
-    {
-      "name": "Plant_Bush",
-      "support": 15,
-      "x": -1,
-      "y": 1,
-      "z": 10
-    },
-    {
-      "name": "Plant_Flower_Common_Yellow2",
-      "support": 15,
       "x": 5,
+      "y": 1,
+      "z": 10
+    },
+    {
+      "name": "Rock_Marble_Brick_Ornate",
+      "support": 15,
+      "x": 6,
       "y": 1,
       "z": 10
     },
@@ -13582,34 +13747,70 @@
       "z": -11
     },
     {
-      "name": "Furniture_Temple_Light_Pot",
+      "name": "Wood_Goldenwood_Beam",
       "support": 15,
       "x": -4,
       "y": 2,
-      "z": -10
+      "z": -11
     },
     {
       "filler": 1024,
       "name": "Zc_Hub_Sign_Building",
       "rotation": 2,
       "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
       "x": 3,
       "y": 2,
-      "z": -10
+      "z": -11
     },
     {
       "name": "Wood_Beech_Trunk",
       "support": 15,
-      "x": -9,
+      "x": -10,
       "y": 2,
-      "z": -6
+      "z": -7
     },
     {
       "name": "Wood_Beech_Trunk",
       "support": 15,
-      "x": 8,
+      "x": 9,
       "y": 2,
-      "z": -6
+      "z": -7
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -7,
+      "y": 2,
+      "z": -5
+    },
+    {
+      "filler": 1024,
+      "name": "Plant_Flower_Tall_Blue",
+      "support": 15,
+      "x": 5,
+      "y": 2,
+      "z": -5
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 6,
+      "y": 2,
+      "z": -5
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -11,
+      "y": 2,
+      "z": -4
     },
     {
       "filler": 1024,
@@ -13618,6 +13819,20 @@
       "x": 10,
       "y": 2,
       "z": -3
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -2,
+      "y": 2,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 1,
+      "y": 2,
+      "z": -2
     },
     {
       "filler": 1024,
@@ -13628,1759 +13843,1996 @@
       "z": -1
     },
     {
-      "filler": 1024,
-      "name": "Plant_Flower_Tall_Blue",
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -5,
+      "y": 2,
+      "z": 1
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 4,
+      "y": 2,
+      "z": 1
+    },
+    {
+      "name": "Plant_Flower_Orchid_Cyan",
+      "support": 15,
+      "x": -1,
+      "y": 2,
+      "z": 2
+    },
+    {
+      "name": "Plant_Flower_Orchid_Cyan",
+      "support": 15,
+      "x": 0,
+      "y": 2,
+      "z": 2
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -10,
+      "y": 2,
+      "z": 3
+    },
+    {
+      "name": "Plant_Flower_Orchid_Cyan",
+      "support": 15,
+      "x": -1,
+      "y": 2,
+      "z": 3
+    },
+    {
+      "name": "Plant_Flower_Orchid_Cyan",
+      "support": 15,
+      "x": 0,
+      "y": 2,
+      "z": 3
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 9,
+      "y": 2,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -5,
+      "y": 2,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 4,
+      "y": 2,
+      "z": 4
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -11,
+      "y": 2,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -2,
+      "y": 2,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 1,
+      "y": 2,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -10,
+      "y": 2,
+      "z": 9
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 9,
+      "y": 2,
+      "z": 9
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": -7,
+      "y": 2,
+      "z": 10
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern",
+      "support": 15,
+      "x": 6,
+      "y": 2,
+      "z": 10
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -10,
+      "y": 3,
+      "z": -7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 9,
+      "y": 3,
+      "z": -7
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -2,
+      "y": 3,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 1,
+      "y": 3,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -5,
+      "y": 3,
+      "z": 1
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 4,
+      "y": 3,
+      "z": 1
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -5,
+      "y": 3,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 4,
+      "y": 3,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -2,
+      "y": 3,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 1,
+      "y": 3,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -10,
+      "y": 3,
+      "z": 9
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 9,
+      "y": 3,
+      "z": 9
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": -3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": 2,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -10,
+      "y": 4,
+      "z": -7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 9,
+      "y": 4,
+      "z": -7
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -2,
+      "y": 4,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 1,
+      "y": 4,
+      "z": -2
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": -4,
+      "y": 4,
+      "z": -1
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": 3,
+      "y": 4,
+      "z": -1
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -5,
+      "y": 4,
+      "z": 1
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 4,
+      "y": 4,
+      "z": 1
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -5,
+      "y": 4,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 4,
+      "y": 4,
+      "z": 4
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": -4,
+      "y": 4,
+      "z": 6
+    },
+    {
+      "name": "Furniture_Kweebec_Lantern_Ceiling",
+      "support": 15,
+      "x": 3,
+      "y": 4,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": -2,
+      "y": 4,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Beam",
+      "support": 15,
+      "x": 1,
+      "y": 4,
+      "z": 7
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": -10,
+      "y": 4,
+      "z": 9
+    },
+    {
+      "name": "Wood_Beech_Trunk",
+      "support": 15,
+      "x": 9,
+      "y": 4,
+      "z": 9
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -11,
+      "y": 5,
+      "z": -8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -10,
+      "y": 5,
+      "z": -8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -9,
+      "y": 5,
+      "z": -8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 8,
+      "y": 5,
+      "z": -8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 9,
+      "y": 5,
+      "z": -8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 10,
+      "y": 5,
+      "z": -8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -10,
+      "y": 5,
+      "z": -7
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -9,
+      "y": 5,
+      "z": -7
+    },
+    {
+      "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": 7,
-      "y": 2,
+      "y": 5,
+      "z": -7
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 8,
+      "y": 5,
+      "z": -7
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 9,
+      "y": 5,
+      "z": -7
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 10,
+      "y": 5,
+      "z": -7
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 11,
+      "y": 5,
+      "z": -7
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -11,
+      "y": 5,
+      "z": -6
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -10,
+      "y": 5,
+      "z": -6
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -9,
+      "y": 5,
+      "z": -6
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 8,
+      "y": 5,
+      "z": -6
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 9,
+      "y": 5,
+      "z": -6
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 10,
+      "y": 5,
+      "z": -6
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -10,
+      "y": 5,
+      "z": -5
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 9,
+      "y": 5,
+      "z": -5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -1
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -1
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -1
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -1
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -1
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -1
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -5,
+      "y": 5,
       "z": 0
     },
     {
-      "name": "Wood_Beech_Trunk",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -9,
-      "y": 2,
-      "z": 9
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": 8,
-      "y": 2,
-      "z": 9
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": -9,
-      "y": 3,
-      "z": -6
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": 8,
-      "y": 3,
-      "z": -6
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": -9,
-      "y": 3,
-      "z": 9
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": 8,
-      "y": 3,
-      "z": 9
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": -9,
-      "y": 4,
-      "z": -6
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": 8,
-      "y": 4,
-      "z": -6
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": -9,
-      "y": 4,
-      "z": 9
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": 8,
-      "y": 4,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 5,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 5,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 5,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 5,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 10,
-      "y": 5,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 5,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 5,
-      "z": -6
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 5,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 5,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 5,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 5,
-      "z": -6
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": 8,
-      "y": 5,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 5,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 5,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 5,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 5,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 5,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 5,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 5,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 5,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 5,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 5,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 5,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 5,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 5,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 5,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 5,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Wood_Beech_Trunk",
-      "support": 15,
-      "x": 8,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 10,
-      "y": 5,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 5,
-      "z": 10
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 5,
-      "z": 10
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 5,
-      "z": 10
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
+      "x": -4,
       "y": 5,
-      "z": 10
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 6,
+      "x": 3,
       "y": 5,
-      "z": 10
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 8,
+      "x": 4,
       "y": 5,
-      "z": 10
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Ornate",
       "support": 15,
-      "x": 9,
+      "x": -5,
       "y": 5,
-      "z": 10
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 10,
+      "x": -4,
       "y": 5,
-      "z": 10
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -10,
+      "x": 3,
       "y": 5,
-      "z": 11
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Ornate",
       "support": 15,
-      "x": -9,
+      "x": 4,
       "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 5,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 6,
-      "z": -9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 6,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 6,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 6,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 6,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 6,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 10,
-      "y": 6,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 6,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 6,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 6,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 6,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 10,
-      "y": 6,
-      "z": -7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -12,
-      "y": 6,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 6,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 6,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": -6
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
       "x": -6,
-      "y": 6,
-      "z": -6
+      "y": 5,
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 6,
-      "y": 6,
-      "z": -6
+      "x": -5,
+      "y": 5,
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 7,
-      "y": 6,
-      "z": -6
+      "x": 4,
+      "y": 5,
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 6,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 10,
-      "y": 6,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 11,
-      "y": 6,
-      "z": -6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 6,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 6,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 6,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 6,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 10,
-      "y": 6,
-      "z": -5
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 6,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 6,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 6,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": -4
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": -3
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 6,
-      "z": -3
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": 6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 6,
-      "z": 6
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 6,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 6,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 6,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 10,
-      "y": 6,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 10,
-      "y": 6,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -12,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -6,
-      "y": 6,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
       "x": 5,
-      "y": 6,
+      "y": 5,
+      "z": 2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -6,
+      "y": 5,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -5,
+      "y": 5,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 4,
+      "y": 5,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 5,
+      "y": 5,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -5,
+      "y": 5,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 4,
+      "y": 5,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -5,
+      "y": 5,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 4,
+      "y": 5,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -10,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Ornate",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 9,
+      "y": 5,
+      "z": 7
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -11,
+      "y": 5,
+      "z": 8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -10,
+      "y": 5,
+      "z": 8
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": 8
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": 8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 8,
+      "y": 5,
+      "z": 8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": 9,
+      "y": 5,
+      "z": 8
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -11,
+      "y": 5,
       "z": 9
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
-      "x": 6,
-      "y": 6,
+      "x": -10,
+      "y": 5,
+      "z": 9
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -9,
+      "y": 5,
+      "z": 9
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -8,
+      "y": 5,
       "z": 9
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": 7,
-      "y": 6,
+      "y": 5,
       "z": 9
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
-      "x": 8,
-      "y": 6,
+      "x": 9,
+      "y": 5,
       "z": 9
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": 10,
-      "y": 6,
+      "y": 5,
       "z": 9
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": 11,
-      "y": 6,
+      "y": 5,
       "z": 9
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": -11,
-      "y": 6,
+      "y": 5,
       "z": 10
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": -10,
-      "y": 6,
+      "y": 5,
       "z": 10
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": -9,
-      "y": 6,
-      "z": 10
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": 10
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 6,
-      "z": 10
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 6,
+      "y": 5,
       "z": 10
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": 8,
-      "y": 6,
+      "y": 5,
       "z": 10
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": 9,
-      "y": 6,
+      "y": 5,
       "z": 10
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -10,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 6,
-      "z": 11
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 6,
-      "z": 11
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": 10,
-      "y": 6,
+      "y": 5,
+      "z": 10
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -10,
+      "y": 5,
       "z": 11
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
-      "x": -9,
-      "y": 7,
-      "z": -8
+      "x": 9,
+      "y": 5,
+      "z": 11
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": -11
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
-      "x": 7,
-      "y": 7,
-      "z": -8
+      "x": -1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": 0,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": 1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Crystal",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Plant_Leaves_Beech",
+      "support": 15,
+      "x": -10,
+      "y": 6,
+      "z": -7
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": 9,
-      "y": 7,
-      "z": -8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 7,
+      "y": 6,
       "z": -7
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -10,
-      "y": 7,
-      "z": -7
+      "x": -2,
+      "y": 6,
+      "z": -2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -8,
-      "y": 7,
-      "z": -7
+      "x": -1,
+      "y": 6,
+      "z": -2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -7,
-      "y": 7,
-      "z": -7
+      "x": 0,
+      "y": 6,
+      "z": -2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 6,
-      "y": 7,
-      "z": -7
+      "x": 1,
+      "y": 6,
+      "z": -2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 8,
-      "y": 7,
-      "z": -7
+      "x": -4,
+      "y": 6,
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 9,
-      "y": 7,
-      "z": -7
+      "x": -3,
+      "y": 6,
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 10,
-      "y": 7,
-      "z": -7
+      "x": -2,
+      "y": 6,
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -11,
-      "y": 7,
-      "z": -6
+      "x": -1,
+      "y": 6,
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -10,
-      "y": 7,
-      "z": -6
+      "x": 0,
+      "y": 6,
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -9,
-      "y": 7,
-      "z": -6
+      "x": 1,
+      "y": 6,
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -8,
-      "y": 7,
-      "z": -6
+      "x": 2,
+      "y": 6,
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -7,
-      "y": 7,
-      "z": -6
+      "x": 3,
+      "y": 6,
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 6,
-      "y": 7,
-      "z": -6
+      "x": -4,
+      "y": 6,
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 7,
-      "y": 7,
-      "z": -6
+      "x": -3,
+      "y": 6,
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 8,
-      "y": 7,
-      "z": -6
+      "x": -2,
+      "y": 6,
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 10,
-      "y": 7,
-      "z": -6
+      "x": 1,
+      "y": 6,
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -11,
-      "y": 7,
-      "z": -5
+      "x": 2,
+      "y": 6,
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -10,
-      "y": 7,
-      "z": -5
+      "x": 3,
+      "y": 6,
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -8,
-      "y": 7,
-      "z": -5
+      "x": -5,
+      "y": 6,
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -7,
-      "y": 7,
-      "z": -5
+      "x": -4,
+      "y": 6,
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 6,
-      "y": 7,
-      "z": -5
+      "x": -3,
+      "y": 6,
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 7,
-      "y": 7,
-      "z": -5
+      "x": 2,
+      "y": 6,
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 8,
-      "y": 7,
-      "z": -5
+      "x": 3,
+      "y": 6,
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 9,
-      "y": 7,
-      "z": -5
+      "x": 4,
+      "y": 6,
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 10,
-      "y": 7,
-      "z": -5
+      "x": -5,
+      "y": 6,
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -10,
-      "y": 7,
-      "z": -4
+      "x": -4,
+      "y": 6,
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -9,
-      "y": 7,
-      "z": -4
+      "x": 3,
+      "y": 6,
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -8,
-      "y": 7,
-      "z": -4
+      "x": 4,
+      "y": 6,
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 7,
-      "y": 7,
-      "z": -4
+      "x": -5,
+      "y": 6,
+      "z": 3
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 8,
-      "y": 7,
-      "z": -4
+      "x": -4,
+      "y": 6,
+      "z": 3
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 9,
-      "y": 7,
-      "z": -4
+      "x": 3,
+      "y": 6,
+      "z": 3
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -10,
-      "y": 7,
+      "x": 4,
+      "y": 6,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -5,
+      "y": 6,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 4,
+      "y": 6,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 6,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 6,
+      "z": 7
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 6,
       "z": 7
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
-      "x": -9,
-      "y": 7,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 7,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 7,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 7,
-      "z": 7
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 7,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 7,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 7,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 7,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 7,
-      "y": 7,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 7,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 9,
-      "y": 7,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 10,
-      "y": 7,
-      "z": 8
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -11,
-      "y": 7,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
       "x": -10,
-      "y": 7,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -9,
-      "y": 7,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -8,
-      "y": 7,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": -7,
-      "y": 7,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 6,
-      "y": 7,
-      "z": 9
-    },
-    {
-      "name": "Plant_Leaves_Beech",
-      "support": 15,
-      "x": 8,
-      "y": 7,
+      "y": 6,
       "z": 9
     },
     {
       "name": "Plant_Leaves_Beech",
       "support": 15,
       "x": 9,
-      "y": 7,
+      "y": 6,
       "z": 9
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 10,
+      "x": -1,
       "y": 7,
-      "z": 9
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -11,
+      "x": 0,
       "y": 7,
-      "z": 10
+      "z": -1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -10,
+      "x": -3,
       "y": 7,
-      "z": 10
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -9,
+      "x": -2,
       "y": 7,
-      "z": 10
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -8,
+      "x": -1,
       "y": 7,
-      "z": 10
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -7,
+      "x": 0,
       "y": 7,
-      "z": 10
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 6,
+      "x": 1,
       "y": 7,
-      "z": 10
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 7,
+      "x": 2,
       "y": 7,
-      "z": 10
+      "z": 0
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 9,
+      "x": -3,
       "y": 7,
-      "z": 10
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 10,
+      "x": -2,
       "y": 7,
-      "z": 10
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -10,
+      "x": 1,
       "y": 7,
-      "z": 11
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -9,
+      "x": 2,
       "y": 7,
-      "z": 11
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -8,
+      "x": -4,
       "y": 7,
-      "z": 11
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 7,
+      "x": -3,
       "y": 7,
-      "z": 11
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 9,
+      "x": 2,
       "y": 7,
-      "z": 11
+      "z": 2
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 8,
+      "x": 3,
+      "y": 7,
+      "z": 2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 7,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 7,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 7,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 7,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 7,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 7,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 7,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 7,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 7,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 7,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 7,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 7,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 7,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 7,
+      "z": 5
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 7,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 7,
+      "z": 6
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
       "y": 8,
-      "z": -6
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": -9,
+      "x": -1,
       "y": 8,
-      "z": 9
+      "z": 1
     },
     {
-      "name": "Plant_Leaves_Beech",
+      "name": "Wood_Goldenwood_Planks",
       "support": 15,
-      "x": 8,
+      "x": 0,
       "y": 8,
-      "z": 9
+      "z": 1
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 8,
+      "z": 1
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 8,
+      "z": 2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 8,
+      "z": 2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 8,
+      "z": 2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 8,
+      "z": 2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 8,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 8,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 8,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 8,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 8,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 8,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 8,
+      "z": 4
+    },
+    {
+      "name": "Wood_Goldenwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 8,
+      "z": 4
+    },
+    {
+      "name": "Rock_Crystal_White_Block",
+      "support": 15,
+      "x": -1,
+      "y": 9,
+      "z": 2
+    },
+    {
+      "name": "Rock_Crystal_White_Block",
+      "support": 15,
+      "x": 0,
+      "y": 9,
+      "z": 2
+    },
+    {
+      "name": "Rock_Crystal_White_Block",
+      "support": 15,
+      "x": -1,
+      "y": 9,
+      "z": 3
+    },
+    {
+      "name": "Rock_Crystal_White_Block",
+      "support": 15,
+      "x": 0,
+      "y": 9,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks_Half",
+      "support": 15,
+      "x": -1,
+      "y": 10,
+      "z": 2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks_Half",
+      "support": 15,
+      "x": 0,
+      "y": 10,
+      "z": 2
+    },
+    {
+      "name": "Wood_Goldenwood_Planks_Half",
+      "support": 15,
+      "x": -1,
+      "y": 10,
+      "z": 3
+    },
+    {
+      "name": "Wood_Goldenwood_Planks_Half",
+      "support": 15,
+      "x": 0,
+      "y": 10,
+      "z": 3
     }
   ],
   "version": 8,
   "zcDistrict": "Scaffold_Small_018",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "af42034adeed6d21a5660aa68dcc9d0e0954e538"
+  "zcHash": "5126b365543646ba3a7b95beed6d85732d1ffb86"
 }

@@ -226,12 +226,8 @@ def climb(cv, cells, heads, kind, salt):
             for y in range(head + 1 - int(2 * thick), crown + 1):
                 if salted_noise(bx * 3 + y, bz * 3 - y, 1, salt + "/face") < 0.72 * thick:
                     cv.put(bx, y, bz, leaf(bx, y, bz), over=False)
-        if k % 2 == 0 and thick > 0.3 and head >= 5 and (x, head, z) not in cv.cells:
-            if vine == "Plant_Vine_Green_Hanging":      # two rows tall, its cell the lower
-                if (x, head - 1, z) not in cv.cells:
-                    cv.put(x, head - 1, z, vine)
-            else:
-                cv.put(x, head, z, vine)
+        if k % 2 == 0 and thick > 0.3 and head >= 5 and not {(x, head, z), (x, head - 1, z)} & set(cv.cells):
+            cv.put(x, head, z, vine, ck.RAISED)         # upside down, as the game hangs them; the green is two rows long
 
 
 def bay_seat(cv, place, cells, n):
@@ -493,6 +489,8 @@ def goblin_corner(cv):
         column(cv, great[k][0], great[k][1], 1, heads[k] - 1, prop)
     for k in range(laid, len(great) - laid):
         cv.put(great[k][0], SPRING, great[k][1], wood + "_Half")
+    for k in (laid - 1, len(great) - laid):         # each prop whole where the tie meets it
+        cv.put(great[k][0], SPRING, great[k][1], wood)
     bh.scaffold_tower(cv, 9, 15, 3, (3,))
     # the crane, its chain over the gap: the arm runs west along z 13, the stone hangs over (13, 13)
     crane_x, crane_z, reach = 21, 13, 9

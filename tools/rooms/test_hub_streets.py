@@ -5,14 +5,16 @@ with the kit's probe. Under a minute; run from the repository root:
 
 - The middle of each broad street is open: eight wide, five blocks up, a rider's height, from one end to the other outside
   its squares, and every cell of it lies in a marked way (Way_*), so a season leaves it open.
-- By its lamps and its floor alone no cell of it is darker than LIT, squares and all.
+- By its lamps and its floor alone no cell of it is darker than LIT, squares and all, and neither is any other cell of a
+  square a player stands in; none of the ring road's, all the way round, is darker than hub_ring.LIT.
+- No light of the ring road is of the same kind as the next one on the way round.
 - No design of lamp comes back within hub_lamps.LAMP_APART blocks of itself, and the lamps of a street take turns between
   its sides: never three in a row on one, nor two nearer than ELBOW along it.
 - From the arrival a player walks, with no jump, to the way into every lot, all round every square, up to every street
   end and to every overlook's path.
 - No kind of bay comes back within hub_streets.BAY_APART blocks of itself, and none is one block off another.
 - Nothing drawn on the streets hangs in the air: every block over the ground is joined, block to block, to the ground or
-  to a prefab that stands on it.
+  to a prefab that stands on it, and touches by its own shape what holds it (probe.loose).
 - Every marked span (Street_Span_*) ties to a post at both ends in one row, with nothing between them.
 """
 import math
@@ -25,6 +27,7 @@ sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import build_hub as bh  # noqa: E402
 import hub_lamps as lamps  # noqa: E402
+import hub_ring  # noqa: E402
 import hub_streets as hs  # noqa: E402
 import hubkit as hk  # noqa: E402
 from buildkit import blockinfo as bi  # noqa: E402
@@ -136,6 +139,37 @@ class HubStreetsTest(unittest.TestCase):
             dark = light.dark(level, [(x, 1.0, z) for x, z in way if (x, 1, z) not in here], LIT)
             self.assertEqual([], dark[:12], "%s street" % street.name)
 
+    def dark(self, there, near, below):
+        """light.dark over every footing at the streets' own level in a cell where `there(x, z)`, by the lights in the
+        columns where `near(x, z)`."""
+        here = {c: b for c, b in self.cells.items() if near(c[0], c[2])}
+        level = light.flood(self.info, here, sky=False, origin=(0, hk.FLOOR_Y, 0))
+        feet = [(x, y, z) for (x, z), heights in probe.Probe(self.info, here).footings().items()
+                if self.streets.edge(x, z) >= 0 and there(x, z) and not self.streets.on_lot(x, z)
+                for y in heights if y <= 1 + STEP]
+        self.assertTrue(feet)
+        return light.dark(level, feet, below)
+
+    def test_every_square_is_lit(self):
+        for sx in (-self.streets.near, self.streets.near):
+            for sz in (-self.streets.near, self.streets.near):
+                dark = self.dark(lambda x, z: self.streets.part(x, z) == ("square", (sx, sz)),
+                                 lambda x, z: max(abs(x - sx), abs(z - sz)) < 26, LIT)
+                self.assertEqual([], dark[:12], "the square at %s" % ((sx, sz),))
+
+    def test_the_ring_road_is_lit_all_round(self):
+        lo, hi, reach = hk.HUB.lo, hk.HUB.hi, hs.RING + 16
+        for side, out in (("north", lambda x, z: z - lo), ("east", lambda x, z: hi - x),
+                          ("south", lambda x, z: hi - z), ("west", lambda x, z: x - lo)):
+            dark = self.dark(lambda x, z: out(x, z) < hs.RING, lambda x, z: out(x, z) < reach, hub_ring.LIT)
+            self.assertEqual([], dark[:12], "%d dark on the %s side" % (len(dark), side))
+
+    def test_the_ring_roads_lights_take_turns(self):
+        lights = sorted(self.tiles.road_lights)
+        self.assertTrue(lights)
+        for a, b in zip(lights, lights[1:] + lights[:1]):
+            self.assertNotEqual(a.kind, b.kind, "%s and %s" % (a.cell, b.cell))
+
     def test_nothing_hangs_in_the_air(self):
         held = {c for c in self.drawn if c[1] >= 1}
         spawned = {c for c in self.cells if c not in self.drawn}
@@ -150,6 +184,10 @@ class HubStreetsTest(unittest.TestCase):
                     joined.add(c)
                     todo.append(c)
         loose = sorted(held - joined)
+        self.assertEqual([], ["%s at %s" % (self.drawn[c][0], c) for c in loose[:12]])
+
+    def test_what_is_drawn_touches_by_its_own_shape(self):
+        loose = probe.loose(self.info, self.cells, self.drawn)
         self.assertEqual([], ["%s at %s" % (self.drawn[c][0], c) for c in loose[:12]])
 
     def test_every_span_ties_to_two_posts(self):

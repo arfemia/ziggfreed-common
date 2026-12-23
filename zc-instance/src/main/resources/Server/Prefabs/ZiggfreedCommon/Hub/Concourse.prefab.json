@@ -113493,7 +113493,9 @@
       "z": -18
     },
     {
+      "filler": 31744,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": 10,
       "y": 5,
@@ -113703,14 +113705,18 @@
       "z": -8
     },
     {
+      "filler": 31744,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -19,
       "y": 5,
       "z": -8
     },
     {
+      "filler": 31744,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": 18,
       "y": 5,
@@ -114095,7 +114101,7 @@
       "z": 11
     },
     {
-      "name": "Wood_Hardwood_Beam",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 14,
       "y": 5,
@@ -114116,7 +114122,7 @@
       "z": 13
     },
     {
-      "name": "Wood_Hardwood_Beam",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 12,
       "y": 5,
@@ -114144,7 +114150,9 @@
       "z": 16
     },
     {
+      "filler": 31744,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -12,
       "y": 5,
@@ -114179,7 +114187,9 @@
       "z": 18
     },
     {
+      "filler": 31744,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -8,
       "y": 5,
@@ -114813,8 +114823,8 @@
       "z": -18
     },
     {
-      "filler": 1024,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": 10,
       "y": 6,
@@ -115193,6 +115203,7 @@
     },
     {
       "name": "Plant_Vine_Red_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -17,
       "y": 6,
@@ -115255,16 +115266,16 @@
       "z": -8
     },
     {
-      "filler": 1024,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -19,
       "y": 6,
       "z": -8
     },
     {
-      "filler": 1024,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": 18,
       "y": 6,
@@ -115622,6 +115633,7 @@
     },
     {
       "name": "Plant_Vine_Red_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -18,
       "y": 6,
@@ -115677,8 +115689,8 @@
       "z": 16
     },
     {
-      "filler": 1024,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -12,
       "y": 6,
@@ -115706,8 +115718,8 @@
       "z": 17
     },
     {
-      "filler": 1024,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -8,
       "y": 6,
@@ -116827,7 +116839,9 @@
       "z": 12
     },
     {
+      "filler": 31744,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -15,
       "y": 7,
@@ -116841,7 +116855,9 @@
       "z": 13
     },
     {
+      "filler": 31744,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -14,
       "y": 7,
@@ -117472,6 +117488,7 @@
     },
     {
       "name": "Plant_Vine_Red_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -14,
       "y": 8,
@@ -117486,6 +117503,7 @@
     },
     {
       "name": "Plant_Vine_Red_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -15,
       "y": 8,
@@ -118150,8 +118168,8 @@
       "z": 12
     },
     {
-      "filler": 1024,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -15,
       "y": 8,
@@ -118179,8 +118197,8 @@
       "z": 14
     },
     {
-      "filler": 1024,
       "name": "Plant_Vine_Green_Hanging",
+      "rotation": 8,
       "support": 15,
       "x": -14,
       "y": 8,
@@ -122817,5 +122835,5 @@
   "version": 8,
   "zcDistrict": "Concourse",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "e1704a7d8055e41e4efdbec5d2f884f3890cdb71"
+  "zcHash": "e01ca3c42863df510bafc225c3299505e070f7f6"
 }

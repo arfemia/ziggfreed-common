@@ -12347,6 +12347,28 @@
       "z": -11
     },
     {
+      "name": "Rock_Quartzite_Cobble",
+      "support": 15,
+      "x": -4,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Zc_Hub_Sign_Building",
+      "rotation": 2,
+      "support": 15,
+      "x": 2,
+      "y": 1,
+      "z": -11
+    },
+    {
+      "name": "Rock_Quartzite_Cobble",
+      "support": 15,
+      "x": 3,
+      "y": 1,
+      "z": -11
+    },
+    {
       "name": "Wood_Hardwood_Fence",
       "rotation": 1,
       "support": 15,
@@ -12362,81 +12384,80 @@
       "z": -10
     },
     {
-      "name": "Rock_Quartzite_Cobble",
+      "name": "Wood_Hardwood_Beam",
       "support": 15,
-      "x": -4,
+      "x": 11,
       "y": 1,
       "z": -10
     },
     {
-      "name": "Zc_Hub_Sign_Building",
-      "rotation": 2,
+      "name": "Wood_Hardwood_Fence",
+      "rotation": 1,
+      "support": 15,
+      "x": -12,
+      "y": 1,
+      "z": -9
+    },
+    {
+      "name": "Wood_Hardwood_Fence",
+      "rotation": 1,
+      "support": 15,
+      "x": 11,
+      "y": 1,
+      "z": -9
+    },
+    {
+      "name": "Wood_Hardwood_Fence",
+      "rotation": 1,
+      "support": 15,
+      "x": -12,
+      "y": 1,
+      "z": -8
+    },
+    {
+      "name": "Wood_Hardwood_Fence",
+      "rotation": 1,
+      "support": 15,
+      "x": 11,
+      "y": 1,
+      "z": -8
+    },
+    {
+      "name": "Wood_Hardwood_Fence",
+      "rotation": 1,
+      "support": 15,
+      "x": -12,
+      "y": 1,
+      "z": -7
+    },
+    {
+      "name": "Wood_Hardwood_Fence",
+      "rotation": 1,
+      "support": 15,
+      "x": 11,
+      "y": 1,
+      "z": -7
+    },
+    {
+      "name": "Wood_Hardwood_Fence",
+      "rotation": 1,
+      "support": 15,
+      "x": -12,
+      "y": 1,
+      "z": -6
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": -7,
+      "y": 1,
+      "z": -6
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
       "support": 15,
       "x": 3,
       "y": 1,
-      "z": -10
-    },
-    {
-      "name": "Wood_Hardwood_Beam",
-      "support": 15,
-      "x": 11,
-      "y": 1,
-      "z": -10
-    },
-    {
-      "name": "Wood_Hardwood_Fence",
-      "rotation": 1,
-      "support": 15,
-      "x": -12,
-      "y": 1,
-      "z": -9
-    },
-    {
-      "name": "Wood_Hardwood_Fence",
-      "rotation": 1,
-      "support": 15,
-      "x": 11,
-      "y": 1,
-      "z": -9
-    },
-    {
-      "name": "Wood_Hardwood_Fence",
-      "rotation": 1,
-      "support": 15,
-      "x": -12,
-      "y": 1,
-      "z": -8
-    },
-    {
-      "name": "Wood_Hardwood_Fence",
-      "rotation": 1,
-      "support": 15,
-      "x": 11,
-      "y": 1,
-      "z": -8
-    },
-    {
-      "name": "Wood_Hardwood_Fence",
-      "rotation": 1,
-      "support": 15,
-      "x": -12,
-      "y": 1,
-      "z": -7
-    },
-    {
-      "name": "Wood_Hardwood_Fence",
-      "rotation": 1,
-      "support": 15,
-      "x": 11,
-      "y": 1,
-      "z": -7
-    },
-    {
-      "name": "Wood_Hardwood_Fence",
-      "rotation": 1,
-      "support": 15,
-      "x": -12,
-      "y": 1,
       "z": -6
     },
     {
@@ -12451,6 +12472,13 @@
       "name": "Wood_Hardwood_Beam",
       "support": 15,
       "x": -12,
+      "y": 1,
+      "z": -5
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": 8,
       "y": 1,
       "z": -5
     },
@@ -12613,6 +12641,20 @@
       "name": "Wood_Hardwood_Beam",
       "support": 15,
       "x": -12,
+      "y": 1,
+      "z": 0
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": -6,
+      "y": 1,
+      "z": 0
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": 3,
       "y": 1,
       "z": 0
     },
@@ -12863,6 +12905,13 @@
       "z": 9
     },
     {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": -8,
+      "y": 1,
+      "z": 9
+    },
+    {
       "name": "Furniture_Village_Crate",
       "support": 15,
       "x": -1,
@@ -12873,6 +12922,13 @@
       "name": "Furniture_Village_Crate",
       "support": 15,
       "x": 0,
+      "y": 1,
+      "z": 9
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": 6,
       "y": 1,
       "z": 9
     },
@@ -13132,23 +13188,30 @@
     {
       "name": "Wood_Hardwood_Beam",
       "support": 15,
-      "x": -12,
-      "y": 2,
-      "z": -10
-    },
-    {
-      "name": "Furniture_Ancient_Barrel",
-      "support": 15,
       "x": -4,
       "y": 2,
-      "z": -10
+      "z": -11
     },
     {
       "filler": 1024,
       "name": "Zc_Hub_Sign_Building",
       "rotation": 2,
       "support": 15,
+      "x": 2,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
       "x": 3,
+      "y": 2,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": -12,
       "y": 2,
       "z": -10
     },
@@ -13160,9 +13223,30 @@
       "z": -10
     },
     {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -7,
+      "y": 2,
+      "z": -6
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 3,
+      "y": 2,
+      "z": -6
+    },
+    {
       "name": "Wood_Hardwood_Beam",
       "support": 15,
       "x": -12,
+      "y": 2,
+      "z": -5
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 8,
       "y": 2,
       "z": -5
     },
@@ -13205,6 +13289,20 @@
       "name": "Wood_Hardwood_Beam",
       "support": 15,
       "x": -12,
+      "y": 2,
+      "z": 0
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -6,
+      "y": 2,
+      "z": 0
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 3,
       "y": 2,
       "z": 0
     },
@@ -13283,56 +13381,56 @@
       "z": 5
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -9,
       "y": 2,
       "z": 5
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -8,
       "y": 2,
       "z": 5
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -7,
       "y": 2,
       "z": 5
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -6,
       "y": 2,
       "z": 5
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 4,
       "y": 2,
       "z": 5
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 5,
       "y": 2,
       "z": 5
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 6,
       "y": 2,
       "z": 5
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 7,
       "y": 2,
@@ -13346,121 +13444,135 @@
       "z": 5
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -9,
       "y": 2,
       "z": 6
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -8,
       "y": 2,
       "z": 6
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -7,
       "y": 2,
       "z": 6
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -6,
       "y": 2,
       "z": 6
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 4,
       "y": 2,
       "z": 6
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 5,
       "y": 2,
       "z": 6
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 6,
       "y": 2,
       "z": 6
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 7,
       "y": 2,
       "z": 6
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -9,
       "y": 2,
       "z": 7
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -8,
       "y": 2,
       "z": 7
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -7,
       "y": 2,
       "z": 7
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -6,
       "y": 2,
       "z": 7
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 4,
       "y": 2,
       "z": 7
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 5,
       "y": 2,
       "z": 7
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 6,
       "y": 2,
       "z": 7
     },
     {
-      "name": "Wood_Hardwood_Planks_Half",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 7,
       "y": 2,
       "z": 7
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": -8,
+      "y": 2,
+      "z": 9
     },
     {
       "name": "Plant_Crop_Pumpkin_Item",
       "support": 15,
       "x": 0,
+      "y": 2,
+      "z": 9
+    },
+    {
+      "name": "Deco_Lantern",
+      "support": 15,
+      "x": 6,
       "y": 2,
       "z": 9
     },
@@ -13556,6 +13668,20 @@
       "z": 11
     },
     {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": -4,
+      "y": 3,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 3,
+      "z": -11
+    },
+    {
       "name": "Ingredient_Hay",
       "support": 15,
       "x": 8,
@@ -13698,6 +13824,62 @@
     {
       "name": "Wood_Hardwood_Beam",
       "support": 15,
+      "x": -4,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": -3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White_Flap",
+      "support": 15,
+      "x": -2,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue_Flap",
+      "support": 15,
+      "x": -1,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White_Flap",
+      "support": 15,
+      "x": 0,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue_Flap",
+      "support": 15,
+      "x": 1,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": 2,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
+      "x": 3,
+      "y": 4,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Beam",
+      "support": 15,
       "x": -10,
       "y": 4,
       "z": 4
@@ -13750,6 +13932,118 @@
       "x": 9,
       "y": 4,
       "z": 10
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -11
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -3,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -2,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 0,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 1,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 2,
+      "y": 5,
+      "z": -10
+    },
+    {
+      "name": "Wood_Hardwood_Ornate",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": -10
     },
     {
       "name": "Wood_Hardwood_Beam",
@@ -13760,6 +14054,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": -9,
       "y": 5,
@@ -13767,6 +14062,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": -8,
       "y": 5,
@@ -13774,6 +14070,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": -7,
       "y": 5,
@@ -13781,6 +14078,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": -6,
       "y": 5,
@@ -13788,6 +14086,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": -5,
       "y": 5,
@@ -13802,6 +14101,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": -3,
       "y": 5,
@@ -13809,6 +14109,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": -2,
       "y": 5,
@@ -13816,6 +14117,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": -1,
       "y": 5,
@@ -13823,6 +14125,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": 0,
       "y": 5,
@@ -13830,6 +14133,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": 1,
       "y": 5,
@@ -13837,6 +14141,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": 2,
       "y": 5,
@@ -13851,6 +14156,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": 4,
       "y": 5,
@@ -13858,6 +14164,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": 5,
       "y": 5,
@@ -13865,6 +14172,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": 6,
       "y": 5,
@@ -13872,6 +14180,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": 7,
       "y": 5,
@@ -13879,6 +14188,7 @@
     },
     {
       "name": "Wood_Hardwood_Planks_Half",
+      "rotation": 8,
       "support": 15,
       "x": 8,
       "y": 5,
@@ -13890,6 +14200,34 @@
       "x": 9,
       "y": 5,
       "z": 4
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": -10,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": -4,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": 3,
+      "y": 5,
+      "z": 6
+    },
+    {
+      "name": "Deco_Lantern_Ceiling",
+      "support": 15,
+      "x": 9,
+      "y": 5,
+      "z": 6
     },
     {
       "name": "Wood_Hardwood_Beam",
@@ -13918,6 +14256,126 @@
       "x": 9,
       "y": 5,
       "z": 10
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "rotation": 2,
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "rotation": 2,
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "rotation": 2,
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "rotation": 2,
+      "support": 15,
+      "x": -1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "rotation": 2,
+      "support": 15,
+      "x": 0,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "rotation": 2,
+      "support": 15,
+      "x": 1,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "rotation": 2,
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "rotation": 2,
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": -11
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "support": 15,
+      "x": -3,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "support": 15,
+      "x": -2,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "support": 15,
+      "x": -1,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "support": 15,
+      "x": 0,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "support": 15,
+      "x": 1,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_White",
+      "support": 15,
+      "x": 2,
+      "y": 6,
+      "z": -10
+    },
+    {
+      "name": "Cloth_Roof_Blue",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": -10
     },
     {
       "name": "Wood_Hardwood_Planks",
@@ -14116,6 +14574,34 @@
       "z": 6
     },
     {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -10,
+      "y": 6,
+      "z": 7
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": -4,
+      "y": 6,
+      "z": 7
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 3,
+      "y": 6,
+      "z": 7
+    },
+    {
+      "name": "Wood_Hardwood_Planks",
+      "support": 15,
+      "x": 9,
+      "y": 6,
+      "z": 7
+    },
+    {
       "name": "Wood_Hardwood_Beam",
       "support": 15,
       "x": -10,
@@ -14459,28 +14945,28 @@
       "z": 9
     },
     {
-      "name": "Wood_Hardwood_Beam",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -10,
       "y": 7,
       "z": 10
     },
     {
-      "name": "Wood_Hardwood_Beam",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": -4,
       "y": 7,
       "z": 10
     },
     {
-      "name": "Wood_Hardwood_Beam",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 3,
       "y": 7,
       "z": 10
     },
     {
-      "name": "Wood_Hardwood_Beam",
+      "name": "Wood_Hardwood_Planks",
       "support": 15,
       "x": 9,
       "y": 7,
@@ -14938,5 +15424,5 @@
   "version": 8,
   "zcDistrict": "Scaffold_Small_006",
   "zcGeneratedBy": "tools/rooms/build_hub.py",
-  "zcHash": "1b794ce7b99ea50cd523f63a7a164852218e8473"
+  "zcHash": "9e7b4f833b376ed58329e68e2a1366d4b0a801a0"
 }
