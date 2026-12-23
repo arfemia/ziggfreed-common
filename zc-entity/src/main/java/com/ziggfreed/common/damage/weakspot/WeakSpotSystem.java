@@ -34,6 +34,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntitySta
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.damage.onhit.HitWords;
 import com.ziggfreed.common.stats.condition.BoundGrants;
+import com.ziggfreed.common.stats.condition.HitReads;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.stats.damage.NativeOutgoing;
 import com.ziggfreed.common.stats.damage.SentOnHits;
@@ -57,7 +58,8 @@ import com.ziggfreed.common.util.SafeLog;
  * rear arc (two transform reads), the head box (the target's detail boxes), and last the target's health against the
  * attacker's {@code WeakSpot_FoeLow}; once the hit is a weak spot, only a way whose own stat pays more is asked. An
  * attacker wearing a next-hit effect ({@code ZigWeakSpot_Next}, one flag read when no effect carries the tag) makes
- * the hit a weak spot and loses the effect with the first hit that lands; a window tagged {@code Once} comes off the
+ * the hit a weak spot and loses the effect with the first hit that lands (one naming {@code Basic}, with the first
+ * basic attack that lands); a window tagged {@code Once} comes off the
  * target with the hit it paid. Both are decided once a hit: a hit of several causes is several damages sharing one
  * source object, and the later ones take the first landing damage's answer ({@code HitNote}, as vanilla's own branch
  * is answered), so an effect it spent still counts for them. A weak spot puts {@link WeakSpots#hitKey} on the hit and
@@ -121,7 +123,10 @@ public final class WeakSpotSystem extends DamageEventSystem {
             // takes it too; where ours pays, the larger of the two.
             double whole = WeakSpots.wholeFactor(0.0, paid);
             try {
-                Ways ways = Ways.of(stats);
+                // An effect waiting for a basic attack (ZigWeakSpot_Next Basic) neither spends on any other hit nor
+                // pays it the bonus it carries. Asked only when some effect waits for one.
+                boolean basic = !WeakSpotWindows.anyBasicOnly() || HitReads.isBasicAttack(store, damage);
+                Ways ways = Ways.of(stats).lessBase(basic ? 0.0 : WeakSpotWindows.heldForBasic(store, attacker));
                 boolean bound = BoundGrants.hasHitTerms(attacker);
                 // A later cause of a hit that already landed (the same source object on the same target) takes that
                 // hit's answer: its first landing damage spent the next-hit effect, and a once window it paid, so a
@@ -130,7 +135,7 @@ public final class WeakSpotSystem extends DamageEventSystem {
                 boolean later = VanillaWeakSpots.laterDamageOf(note.source, note.target, damage, target);
                 // The attacker's next-hit effect (ZigWeakSpot_Next): its own bonus is on the stats read above, and the
                 // first hit that lands spends it, paying or not.
-                int next = later ? WeakSpotWindows.NO_EFFECT : WeakSpotWindows.nextOn(store, attacker);
+                int next = later ? WeakSpotWindows.NO_EFFECT : WeakSpotWindows.nextOn(store, attacker, basic);
                 boolean nextOnHit = later ? note.next : next != WeakSpotWindows.NO_EFFECT;
                 if (!ways.mayPay() && !bound && !nextOnHit) {
                     return;
@@ -278,6 +283,13 @@ public final class WeakSpotSystem extends DamageEventSystem {
             return new Ways(WeakSpots.damagePoints(stats), WeakSpots.pointsOf(stats, WeakSpots.HEAD_STAT),
                     WeakSpots.pointsOf(stats, WeakSpots.BACK_STAT), WeakSpots.pointsOf(stats, WeakSpots.STAGGERED_STAT),
                     WeakSpots.pointsOf(stats, WeakSpots.FOE_LOW_STAT), WeakSpots.anySource(stats));
+        }
+
+        /** These stats with {@code points} off the bonus every way pays, never below 0; itself for none. */
+        @Nonnull
+        Ways lessBase(double points) {
+            return points <= 0.0 ? this
+                    : new Ways(Math.max(0.0, base - points), head, back, staggered, foeLow, sourcesMayPay);
         }
 
         /** Does a way of its own pay more on top (a head, back or window stat raised)? */

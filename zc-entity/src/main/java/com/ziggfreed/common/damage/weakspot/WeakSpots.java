@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.StatIndexCache;
+import com.ziggfreed.common.stats.condition.HitReads;
 import com.ziggfreed.common.stats.damage.RoutedStats;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 
@@ -96,9 +97,17 @@ public final class WeakSpots {
      * {@code "Tags": { "ZigWeakSpot_Next": ["Self"] }} (any value). The first direct hit they land while wearing it is a
      * weak spot, paying
      * their weak-spot bonus as every way does, and spends it: the effect comes off. Give the effect a bonus of its own
-     * (its {@code RawStatModifiers} on {@value #DAMAGE_STAT}'s maximum) when its wearer may have none.
+     * (its {@code RawStatModifiers} on {@value #DAMAGE_STAT}'s maximum) when its wearer may have none. With
+     * {@value #BASIC_ONLY} among its values it waits for a basic attack of the weapon in hand.
      */
     public static final String TAG_NEXT = "ZigWeakSpot_Next";
+
+    /**
+     * The {@link #TAG_NEXT} value that makes the effect wait for its wearer's next basic attack ({@code ["Self",
+     * "Basic"]}: "your next punch is a backstab"; {@link HitReads#isBasicAttack}, what a {@code Hit.Basic} asks). Any
+     * other hit of theirs, an ability's among them, leaves it on and takes none of the bonus it carries.
+     */
+    public static final String BASIC_ONLY = "Basic";
 
     /**
      * The native {@code Tags} key an effect on the ATTACKER carries to make every direct hit of theirs on an unaware

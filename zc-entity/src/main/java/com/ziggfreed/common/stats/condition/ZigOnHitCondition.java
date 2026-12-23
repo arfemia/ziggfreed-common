@@ -252,6 +252,7 @@ public final class ZigOnHitCondition extends Condition implements HitAwareCondit
         flag(out, group.headshot(), "hit.headshot");
         flag(out, group.weakSpot(), "hit.weak_spot");
         flag(out, group.laterTarget(), "hit.later");
+        flag(out, group.basic(), "hit.basic");
         flag(out, group.crit(), "hit.crit");
         return out;
     }

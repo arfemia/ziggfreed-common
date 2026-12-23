@@ -179,7 +179,8 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
                         (o, v) -> o.names = v, o -> o.names, (o, p) -> o.names = p.names)
                 .documentation("Ability ids a mod names for its own moves (its abilities' ids, such as Fireball or "
                         + "Leap_Strike), any case: a hit that mod says one of these dealt (a damage-over-time tick of "
-                        + "it included), a cast of one of these. None when unauthored.").add()
+                        + "it included) or whose readied next hit it spent, a cast of one of these. None when "
+                        + "unauthored.").add()
                 .build();
 
         public Ability() {
@@ -206,12 +207,21 @@ public final class ProcAsset implements JsonAssetWithMap<String, DefaultAssetMap
 
         /** Does a move from {@code root}, or named {@code ability}, match (any case)? True when nothing is asked. */
         public boolean matches(@Nullable String root, @Nullable String ability) {
+            return matches(root, ability, null);
+        }
+
+        /**
+         * {@link #matches(String, String)} for a hit that also spent the readied next hit of the ability
+         * {@code spent}: either name matching passes.
+         */
+        boolean matches(@Nullable String root, @Nullable String ability, @Nullable String spent) {
             List<String> wantedRoots = roots();
             List<String> wantedNames = names();
             if (wantedRoots.isEmpty() && wantedNames.isEmpty()) {
                 return true;
             }
-            return containsIgnoreCase(wantedRoots, root) || containsIgnoreCase(wantedNames, ability);
+            return containsIgnoreCase(wantedRoots, root) || containsIgnoreCase(wantedNames, ability)
+                    || containsIgnoreCase(wantedNames, spent);
         }
     }
 

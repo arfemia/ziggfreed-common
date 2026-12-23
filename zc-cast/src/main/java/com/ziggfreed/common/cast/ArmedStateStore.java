@@ -19,8 +19,10 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 /**
  * Per-caster transient combat state - one or more "armed" damage multipliers set by
- * Power-Strike-style abilities and consumed on the next outgoing melee hit (or expired
- * by timeout), plus a parallel invulnerability window driven by dash-style i-frames.
+ * Power-Strike-style abilities and consumed on the hit the consumer picks (or expired
+ * by timeout), plus a parallel invulnerability window driven by dash-style i-frames. This
+ * store never sees a hit: a consumer whose arm waits for "your next swing" asks zc-entity's
+ * {@code HitReads.isBasicAttack} before it calls {@link #consumeArmed(UUID)}.
  *
  * <h2>Slots</h2>
  *

@@ -234,6 +234,7 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         @Nullable protected Boolean headshot;
         @Nullable protected Boolean weakSpot;
         @Nullable protected Boolean laterTarget;
+        @Nullable protected Boolean basic;
         @Nullable protected Boolean crit;
         @Nullable protected String[] causes;
         @Nullable protected Double minFall;
@@ -302,6 +303,14 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
                         + "reaches, and every one after it). False: only the first foe a swing struck. Either when "
                         + "unauthored. A hit with no swing behind it (a projectile's, a damage-over-time tick, an "
                         + "effect's) reads as a first.").add()
+                .appendInherited(new KeyedCodec<>("Basic", Codec.BOOLEAN, false),
+                        (o, v) -> o.basic = v, o -> o.basic, (o, p) -> o.basic = p.basic)
+                .documentation("True: only a basic attack of the weapon in hand (a swing, a held strike, a shot, "
+                        + "from its Primary or Secondary key, or the attack a mod casts in its place and marks as "
+                        + "one). False: only a hit that is none (an ability's, a "
+                        + "weapon's signature move, a damage-over-time tick, a proc's, an explosion). Either when "
+                        + "unauthored. Read off how the engine says the hit was dealt, never a list of abilities.")
+                .add()
                 .appendInherited(new KeyedCodec<>("Crit", Codec.BOOLEAN, false),
                         (o, v) -> o.crit = v, o -> o.crit, (o, p) -> o.crit = p.crit)
                 .documentation("True: only a hit the crit step made a critical hit. False: only one it did not. Either "
@@ -333,7 +342,7 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
             return firstHit == null && notTargeted == null && minDistance == null && maxDistance == null
                     && minHeightAbove == null && (classes == null || classes.length == 0) && projectile == null && projectiles().isEmpty()
                     && overTime == null && onSelf == null && headshot == null && weakSpot == null
-                    && laterTarget == null && crit == null && causes().isEmpty() && minFall == null && maxFall == null;
+                    && laterTarget == null && basic == null && crit == null && causes().isEmpty() && minFall == null && maxFall == null;
         }
 
         /**
@@ -343,7 +352,8 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         public boolean asksNoAttacker() {
             return firstHit == null && notTargeted == null && minDistance == null && maxDistance == null
                     && minHeightAbove == null && (classes == null || classes.length == 0) && onSelf == null
-                    && headshot == null && weakSpot == null && laterTarget == null;
+                    && headshot == null && weakSpot == null && laterTarget == null
+                    && basic == null;
         }
 
         /** The cause ids as written, trimmed, blanks dropped. */
@@ -388,6 +398,7 @@ public final class ConditionalStatAsset implements JsonAssetWithMap<String, Defa
         @Nullable public Boolean headshot() { return headshot; }
         @Nullable public Boolean weakSpot() { return weakSpot; }
         @Nullable public Boolean laterTarget() { return laterTarget; }
+        @Nullable public Boolean basic() { return basic; }
         @Nullable public Boolean crit() { return crit; }
 
         /** The classes as written, lower-cased, blanks dropped. */

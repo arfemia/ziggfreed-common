@@ -3,6 +3,7 @@ package com.ziggfreed.common.proc;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -14,11 +15,11 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 /**
  * The seam a consumer with abilities of its own fills, so a proc's {@code Ability.Names} can ask for a hit or a cast
- * of one of them: it names the ability behind a hit, and says which RootInteractions start its own casts (those it
- * fires as Cast moments itself, through {@link Procs#cast}, once a cast truly goes off, so the chain its key starts
- * never counts as a second one). The engine knows no ability beyond a RootInteraction, which a proc asks through
- * {@code Ability.Roots} with no seam at all, so on a server with no consumer filling this, nothing is named and
- * every root still reads. Any thread for a registration; world thread for the reads.
+ * of one of them: it names the ability behind a hit and the one whose readied hit it spent, and says which
+ * RootInteractions start its own casts (those it fires as Cast moments itself, through {@link Procs#cast}, once a cast
+ * truly goes off, so the chain its key starts never counts as a second one). The engine knows no ability beyond a
+ * RootInteraction, which a proc asks through {@code Ability.Roots} with no seam at all, so on a server with no consumer
+ * filling this, nothing is named and every root still reads. Any thread for a registration; world thread for the reads.
  */
 public final class ProcAbilities {
 
@@ -32,6 +33,18 @@ public final class ProcAbilities {
         @Nullable
         String hitAbility(@Nonnull ComponentAccessor<EntityStore> accessor, @Nonnull Ref<EntityStore> attacker,
                 @Nonnull Damage damage);
+
+        /**
+         * The id of the consumer's ability whose readied next hit {@code damage} spent (a cast that empowers the next
+         * attack), or null for a hit that spent none. It counts beside {@link #hitAbility}, never in its place: a hit
+         * one ability dealt that spends another's readied hit answers a proc asking for either. World thread, inside
+         * the damage dispatch: read only. Null unless said.
+         */
+        @Nullable
+        default String spentAbility(@Nonnull ComponentAccessor<EntityStore> accessor,
+                @Nonnull Ref<EntityStore> attacker, @Nonnull Damage damage) {
+            return null;
+        }
 
         /**
          * The kind the consumer gives {@code damage} within its ability (a zap of a flying orb, say), or null for a hit
@@ -67,37 +80,38 @@ public final class ProcAbilities {
     @Nullable
     static String hitAbility(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> attacker,
             @Nonnull Damage damage) {
-        if (attacker == null || !attacker.isValid() || NAMERS.isEmpty()) {
-            return null;
-        }
-        for (Namer namer : NAMERS.values()) {
-            try {
-                String named = namer.hitAbility(accessor, attacker, damage);
-                if (named != null && !named.isBlank()) {
-                    return named.trim();
-                }
-            } catch (Throwable t) {
-                Procs.failed("naming a hit's ability", t);
-            }
-        }
-        return null;
+        return firstNamed(attacker, "naming a hit's ability", n -> n.hitAbility(accessor, attacker, damage));
+    }
+
+    /** The ability whose readied next hit {@code damage} spent, or null for a hit that spent none. Never throws. */
+    @Nullable
+    static String spentAbility(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> attacker,
+            @Nonnull Damage damage) {
+        return firstNamed(attacker, "naming a hit's spent ability", n -> n.spentAbility(accessor, attacker, damage));
     }
 
     /** The kind a consumer gives {@code damage}, or null for a hit of none. Never throws. */
     @Nullable
     static String hitKind(@Nonnull ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> attacker,
             @Nonnull Damage damage) {
+        return firstNamed(attacker, "naming a hit's kind", n -> n.hitKind(accessor, attacker, damage));
+    }
+
+    /** The first answer a namer gives about a hit of {@code attacker}, trimmed, or null when none has one. */
+    @Nullable
+    private static String firstNamed(@Nullable Ref<EntityStore> attacker, @Nonnull String doing,
+            @Nonnull Function<Namer, String> ask) {
         if (attacker == null || !attacker.isValid() || NAMERS.isEmpty()) {
             return null;
         }
         for (Namer namer : NAMERS.values()) {
             try {
-                String kind = namer.hitKind(accessor, attacker, damage);
-                if (kind != null && !kind.isBlank()) {
-                    return kind.trim();
+                String named = ask.apply(namer);
+                if (named != null && !named.isBlank()) {
+                    return named.trim();
                 }
             } catch (Throwable t) {
-                Procs.failed("naming a hit's kind", t);
+                Procs.failed(doing, t);
             }
         }
         return null;
