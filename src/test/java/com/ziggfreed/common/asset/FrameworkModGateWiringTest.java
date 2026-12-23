@@ -74,7 +74,7 @@ import com.ziggfreed.common.world.pocket.PocketConfig;
  * QuestCategories, AchievementMilestones, ShopPools, EncounterBindings,
  * EncounterParticipation, EncounterRules, CalendarEvents, CalendarSpawns, Titles, Reputations, TrackCurves,
  * TrackCategories, TrackWorldRules, PvpRules, TrackPickOptions, TrackStances, TrackPickRespecs, DiminishKeys,
- * PackFloors, TrackPrices, TrackSettings, BoostSettings, PlayerPower, WeakSpotSettings, EffectFamilies,
+ * PackFloors, TrackPrices, TrackSettings, BoostSettings, WeakSpotSettings, EffectFamilies,
  * ConditionalStats, BlockFamilies, GatherRules and Gateways. A
  * store that gains a
  * top-level {@code Requires} moves from this paragraph into {@code GATED}, and into {@code OWNER_READERS}
