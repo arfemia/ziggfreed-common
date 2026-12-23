@@ -20,6 +20,7 @@ FACINGS = ("North", "East", "South", "West")
 FACING_VEC = {"North": (0, -1), "East": (1, 0), "South": (0, 1), "West": (-1, 0)}
 OPPOSITE = {"North": "South", "South": "North", "East": "West", "West": "East"}
 EMPTY_BLOCK = "Empty"
+DECO = 15   # a cell's `support` for placed decoration (BlockPhysics.IS_DECO_VALUE): it never falls for want of support
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -329,6 +330,23 @@ def pack_filler(x, y, z):
     """A filler cell's `filler` value: its offset from the block's own cell, five bits an axis, x then z then y, the
     engine's packing (FillerBlockUtil.pack). A cell one above the block packs to 1024, two above to 2048."""
     return (x & 31) | ((z & 31) << 5) | ((y & 31) << 10)
+
+
+def held(entry, whole=False):
+    """A prefab's block entry as a place's cells hold it: (name, rotation), and with `whole` its filler and support."""
+    out = (entry["name"], int(entry.get("rotation", 0)))
+    return out + (int(entry.get("filler", 0)), int(entry.get("support", 0))) if whole else out
+
+
+def turned(block, turns):
+    """What a cell holds (`held`) once its place has turned by `turns`."""
+    out = (block[0], block[1] & ~3 | (block[1] + turns) & 3)
+    return out + (pack_filler(*rotate_cell(unpack_filler(block[2]), turns)), block[3]) if len(block) > 2 else out
+
+
+def unpack_filler(filler):
+    """The offset (x, y, z) `pack_filler` packed."""
+    return tuple((filler >> shift & 31 ^ 16) - 16 for shift in (0, 10, 5))
 
 
 def prefab_doc(anchor, blocks, fluids=(), entities=()):

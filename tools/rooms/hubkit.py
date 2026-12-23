@@ -7,6 +7,7 @@ canvas of the lot's span. `build_hub.py` draws CommonLib's own districts; a cons
 - `HUB`, `SPANS`, `lots` and the rest of the map are read from HubLots.java (hublots.py).
 - `spot_problems` checks a district file's Anchors over the canvas its Prefab names: every spot inside the lot, on
   ground, with two cells of headroom, and no Floor of the district's own but the hub's street block.
+- `light_problems` finds the lights of a district's canvas that something falls by when a player uses them.
 - `placement_problems` finds a character placed on a district or a spot no district file has.
 """
 import os
@@ -16,7 +17,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import hublots  # noqa: E402
+from buildkit import blockinfo as bi  # noqa: E402
 from buildkit import prefabio as pio  # noqa: E402
+from buildkit import support  # noqa: E402
 
 # The hub's map, read from HubLots.java (hublots.py): nothing below is a copy to keep in step.
 HUB = hublots.load()
@@ -69,6 +72,18 @@ def placement_problems(servers, districts):
             elif name not in [s[0] for s in spots(districts[did])]:
                 problems.append("the placement %s stands on the spot %s, which %s has not" % (pid, name, did))
     return problems
+
+
+def container(info, name):
+    """Is the block a container, which the hub's painter writes as air (RoomPainter.containerOf)?"""
+    entity = (info._doc(bi.base_id(name)).get("BlockType") or {}).get("BlockEntity") or {}
+    return any("ItemContainer" in k for k in entity.get("Components") or {})
+
+
+def light_problems(cv, roots):
+    """Each light of the canvas, with the prefabs it spawns drawn in on the hub's own floor, that a Use would drop or that
+    would take something down (support.problems)."""
+    return support.canvas_problems(cv, roots, hublots.street_block(), lambda name: container(cv.info, name))
 
 
 def solid(canvas, name):

@@ -1,5 +1,5 @@
-"""Shapes a natural cave is dug from and dressed with, and the walks that prove one: rooms that run into each other, a
-winding way in, ledges, standing ice, hung ice, a skin of rock, snow banks, crystals, a nest and a fallen tent.
+"""Shapes a natural cave is dug from and dressed with: rooms that run into each other, a winding way in, ledges, standing
+ice, hung ice, a skin of rock, snow banks, crystals, a nest and a fallen tent. probe.Probe reads a finished one.
 
 A `Cave` is air first: the rooms and the way are dug, ice stands in them, the skin closes everything round them, and what
 is laid on top goes in last. Each step is one method, called in that order, and takes plain numbers and block ids, so a
@@ -8,20 +8,16 @@ place keeps its own in data. Every roll is a pure function of a cell and the see
 Cells are (x, y, z), x east, y up, z south; `stand` is the row a player's feet are in, `h` a height over it, a spot on the
 floor (x, z), and `out` how far a spot lies past a room's edge (below 0 inside). A `Rough` is {"Grain": blocks between its
 swells, "By": how far they move an edge}.
-
-`Probe` reads a finished cave (any {cell: (block, rotation)}) through the blocks' own boxes: where feet can stand, what a
-walker and a wide creature reach, what a jumper could, how much air stands over a spot, and whether it is sealed.
 """
 import math
 
+from . import prefabio as pio
 from .noise import ease, segment_distance
 
 FACES = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
-AROUND = [(dx, dy, dz) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1) if dx or dy or dz]
 SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
 UPSIDE_DOWN = 8         # the rotation index of a block that hangs (blockinfo)
 LYING = {"x": 5, "z": 4}  # the rotation index of a log lying along x or z
-STANDS = 15             # the game's mark (BlockPhysics.IS_DECO_VALUE) for a placed block that never falls for want of support
 
 
 def roll3(x, y, z, seed):
@@ -403,110 +399,5 @@ class Cave:
             if rotation:
                 out[cell]["rotation"] = rotation
             if block not in ground:
-                out[cell]["support"] = STANDS
+                out[cell]["support"] = pio.DECO
         return out
-
-
-# ----------------------------------------------------------------------------------------------------------------
-# The proof
-
-
-class Probe:
-    """A finished cave as the blocks' own boxes fill it, by cell: `cells` {cell: (block, rotation)}, `info` a
-    blockinfo.BlockInfo. A footing is (x, y, z), y the height the feet are at, the top of whatever stands there."""
-
-    def __init__(self, info, cells):
-        self.boxes, self.shut, self.names = {}, set(), {}
-        for cell, (name, rotation) in cells.items():
-            block = info.get(name)
-            if not block.solid:
-                continue
-            x, y, z = cell
-            own = block.turned(rotation)
-            if block.shuts:
-                self.shut.add(cell)
-            for part in [(0, 0, 0)] + block.fillers(rotation):
-                inside = [(max(lo[1], part[1]), min(hi[1], part[1] + 1)) for lo, hi in own
-                          if all(lo[i] < part[i] + 1 and hi[i] > part[i] for i in range(3))]
-                if inside:
-                    at = (x + part[0], y + part[1], z + part[2])
-                    self.boxes.setdefault(at, []).append((y + min(a for a, _ in inside), y + max(b for _, b in inside)))
-                    self.names[at] = name
-
-    def clear_over(self, x, y, z, tall):
-        """Is there nothing in the column (x, z) between the heights `y` and `y + tall`?"""
-        return not any(lo < y + tall and hi > y + 1e-6 for row in range(math.floor(y), math.ceil(y + tall))
-                       for lo, hi in self.boxes.get((x, row, z), ()))
-
-    def footings(self, tall=1.8):
-        """{(x, z): [heights]} a body `tall` high can stand at."""
-        out = {}
-        for (x, _, z), parts in self.boxes.items():
-            for _, top in parts:
-                if top not in out.get((x, z), ()) and self.clear_over(x, top, z, tall):
-                    out.setdefault((x, z), []).append(top)
-        return out
-
-    @staticmethod
-    def walk(feet, start, up):
-        """The footings reached from `start` by steps to a neighbour no more than `up` higher, and any drop."""
-        came, todo = {start}, [start]
-        while todo:
-            x, y, z = todo.pop()
-            for dx, dz in SIDES:
-                for ny in feet.get((x + dx, z + dz), ()):
-                    there = (x + dx, ny, z + dz)
-                    if ny - y <= up and there not in came:
-                        came.add(there)
-                        todo.append(there)
-        return came
-
-    @staticmethod
-    def climb(feet, start, up, across, slope):
-        """The footings a jumper reaches: `up` blocks higher at most, over a gap of `across` blocks to one level with him
-        and `slope` less for each block up. What stands between never stops a jump, so this finds more than he has."""
-        near = sorted((math.hypot(dx, dz), dx, dz) for dx in range(-9, 10) for dz in range(-9, 10) if dx or dz)
-        came, todo = {start}, [start]
-        while todo:
-            x, y, z = todo.pop()
-            for far, dx, dz in near:
-                if far > across + 1:
-                    break
-                for ny in feet.get((x + dx, z + dz), ()):
-                    there = (x + dx, ny, z + dz)
-                    if there not in came and ny - y <= up and far <= across + 1 - slope * max(0, ny - y):
-                        came.add(there)
-                        todo.append(there)
-        return came
-
-    def body_footings(self, wide, tall):
-        """{(x, z): [heights]} a body `wide` across and `tall` high can stand at with its middle on a cell's, resting on the
-        highest thing under it."""
-        reach = math.ceil(wide / 2.0 - 0.5)
-        under = [(dx, dz) for dx in range(-reach, reach + 1) for dz in range(-reach, reach + 1)]
-        tops = self.footings(0.01)
-        out = {}
-        for (x, z), heights in tops.items():
-            around = {h for dx, dz in under for h in tops.get((x + dx, z + dz), ())}
-            for h in sorted(around):
-                if any(abs(h - own) <= 1.01 for own in heights) \
-                        and all(self.clear_over(x + dx, h, z + dz, tall) for dx, dz in under):
-                    out.setdefault((x, z), []).append(h)
-        return out
-
-    def leak(self, start, bounds):
-        """The first cell outside `bounds` ((x, y, z), (x, y, z)) that air poured in at the cell `start` gets to, by faces,
-        edges or corners, through all but whole, opaque cubes; None when the place is sealed."""
-        lo, hi = bounds
-        held, todo = {start}, [start]
-        while todo:
-            cell = todo.pop()
-            for d in AROUND:
-                there = tuple(c + s for c, s in zip(cell, d))
-                if there in self.shut or there in held:
-                    continue
-                if any(c < a or c > b for c, a, b in zip(there, lo, hi)):
-                    return there
-                held.add(there)
-                todo.append(there)
-        return None
