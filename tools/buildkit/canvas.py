@@ -32,8 +32,10 @@ STAMP_KEY = "zcGeneratedBy"
 HASH_KEY = "zcHash"
 HAND_BUILT_KEY = "zcHandBuilt"
 FRONT = {"S": 0, "E": 1, "N": 2, "W": 3}
+NORMAL = {name[0]: vec for name, vec in pio.FACING_VEC.items()}     # the step (x, z) out of each side: "N" -> (0, -1)
 WAY = "Way_"    # a mark whose name starts so is ground players walk: a dressing leaves it open
 SPAWNER = "Prefab_Spawner_Block"
+LYING = 4       # the rotation index of a beam or a pipe laid along Z; one more lays it along X
 
 
 class DrawError(Exception):
@@ -83,7 +85,8 @@ class Canvas:
             self.problems.append("%s at %s is no block any loaded root ships" % (block, (x, y, z)))
         if block != "Empty" and rotation & 3:
             turns = self.info.get(block).variant_rotation
-            if turns not in ("NESW", "UpDownNESW") and not (turns == "Wall" and rotation & 3 == 1):
+            if (turns not in ("NESW", "UpDownNESW") and not (turns == "Wall" and rotation & 3 == 1)
+                    and not (turns == "Pipe" and rotation == LYING + 1)):
                 raise DrawError("%s: %s at %s is turned %d, which its VariantRotation %s does not allow" % (
                     self.name, block, (x, y, z), rotation & 3, turns))
         extra = self.info.get(block).fillers(rotation) if block != "Empty" else []
@@ -156,23 +159,31 @@ class Canvas:
         file. With `clip`, a child's cells outside the canvas's rectangle are left out, as a lot's box cuts them."""
         return {c: b for c, b in self.layer(prefab_roots, clip).items() if b is not None}
 
-    def layer(self, prefab_roots, clip=True):
+    def layer(self, prefab_roots, clip=True, whole=False):
         """`expanded` with each cell the canvas carves kept, as None: what it does to the blocks already standing where
-        it is painted, a dressing's to the district it dresses."""
-        out = {c: None if n == "Empty" else (n, r) for c, (n, r, f) in self.cells.items() if not f}
+        it is painted, a dressing's to the district it dresses. `whole` keeps what the painter writes and a picture has no
+        use for: a block is (name, rotation, filler, support), and a big block's filler cells are there too."""
+        if whole:
+            out = {c: None if n == "Empty" else (n, r, f, pio.DECO) for c, (n, r, f) in self.cells.items()}
+        else:
+            out = {c: None if n == "Empty" else (n, r) for c, (n, r, f) in self.cells.items() if not f}
         for cell in self.children:
             out[cell] = None
         for cell, (key, turns) in sorted(self.children.items()):
-            for c, b in child_cells(prefab_roots, key, cell, turns).items():
+            for c, b in child_cells(prefab_roots, key, cell, turns, whole=whole).items():
                 if clip and not (self.x0 <= c[0] <= self.x1 and self.z0 <= c[2] <= self.z1):
                     continue
                 out[c] = b
         return out
 
     def doc(self):
+        """The prefab file's document. Every block is written as placed decoration (prefabio.DECO), so nothing drawn here
+        drops when a neighbour changes: a lantern switched off never takes down the leaves round it."""
         entries = []
         for cell, (name, rot, filler) in self.cells.items():
             e = {"name": name}
+            if name != pio.EMPTY_BLOCK:
+                e["support"] = pio.DECO
             if rot:
                 e["rotation"] = rot
             if filler:
@@ -216,6 +227,12 @@ def put_marks(folder, name, prefab_key, marks, write=True):
         json.dumps(prefab_key), ",\n".join(rows)))
 
 
+def spawner(block):
+    """(the prefab key a prefab's block entry spawns, its turns), or None for any other block."""
+    path = (((block.get("components") or {}).get("Components") or {}).get("PrefabSpawner") or {}).get("PrefabPath")
+    return (path, int(block.get("rotation", 0)) & 3) if path else None
+
+
 MAX_CHILD_DEPTH = 10
 _CHILD_CACHE = {}
 
@@ -234,16 +251,17 @@ def child_prefab(prefab_roots, key):
 _CELLS_CACHE = {}
 
 
-def child_cells(prefab_roots, key, at, turns, depth=1):
+def child_cells(prefab_roots, key, at, turns, depth=1, whole=False):
     """{(x, y, z): (name, rotation) or None for a carved cell} of the prefab `key` spawned at `at` turned `turns`, its
-    own spawned children drawn in turn (RoomPainter's expansion, for the pictures)."""
+    own spawned children drawn in turn (RoomPainter's expansion, for the pictures); `whole` as in Canvas.layer."""
     ax, ay, az = at
-    return {(c[0] + ax, c[1] + ay, c[2] + az): b for c, b in _child_cells(prefab_roots, key, turns & 3, depth).items()}
+    return {(c[0] + ax, c[1] + ay, c[2] + az): b
+            for c, b in _child_cells(prefab_roots, key, turns & 3, depth, whole).items()}
 
 
-def _child_cells(prefab_roots, key, turns, depth):
+def _child_cells(prefab_roots, key, turns, depth, whole=False):
     """`child_cells` from the anchor, kept per prefab and turn."""
-    memo = (tuple(prefab_roots), key, turns, depth)
+    memo = (tuple(prefab_roots), key, turns, depth, whole)
     if memo in _CELLS_CACHE:
         return _CELLS_CACHE[memo]
     out = {}
@@ -252,20 +270,18 @@ def _child_cells(prefab_roots, key, turns, depth):
         return out
     nested = []
     for c, b in p.blocks.items():
-        if b.get("filler"):
+        if b.get("filler") and not whole:
             continue
         x, z = pio.rotate_xz(c[0], c[2], turns)
         cell = (x, c[1], z)
-        name = b.get("name")
-        rot = int(b.get("rotation", 0))
-        spawner = ((b.get("components") or {}).get("Components") or {}).get("PrefabSpawner")
-        if spawner and spawner.get("PrefabPath"):
-            nested.append((cell, spawner["PrefabPath"], (turns + (rot & 3)) % 4))
+        child = spawner(b)
+        if child:
+            nested.append((cell, child[0], (turns + child[1]) % 4))
             out[cell] = None
             continue
-        out[cell] = None if name == pio.EMPTY_BLOCK else (name, (rot & ~3) | (((rot & 3) + turns) % 4))
+        out[cell] = None if b.get("name") == pio.EMPTY_BLOCK else pio.turned(pio.held(b, whole), turns)
     for cell, child, t in nested:
-        out.update(child_cells(prefab_roots, child, cell, t, depth + 1))
+        out.update(child_cells(prefab_roots, child, cell, t, depth + 1, whole))
     _CELLS_CACHE[memo] = out
     return out
 

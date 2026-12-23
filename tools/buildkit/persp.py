@@ -21,6 +21,8 @@ import math
 import struct
 import zlib
 
+from .iso import seen
+
 DIRS = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 SIDE_SHADE = (0.80, 0.70, 1.0, 0.5, 0.88, 0.64)
 COVER = 0.55
@@ -43,6 +45,8 @@ class Faces:
     """Every face of the scene that can be seen from somewhere, with its shaded colour, built once for many views."""
 
     def __init__(self, info, cells, light_radius=LIGHT_RADIUS):
+        drawn = {name: seen(info, name) for name in {b[0] for b in cells.values()}}
+        cells = {c: b for c, b in cells.items() if drawn[b[0]]}
         opaque = set()
         tops = {}
         lights = []

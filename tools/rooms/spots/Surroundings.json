@@ -1,0 +1,13 @@
+{
+  "Prefab": "ZiggfreedCommon.Hub.Surroundings.*",
+  "Marks": {
+    "Landmark_Beacon": {"Cell": {"X": 125, "Y": 1, "Z": 0}, "Front": "W", "Min": {"X": 127, "Y": 1, "Z": -6}, "Max": {"X": 138, "Y": 39, "Z": 5}},
+    "Landmark_Bell_Tower": {"Cell": {"X": 0, "Y": 1, "Z": -122}, "Front": "S", "Min": {"X": -6, "Y": 1, "Z": -136}, "Max": {"X": 5, "Y": 67, "Z": -125}},
+    "Landmark_Gate_Cloth_East_N": {"Cell": {"X": 11, "Y": 1, "Z": 125}, "Front": "N", "Min": {"X": 9, "Y": 6, "Z": 125}, "Max": {"X": 12, "Y": 19, "Z": 125}},
+    "Landmark_Gate_Cloth_East_S": {"Cell": {"X": 11, "Y": 1, "Z": 134}, "Front": "S", "Min": {"X": 9, "Y": 6, "Z": 134}, "Max": {"X": 12, "Y": 19, "Z": 134}},
+    "Landmark_Gate_Cloth_West_N": {"Cell": {"X": -11, "Y": 1, "Z": 125}, "Front": "N", "Min": {"X": -13, "Y": 6, "Z": 125}, "Max": {"X": -10, "Y": 19, "Z": 125}},
+    "Landmark_Gate_Cloth_West_S": {"Cell": {"X": -11, "Y": 1, "Z": 134}, "Front": "S", "Min": {"X": -13, "Y": 6, "Z": 134}, "Max": {"X": -10, "Y": 19, "Z": 134}},
+    "Landmark_Great_Gate": {"Cell": {"X": 0, "Y": 1, "Z": 127}, "Front": "N", "Min": {"X": -16, "Y": 1, "Z": 125}, "Max": {"X": 15, "Y": 30, "Z": 134}},
+    "Landmark_Windmill": {"Cell": {"X": -120, "Y": 1, "Z": 0}, "Front": "E", "Min": {"X": -143, "Y": 7, "Z": -9}, "Max": {"X": -125, "Y": 26, "Z": 9}}
+  }
+}
