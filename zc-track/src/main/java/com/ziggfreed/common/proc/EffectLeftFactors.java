@@ -16,6 +16,7 @@ import com.ziggfreed.common.effect.DamageOverTime;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.factor.FactorContributions;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
+import com.ziggfreed.common.stats.damage.SentOnHits;
 
 /**
  * What is left of the timed effects on the context's target (a proc's moment target, or each one an {@code Area}
@@ -74,14 +75,37 @@ final class EffectLeftFactors {
         }
         double sum = 0.0;
         for (ActiveEntityEffect active : actives) {
-            EntityEffect effect = EntityEffect.getAssetMap().getAsset(active.getEntityEffectIndex());
-            if (effect == null || effect.getDamageCalculator() == null) {
-                continue;
-            }
-            sum += left(DamageOverTime.tickDamage(active, effect), active.getRemainingDuration(),
-                    effect.getDamageCalculatorCooldown());
+            sum += left(active);
         }
         return sum;
+    }
+
+    /**
+     * How much of what {@link #damage} reads is an amount already through its owner's side ({@code SentOnHits}: a burn
+     * dealing a share of a hit).
+     */
+    @Nonnull
+    static SentOnHits.Share sentOn(@Nonnull FactorContext context) {
+        Iterable<ActiveEntityEffect> actives = matching(context);
+        if (actives == null) {
+            return SentOnHits.Share.NONE;
+        }
+        double sum = 0.0;
+        SentOnHits.Share sent = SentOnHits.Share.NONE;
+        for (ActiveEntityEffect active : actives) {
+            double left = left(active);
+            sent = SentShares.mixed(sum, sent, left, SentOnHits.shareOf(active));
+            sum += left;
+        }
+        return sent;
+    }
+
+    /** The damage {@code active} still has to deal; 0 for one that deals none. */
+    private static double left(@Nonnull ActiveEntityEffect active) {
+        EntityEffect effect = EntityEffect.getAssetMap().getAsset(active.getEntityEffectIndex());
+        return effect == null || effect.getDamageCalculator() == null ? 0.0
+                : left(DamageOverTime.tickDamage(active, effect), active.getRemainingDuration(),
+                        effect.getDamageCalculatorCooldown());
     }
 
     /**

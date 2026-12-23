@@ -73,6 +73,7 @@ import com.ziggfreed.common.stats.condition.ControlKind;
 import com.ziggfreed.common.stats.condition.EffectFamilies;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.stats.condition.ProjectileHits;
+import com.ziggfreed.common.stats.damage.SentOnHits;
 import com.ziggfreed.common.world.BlockAsk;
 import com.ziggfreed.common.world.SectionBlockCursor;
 import com.ziggfreed.common.world.gather.GatherShapes;
@@ -220,6 +221,8 @@ final class ProcActions {
                 guarded("ItemCare", () -> itemCare(moment, action.itemCare(), context));
             }
             List<Ref<EntityStore>> aims = aims(moment, action.area());
+            // Read off the moment as it was fired: aimed at another foe, a Kill no longer names the one its blow slew.
+            SentOnHits.Share sentOn = byAmount(action) ? SentShares.ofAmount(moment) : SentOnHits.Share.NONE;
             runSelf(action, moment, strength, context, track);
             Ref<EntityStore> pushFrom = pushOrigin(moment, action.area());
             for (Ref<EntityStore> aim : aims) {
@@ -229,7 +232,7 @@ final class ProcActions {
                 // The moment's own target is the one its hit lands on (the holder's, or on a CompanionHit the
                 // creature's); any other aim is not.
                 runAimed(action, about, strength, aimContext, track, own ? landing(landingHit(moment)) : null,
-                        pushFrom);
+                        pushFrom, sentOn);
                 if (action.dotStacks() != null) {
                     guarded("DotStacks", () -> DotStacksAction.run(about, aim, moment.target(), action.dotStacks(),
                             aimContext));
@@ -242,10 +245,10 @@ final class ProcActions {
                     // A per-foe count changes about each foe the entry reaches, never once about the moment's own.
                     for (Ref<EntityStore> aim : aims) {
                         ProcMoment about = moment.about(aim);
-                        guarded("Counter", () -> counter(about, change, Procs.context(about, aim)));
+                        guarded("Counter", () -> counter(about, change, sentOn, Procs.context(about, aim)));
                     }
                 } else {
-                    guarded("Counter", () -> counter(moment, change, context));
+                    guarded("Counter", () -> counter(moment, change, sentOn, context));
                 }
             }
             ProcAction.RunInteraction run = action.runInteraction();
@@ -263,6 +266,12 @@ final class ProcActions {
                 guarded("Lead", () -> lead(moment, lead, context));
             }
         }
+    }
+
+    /** Does the entry deal or store a share of the moment's own amount? */
+    private static boolean byAmount(@Nonnull ProcAction action) {
+        return action.strike() != null && action.strike().byAmount()
+                || action.counter() != null && action.counter().byAmount();
     }
 
     /** An entry's {@code Recall}: zc-world's one recall, run in place; a refusal reports the proc did nothing. */
@@ -334,11 +343,12 @@ final class ProcActions {
 
     /**
      * The entry's groups aimed at one target ({@code moment.target()}); {@code landing} is the knockback of the hit the
-     * holder dealt it on this moment, or null when no hit of the moment lands on it.
+     * holder dealt it on this moment, or null when no hit of the moment lands on it; {@code sentOn} how much of the
+     * moment's amount has been through the holder's side already ({@link SentShares}).
      */
     private static void runAimed(@Nonnull ProcAction action, @Nonnull ProcMoment moment, double strength,
             @Nonnull FactorContext context, @Nullable String track, @Nullable KnockbackComponent landing,
-            @Nullable Ref<EntityStore> pushFrom) {
+            @Nullable Ref<EntityStore> pushFrom, @Nonnull SentOnHits.Share sentOn) {
         Ref<EntityStore> on = moment.target();
         if (on == null || !on.isValid()) {
             return;
@@ -374,7 +384,7 @@ final class ProcActions {
             });
         }
         if (action.strike() != null) {
-            guarded("Strike", () -> strike(moment, on, action.strike(), strength, context));
+            guarded("Strike", () -> strike(moment, on, action.strike(), strength, sentOn, context));
         }
         if (action.delayAttack() != null) {
             guarded("DelayAttack", () -> delayAttack(moment, on, action.delayAttack(), action.byTalent(), context));
@@ -457,7 +467,9 @@ final class ProcActions {
      * The holder takes the {@code TakeShare} of the coming hit themselves (an ally's on AllyHitIncoming, their own on
      * HitIncoming): of its damage type, from whoever dealt it (none: the hit's own source), through the engine's own
      * damage, marked a proc's own ({@link #CHAIN_TYPE}) so no proc or counter answers it, and their armor,
-     * resistances and death all hold. Never scaled by the proc's strength; a share past 1 is held to 1.
+     * resistances and death all hold. The coming hit has been through its attacker's side, so the share is marked sent
+     * on ({@link SentOnHits}) and nothing of the attacker's changes it again. Never scaled by the proc's strength; a
+     * share past 1 is held to 1.
      */
     private static void takeShare(@Nonnull ProcMoment moment, @Nonnull ProcAction.TakeShare group,
             @Nonnull FactorContext context) {
@@ -472,6 +484,7 @@ final class ProcActions {
         }
         Damage taken = new Damage(damage.getSource(), damage.getDamageCauseIndex(), (float) amount);
         taken.putMetaObject(Damage.INTERACTION_TYPE, CHAIN_TYPE);
+        SentOnHits.mark(taken, SentOnHits.Share.wholeOf(damage));
         DamageSystems.executeDamage(moment.holder(), moment.accessor(), taken);
     }
 
@@ -628,6 +641,8 @@ final class ProcActions {
         ActiveEntityEffect active = controller.getActiveEffects().get(index);
         if (active != null) {
             active.setDamageMultiplier((float) scaledMultiplier(multiplier, strength));
+            // An effect dealing a stored share of the holder's own hit deals it as that hit left the holder.
+            SentOnHits.mark(active, SentShares.ofFormula(apply.damageMultiplier(), context));
             ProcMarks.markApplied(active);
             HitCredit.putOn(active, moment.holder(), moment.dealt(), track);
         }
@@ -904,7 +919,7 @@ final class ProcActions {
     }
 
     private static void counter(@Nonnull ProcMoment moment, @Nonnull ProcAction.CounterChange change,
-            @Nonnull FactorContext context) {
+            @Nonnull SentOnHits.Share sentOn, @Nonnull FactorContext context) {
         CounterConfig.Def def = CounterConfig.getInstance().live(change.of());
         if (def == null) {
             return;
@@ -912,7 +927,8 @@ final class ProcActions {
         double add = counterAdd(change.add() == null ? 0.0 : Procs.evaluate(change.add(), context), change.byAmount(),
                 moment.amount()) * (change.byCost() ? moment.costIn(ProcMoment.STAMINA) : 1.0);
         double consume = change.consume() == null ? 0.0 : Procs.evaluate(change.consume(), context);
-        Counters.change(moment, def, add, consume, change.clear(), context);
+        Counters.change(moment, def, add, change.byAmount() ? sentOn : SentShares.ofFormula(change.add(), context),
+                consume, change.clear(), context);
     }
 
     /**
@@ -1125,10 +1141,13 @@ final class ProcActions {
      * writes none, else {@link ProcAction.Strike#DEFAULT_CAUSE}), through the engine's own damage, marked a proc's own
      * ({@link #CHAIN_TYPE}) so no proc or counter answers it, and a strike's own ({@link ProcMarks#markStrike}) so a kill
      * it lands is no Kill moment either. The engine's damage steps all run on it, so it spares nothing a plain hit would
-     * not. The holder is never struck.
+     * not; but what of it is a share of a hit the holder dealt ({@code sentOn} of the moment's amount, else what the
+     * formula reads, {@link SentShares}) has taken the holder's bonuses already and takes them no second time
+     * ({@link SentOnHits}). The holder is never struck.
      */
     private static void strike(@Nonnull ProcMoment moment, @Nonnull Ref<EntityStore> on,
-            @Nonnull ProcAction.Strike strike, double strength, @Nonnull FactorContext context) {
+            @Nonnull ProcAction.Strike strike, double strength, @Nonnull SentOnHits.Share sentOn,
+            @Nonnull FactorContext context) {
         Ref<EntityStore> holder = moment.holder();
         if (!on.isValid() || Nearby.same(on, holder) || strike.amount() == null) {
             return;
@@ -1142,6 +1161,7 @@ final class ProcActions {
         Damage hit = new Damage(new Damage.EntitySource(holder), cause, (float) amount);
         hit.putMetaObject(Damage.INTERACTION_TYPE, CHAIN_TYPE);
         ProcMarks.markStrike(hit);
+        SentOnHits.mark(hit, strike.byAmount() ? sentOn : SentShares.ofFormula(strike.amount(), context));
         DamageSystems.executeDamage(on, moment.accessor(), hit);
     }
 

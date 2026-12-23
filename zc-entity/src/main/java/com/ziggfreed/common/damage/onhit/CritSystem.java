@@ -26,6 +26,7 @@ import com.ziggfreed.common.damage.weakspot.WeakSpotSettingsConfig;
 import com.ziggfreed.common.damage.weakspot.WeakSpotSystem;
 import com.ziggfreed.common.stats.condition.Nearby;
 import com.ziggfreed.common.stats.damage.NativeOutgoing;
+import com.ziggfreed.common.stats.damage.SentOnHits;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.util.SafeLog;
 
@@ -38,6 +39,8 @@ import com.ziggfreed.common.util.SafeLog;
  *
  * <p>A target wearing an effect tagged {@code ZigCrit} ({@link SureCrits}) takes every direct hit as a critical hit,
  * with no roll, from anyone or from the effect's owner alone.
+ *
+ * <p>A hit sent on whole from another ({@link SentOnHits}) never crits: the hit it came from had its own roll.
  *
  * <p><b>Cost.</b> A damage-over-time tick never asks. A hit by an attacker whose chance stat, chance sources and
  * conditional stats are all 0 (every one until something raises them) pays a few stat reads and one look over the
@@ -76,7 +79,7 @@ public final class CritSystem extends DamageEventSystem {
         try {
             if (damage.isCancelled() || !(damage.getAmount() > 0f)
                     || !(damage.getSource() instanceof Damage.EntitySource source)
-                    || source.getSourceType() == DamageSourceType.DoT) {
+                    || source.getSourceType() == DamageSourceType.DoT || SentOnHits.whole(damage)) {
                 return;
             }
             Ref<EntityStore> attacker = source.getRef();
@@ -104,7 +107,7 @@ public final class CritSystem extends DamageEventSystem {
                 }
             }
             double multiplier = Crits.multiplier(Crits.damagePoints(store, attacker, damage, stats));
-            damage.setAmount((float) (damage.getAmount() * multiplier));
+            SentOnHits.multiply(damage, multiplier);
             damage.putMetaObject(Crits.hitKey(), (float) multiplier);
             // A flat a later step adds crits as the rest of the hit did (R992).
             NativeOutgoing.scaleHit(damage, multiplier);

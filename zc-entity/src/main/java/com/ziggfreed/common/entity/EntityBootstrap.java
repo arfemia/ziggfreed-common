@@ -34,6 +34,7 @@ import com.ziggfreed.common.stats.EquipStatBridge;
 import com.ziggfreed.common.stats.StatHolds;
 import com.ziggfreed.common.stats.damage.DamageResistances;
 import com.ziggfreed.common.stats.damage.DamageTypes;
+import com.ziggfreed.common.stats.damage.SentOnUndoSystem;
 import com.ziggfreed.common.stats.damage.TypedDamageBonusSystem;
 import com.ziggfreed.common.stats.damage.TypedDamageBonuses;
 import com.ziggfreed.common.stats.gearset.GearSetLifecycleSystems;
@@ -139,7 +140,8 @@ public final class EntityBootstrap {
      * system class; it never registers a second one. The damage and resistance types are read off the loaded
      * stat and cause files ({@link DamageTypes}), read again whenever either store loads; the retired flat stats
      * alias onto their type's percent ({@link TypedDamageBonuses#registerRetiredFlatAliases}). Both families say
-     * here how they hold their stats, for a page ({@link StatHolds}). A failed
+     * here how they hold their stats, for a page ({@link StatHolds}). Beside it, the step that takes the engine's
+     * outgoing sum back off a hit sent on from another ({@link SentOnUndoSystem}). A failed
      * registration rethrows (R700): every route line would be gone.
      */
     public static void installTypedDamageBonuses(@Nonnull PluginBase plugin) {
@@ -152,6 +154,7 @@ public final class EntityBootstrap {
                     (LoadedAssetsEvent<String, DamageCause, IndexedLookupTableAssetMap<String, DamageCause>> ev) ->
                             DamageTypes.invalidate());
             plugin.getEntityStoreRegistry().registerSystem(new TypedDamageBonusSystem());
+            plugin.getEntityStoreRegistry().registerSystem(new SentOnUndoSystem());
             StatHolds.register("damage bonuses", TypedDamageBonuses::holdOf);
             StatHolds.register("damage resistances", DamageResistances::holdOf);
         } catch (Throwable t) {

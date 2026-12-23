@@ -22,6 +22,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.ziggfreed.common.stats.condition.TickOnlyStats;
 import com.ziggfreed.common.util.SafeLog;
 
 /**
@@ -36,6 +37,9 @@ import com.ziggfreed.common.util.SafeLog;
  * <p>In the Filter damage group, after the engine's outgoing step; a consumer whose own fold must see
  * these in the hit's sum orders itself {@code AFTER} this class. A projectile hit counts its shooter's
  * stats. A hit costs one stat read per route source, a route asked only of a nonzero one.
+ *
+ * <p>What a hit sent on from another carries ({@link SentOnHits}) had these lines on the first hit and takes none of
+ * them here, but for the ones that hit could not take: a damage-over-time tick's own, on a share of a direct hit.
  */
 public final class TypedDamageBonusSystem extends DamageEventSystem {
 
@@ -80,8 +84,15 @@ public final class TypedDamageBonusSystem extends DamageEventSystem {
             if (cause == null) {
                 return;
             }
+            Ref<EntityStore> target = chunk.getReferenceTo(index);
+            if (SentOnHits.carried(damage)) {
+                addTickOnly(store, attacker, target, damage, cause);
+                if (SentOnHits.whole(damage)) {
+                    return;
+                }
+            }
             double percentPoints = TypedDamageBonuses.routeSumsFor(store, attacker,
-                    chunk.getReferenceTo(index), damage, cause.getId()).percentPoints();
+                    target, damage, cause.getId()).percentPoints();
             if (percentPoints == 0.0) {
                 return;
             }
@@ -94,6 +105,23 @@ public final class TypedDamageBonusSystem extends DamageEventSystem {
             NativeOutgoing.addToSum(damage, store, attacker, percentPoints / 100.0, 0.0);
         } catch (Throwable t) {
             SafeLog.warn("[damage-bonus] route step failed: " + t.getMessage());
+        }
+    }
+
+    /**
+     * A tick dealing a share of a direct hit takes the lines only a tick can, held to the attacker's ceiling;
+     * {@link SentOnHits#addTickOnly} leaves out a share of a tick, which took them already.
+     */
+    private static void addTickOnly(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> attacker,
+            @Nonnull Ref<EntityStore> target, @Nonnull Damage damage, @Nonnull DamageCause cause) {
+        double points = TickOnlyStats.damagePoints(store, attacker, target, damage, cause.getId());
+        if (points == 0.0 || !TypedDamageBonuses.attackerAllowed(store, attacker)) {
+            return;
+        }
+        EntityStatMap stats = store.getComponent(attacker, EntityStatMap.getComponentType());
+        if (stats != null) {
+            SentOnHits.addTickOnly(damage, TypedDamageBonuses.heldToCeiling(0.0, points,
+                    TypedDamageBonuses.ceilingPercent(stats)) / 100.0);
         }
     }
 }
