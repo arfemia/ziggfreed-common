@@ -489,7 +489,8 @@ class PuzzleLogic(unittest.TestCase):
                          "a puzzle's HintKey stamps the room hint")
 
 
-LAMP_POST = "Monuments.Encounter.City_Ruins.Lampposts.City.Encounter_City_Ruins_City_001"    # stone and a lamp, no tree
+LAMP_POST = "Monuments.Encounter.City_Ruins.Lampposts.City.Encounter_City_Ruins_City_002"    # stone and a lamp, no tree
+LOOSE_LAMP_POST = LAMP_POST[:-1] + "1"    # its lanterns are of a kind that stands, and they stand on nothing
 
 
 class Dressing(unittest.TestCase):
@@ -544,6 +545,19 @@ class Dressing(unittest.TestCase):
 
     def test_any_prefab_may_stand_where_a_tree_was_cleared(self):
         self.assertEqual("", self.found({"At": "Planter_North_West_1", "Clear": True, "Prefab": LAMP_POST}))
+
+    def test_a_cleared_tree_leaves_the_lamp_post_it_leans_over(self):
+        spec = {"Season": "Test", "Pieces": [
+            {"On": "Zc_Hub_Concourse", "At": "Planter_North_West_1", "Clear": True, "Prefab": LAMP_POST}]}
+        target = dress_hub.draw(self.hub, spec, {})[0]
+        post = pio.xyz_tuple(target.marks["Avenue_Lamp_North_West"]["Cell"])
+        self.assertIn("Trunk", target.now[post][0])
+        self.assertNotIn(post, target.cv.cells)
+
+    def test_a_light_nothing_holds_is_refused(self):
+        said = self.found({"At": "Planter_North_West_1", "Clear": True, "Prefab": LOOSE_LAMP_POST})
+        self.assertIn("using the Furniture_Human_Ruins_Lantern", said)
+        self.assertIn("drops it, for nothing holds it", said)
 
     def test_a_dressing_file_no_piece_draws_and_a_misspelt_id_are_refused(self):
         folder = tempfile.mkdtemp()

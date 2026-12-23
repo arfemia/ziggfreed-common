@@ -8,9 +8,7 @@ two cells beside it, the same on both sides.
 """
 import math
 
-from .canvas import facing, pick
-
-SIDES = (("E", 1, 0), ("W", -1, 0), ("S", 0, 1), ("N", 0, -1))
+from .canvas import NORMAL, facing, pick
 
 
 def out(d):
@@ -148,7 +146,7 @@ def drum(cv, cx, cz, y0, y1, radius, block, keep=None):
     for y, held in rows.items():
         over, under = rows.get(y + 1, held), rows.get(y - 1, held)
         for dx, dz in sorted(held):
-            inside = all((dx + a, dz + b) in held for _, a, b in SIDES)
+            inside = all((dx + a, dz + b) in held for a, b in NORMAL.values())
             if inside and (dx, dz) in over and (dx, dz) in under or keep and keep(dx, y, dz):
                 continue
             b = of(block, cx + dx, y, cz + dz)

@@ -1,5 +1,5 @@
-"""What the hub's streets promise a player, checked on the finished tiles with every spawned prefab drawn in. Under a
-minute; run from the repository root:
+"""What the hub's streets promise a player, checked on the finished tiles with every spawned prefab drawn in and walked
+with the kit's probe. Under a minute; run from the repository root:
 
     python -I -m unittest discover -s tools/rooms -t tools/rooms -p test_hub_streets.py
 
@@ -24,11 +24,12 @@ import hub_landings as landings  # noqa: E402
 import hub_streets as hs  # noqa: E402
 import hubkit as hk  # noqa: E402
 from buildkit import blockinfo as bi  # noqa: E402
-from buildkit import canvas as ck  # noqa: E402
 from buildkit import prefabio as pio  # noqa: E402
+from buildkit import probe  # noqa: E402
 
 SIDES = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 STEP = 0.55         # the highest rise a player walks up: half a block
+ROOM = 4            # the height nothing hangs under wherever he walks, three blocks over the ground
 
 
 class HubStreetsTest(unittest.TestCase):
@@ -42,31 +43,6 @@ class HubStreetsTest(unittest.TestCase):
         for cv in cls.tiles.canvases:
             cls.drawn.update({c: b for c, b in cv.cells.items() if b[0] != "Empty" and c not in cv.children})
             cls.cells.update(cv.expanded(roots, clip=False))
-
-    def solid(self, c):
-        """The highest point, in the cell's own height, of what stops a player in it, or None."""
-        held = self.cells.get(c)
-        if held is None:
-            return None
-        doc = self.info._doc(bi.base_id(held[0])).get("BlockType") or {}
-        if doc.get("Material") != "Solid" or held[0].startswith("Plant_Leaves"):
-            return None
-        return max(b[1][1] for b in self.info.get(held[0]).turned(held[1]))
-
-    def footing(self, x, z):
-        """How high a player stands in the column (x, z) when he walks the streets' level, or None where he cannot."""
-        if not self.streets.edge(x, z) >= 0:
-            return None
-        if self.streets.on_lot(x, z):
-            return None
-        ground = self.solid((x, 0, z))
-        if ground is None:
-            return None
-        low = self.solid((x, 1, z))
-        foot = ground if low is None else 1 + low
-        if foot > 1 + STEP or any(self.solid((x, y, z)) is not None for y in (2, 3)):
-            return None
-        return foot
 
     def test_the_way_is_open_from_end_to_end(self):
         for street in self.streets.broad:
@@ -83,20 +59,13 @@ class HubStreetsTest(unittest.TestCase):
         middle = next(l for l in lots if l.id == "Concourse")
         x0, z0, x1, z1 = self.streets.hub.box(middle)
         # The Concourse opens on the middle of each of its sides; the walk starts just outside those.
-        start = [c for c in ((0, z0 - 1), (0, z1 + 1), (x0 - 1, 0), (x1 + 1, 0)) if self.footing(*c) is not None]
-        self.assertEqual(4, len(start))
-        seen, todo = set(start[:1]), start[:1]
-        while todo:
-            x, z = todo.pop()
-            here = self.footing(x, z)
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                c = (x + dx, z + dz)
-                if c in seen:
-                    continue
-                there = self.footing(*c)
-                if there is not None and there - here <= STEP:
-                    seen.add(c)
-                    todo.append(c)
+        start = [(0, z0 - 1), (0, z1 + 1), (x0 - 1, 0), (x1 + 1, 0)]
+        # The streets' own level alone: nobody has to cross a lot or climb a wall to get anywhere.
+        place = probe.Probe(self.info, self.cells)
+        feet = {(x, z): [y for y in heights if y <= 1 + STEP and place.clear_over(x, y, z, ROOM - y)]
+                for (x, z), heights in place.footings().items()
+                if self.streets.edge(x, z) >= 0 and not self.streets.on_lot(x, z)}
+        seen = {(x, z) for x, _, z in probe.Probe.walk(feet, (0, 1.0, z0 - 1), STEP)}
         for c in start:
             self.assertIn(c, seen)
         for lot in lots:
@@ -163,8 +132,7 @@ class HubStreetsTest(unittest.TestCase):
             for k in range(lo[axis] + 1, hi[axis]):
                 for row in range(1, y + 1):
                     c = (k, row, lo[2]) if axis == 0 else (lo[0], row, k)
-                    if row <= 4 or row >= y - 1:
-                        self.assertNotIn(c, self.cells, "%s is crossed at %s" % (name, c))
+                    self.assertNotIn(c, self.cells, "%s is crossed at %s" % (name, c))
 
 
 if __name__ == "__main__":

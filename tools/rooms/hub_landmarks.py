@@ -4,8 +4,9 @@ player which way he faces, so no two share one: a steep green spire, a white rou
 towers and an arch, a wheel of sails. Temple stone, white marble and a coloured roof make them one family.
 
 build_hub.py calls `landmarks` while it draws the surroundings; run that script, never this one. The ground each
-stands on is build_hub's LANDMARKS, and the way round the mound its BENT_PATHS. Nobody climbs out of the meadow over
-one: each foot's first ledge is more than a jump up, and the mound stands far in from the rim.
+stands on is build_hub's LANDMARKS, and the way round the mound its BENT_PATHS. A player jumps two blocks and pulls
+himself up another, so he gets onto the lower ledges, the mound and the mill; build_hub's `barrier` on the land's edge
+stands higher than any place near it he reaches, and test_hub_landmarks.py measures that.
 """
 import math
 import os
@@ -26,7 +27,7 @@ SLATE = "Rock_Shale_Brick"          # the beacon's
 VERDIGRIS = "Rock_Aqua_Cobble"      # the bell tower's, the green of weathered copper
 BRONZE, BRONZE_DECO = "Metal_Bronze_Smooth", "Metal_Bronze_Ornate"
 BRONZE_POST = "Metal_Bronze_Pipe_Large"
-BEAM, PLANKS = "Wood_Hardwood_Planks", "Wood_Hardwood_Planks_Half"
+BEAM = "Wood_Hardwood_Planks"
 FIRE = "Rock_Crystal_Yellow_Block"  # the warm light every landmark carries at its top
 CEILING_LANTERN = "Furniture_Temple_Light_Lantern_Ceiling"
 QUARTZ_STAIRS, MARBLE_STAIRS = "Rock_Quartzite_Brick_Stairs", "Rock_Marble_Brick_Stairs"
@@ -109,15 +110,13 @@ def hollow_way(tiles, cx, cz, axis, half, way, top):
     for y in range(1, top + 1):
         ms.plate(tiles, cx, cz, half - 1, y, WALL_STONE, keep=through)
     for k in (-2, 1):
-        for d in (0, -1):
-            x, z = (cx + d, cz + k) if axis == "z" else (cx + k, cz + d)
-            if d == 0:
-                tiles.put(x, way.top(d), z, CEILING_LANTERN)
+        x, z = (cx, cz + k) if axis == "z" else (cx + k, cz)
+        tiles.put(x, way.top(0), z, CEILING_LANTERN)
     return through
 
 
 def slit(tiles, cx, cz, half, y, tall, faces="SNEW"):
-    """A pair of lit windows in the middle of each of `faces` of a square tower, a marble sill and head to them."""
+    """A pair of windows in the middle of each of `faces` of a square tower, a marble sill and head to them."""
     for d in range(-2, 2):
         for row in range(y - 1, y + tall + 1):
             inner = out(d) == 0
@@ -232,7 +231,7 @@ def beacon(tiles, cx, cz):
     held = ms.disc(5.7)
     for dx, dz in sorted(held):
         tiles.put(cx + dx, 25, cz + dz, bh.MARBLE_ORNATE)
-        rim = [s for s, a, b in ms.SIDES if (dx + a, dz + b) not in held]
+        rim = [s for s, (a, b) in ck.NORMAL.items() if (dx + a, dz + b) not in held]
         if rim:
             tiles.put(cx + dx, 26, cz + dz, bh.BRONZE_FENCE if len(rim) == 1 else bh.MARBLE_ORNATE,
                       0 if len(rim) > 1 or rim[0] in "NS" else 1)

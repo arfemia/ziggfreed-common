@@ -257,7 +257,13 @@ def trellis(s):
         if (i, 2) not in [(p, 2) for p in posts] and f.get(i, 6, 1) is None and f.get(i, 5, 1) == leaves:
             f.put(i, 6, 1, leaves)
     s.drift(1, n - 2, 2)
-    f.put(n // 2, 4, 1, bh.KWEEBEC_LANTERN + "_Ceiling", over=True) if f.get(n // 2, 5, 1) else None
+    mid = n // 2                                          # a beam across the middle posts, the lantern on its boss
+    for j in (0, 2):
+        f.beam(mid, 5, j, beam, "j")
+    f.put(mid, 5, 1, "Wood_Goldenwood_Ornate")
+    for j in range(DEEP):
+        f.put(mid, 6, j, leaves, over=False)
+    f.put(mid, 4, 1, bh.KWEEBEC_LANTERN + "_Ceiling")
 
 
 def broken_wall(s):
@@ -289,7 +295,8 @@ def broken_wall(s):
 
 
 def stall_back(s):
-    """The back of a trader's stall: a striped awning on posts, crates and sacks under it."""
+    """The back of a trader's stall: a striped awning on posts and a ridge beam, a lantern hung from the beam, crates
+    and sacks under it."""
     f, n = s.f, s.n
     s.ground([("Soil_Pathway", 3), (bh.QUARTZ_COBBLE, 2)])
     a, b = 0, n - 1
@@ -312,7 +319,10 @@ def stall_back(s):
     f.put(b - 1, 1, 1, bh.SACK, "right")
     f.put(b - 2, 1, 1, "Furniture_Village_Crate")
     f.put(b - 2, 2, 1, "Plant_Crop_Pumpkin_Item")
-    f.put(a + 3, 4, 1, "Deco_Lantern_Ceiling")
+    for i in range(a, b + 1):
+        f.beam(i, 4, 1, "Wood_Hardwood_Beam")
+    f.put(a + 3, 4, 1, "Wood_Hardwood_Ornate")
+    f.put(a + 3, 3, 1, "Deco_Lantern_Ceiling")
 
 
 def parked_cart(s):
@@ -418,7 +428,7 @@ def clipped_hedges(s):
 
 
 def pipework(s):
-    """The goblins' pipes come up through the paving here, at three heights, one of them lit from inside."""
+    """The goblins' pipes come up through the paving here, at three heights."""
     f, n = s.f, s.n
     s.ground([(bh.IRON_SMOOTH, 2), ("Soil_Gravel", 1)])
     c = n // 2

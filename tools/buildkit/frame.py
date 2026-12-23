@@ -2,9 +2,8 @@
 up, so a stall, a shrine or a bench needs no compass in its drawing. A piece is turned, never mirrored, so a block two
 cells wide keeps its cells beside it.
 """
-from .canvas import facing
+from .canvas import LYING, NORMAL, facing
 
-NORMAL = {"S": (0, 1), "E": (1, 0), "N": (0, -1), "W": (-1, 0)}
 LOOKS = ("front", "right", "back", "left")      # the sides of a piece, as someone facing it sees them
 
 
@@ -36,6 +35,12 @@ class Frame:
         x, z = self.at(i, j)
         return self.cv.put(x, y, z, block, 0 if (self.fz != 0) == (along == "i") else 1, over)
 
+    def beam(self, i, y, j, block, along="i", over=True):
+        """A beam, pole or pipe, which stands upright unturned, laid on its side along the piece's `i` or `j`. A block
+        laid so holds nothing on its long sides: what hangs from it hangs from a full block let into it."""
+        x, z = self.at(i, j)
+        return self.cv.put(x, y, z, block, LYING + ((self.fz != 0) == (along == "i")), over)
+
     def get(self, i, y, j):
         x, z = self.at(i, j)
         return self.cv.get(x, y, z)
@@ -51,11 +56,6 @@ class Frame:
 
     def column(self, i, j, y0, y1, block):
         self.fill(i, y0, j, i, y1, j, block)
-
-    def moved(self, i, j=0):
-        """The same frame with its cell 0, 0 on this one's (i, j)."""
-        x, z = self.at(i, j)
-        return Frame(self.cv, x, z, self.front)
 
     def box(self, i0, y0, j0, i1, y1, j1):
         """The two corners of the box in the canvas's cells, as a mark takes them."""

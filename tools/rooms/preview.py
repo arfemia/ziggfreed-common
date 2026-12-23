@@ -577,11 +577,12 @@ def hub_layout(districts):
     return out
 
 
-def district_cells(lib_roots, district, child_roots=None, lot=None):
+def district_cells(lib_roots, district, child_roots=None, lot=None, whole=False, owner=None):
     """The district's prefab cells {(x, y, z): (name, rotation)} from its Prefab.Base and Overlays, its floor block. A
     pool draws the file the hub picks for the lot id `lot` (hublots.pool_pick), its first when no lot is given.
     With `child_roots` (Server/Prefabs folders, the game's own first), each prefab a marker spawns is drawn in its
-    place as the hub's painter writes it, cut at the lot's edge."""
+    place as the hub's painter writes it, cut at the lot's edge. `whole` as in Canvas.layer. `owner`, a dictionary, is told the marker's cell each spawned
+    block came from."""
     cells = {}
     spawns = {}
     prefab = district.get("Prefab") or {}
@@ -593,16 +594,16 @@ def district_cells(lib_roots, district, child_roots=None, lot=None):
             if files:
                 p = pio.load_prefab(files[hublots.pool_pick(lot, len(files)) if lot else 0])
                 for c, b in p.blocks.items():
-                    if b.get("filler"):
+                    if b.get("filler") and not whole:
                         continue
                     spawns.pop(c, None)
                     if b.get("name") == pio.EMPTY_BLOCK:
                         cells.pop(c, None)
                         continue
-                    cells[c] = (b["name"], int(b.get("rotation", 0)))
-                    spawner = ((b.get("components") or {}).get("Components") or {}).get("PrefabSpawner")
-                    if spawner and spawner.get("PrefabPath"):
-                        spawns[c] = (spawner["PrefabPath"], int(b.get("rotation", 0)) & 3)
+                    cells[c] = pio.held(b, whole)
+                    child = ck.spawner(b)
+                    if child:
+                        spawns[c] = child
                 break
     if child_roots is not None and spawns:
         span = hubkit.SPANS.get((district.get("Lot") or {}).get("Size") or "Large", 64)
@@ -610,13 +611,15 @@ def district_cells(lib_roots, district, child_roots=None, lot=None):
         for c in spawns:
             cells.pop(c, None)
         for c, (key, turns) in sorted(spawns.items()):
-            for cc, b in ck.child_cells(child_roots, key, c, turns).items():
+            for cc, b in ck.child_cells(child_roots, key, c, turns, whole=whole).items():
                 if not (lo <= cc[0] <= hi and lo <= cc[2] <= hi):
                     continue
                 if b is None:
                     cells.pop(cc, None)
                 else:
                     cells[cc] = b
+                    if owner is not None:
+                        owner[cc] = c
     return cells, prefab.get("Floor") or hub_template().get("Floor")
 
 
@@ -625,22 +628,22 @@ def hub_template():
     return pio.load_json(hublots.TEMPLATE)["WorldGen"]
 
 
-def street_cells(lib_roots, child_roots, keys=None):
+def street_cells(lib_roots, child_roots, keys=None, whole=False):
     """What the hub paints on its streets, in world blocks round its centre: the template's Streets prefabs (or
     `keys`), spawned prefabs drawn in, nothing on a lot (HubPlan.streetGround)."""
     lots = lot_columns()
     lo, hi = hubkit.HUB.lo, hubkit.HUB.hi
     return painted_cells(hub_template().get("Streets") or [] if keys is None else keys, lib_roots, child_roots,
-                         lambda x, y, z: lo <= x <= hi and lo <= z <= hi and (x, z) not in lots)
+                         lambda x, y, z: lo <= x <= hi and lo <= z <= hi and (x, z) not in lots, whole)
 
 
-def land_cells(lib_roots, child_roots, reach):
+def land_cells(lib_roots, child_roots, reach, whole=False):
     """What the hub paints round itself, in the same blocks, out to `reach`: the template's Surroundings prefabs,
     nothing on the hub's own ground (HubPlan.openGround)."""
     hub = hubkit.HUB
     return painted_cells(hub_template().get("Surroundings") or [], lib_roots, child_roots,
                          lambda x, y, z: max(abs(x), abs(z)) <= reach and not (
-                             hub.lo <= x <= hub.hi and hub.lo <= z <= hub.hi and -hub.DEPTH <= y < hub.HEIGHT))
+                             hub.lo <= x <= hub.hi and hub.lo <= z <= hub.hi and -hub.DEPTH <= y < hub.HEIGHT), whole)
 
 
 def lot_columns():
@@ -649,15 +652,16 @@ def lot_columns():
     return {(x, z) for x0, z0, x1, z1 in boxes for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
 
 
-def painted_cells(keys, lib_roots, child_roots, keep):
-    """The cells the prefabs `keys` paint round the hub's centre, spawned prefabs drawn in, where `keep(x, y, z)`."""
+def painted_cells(keys, lib_roots, child_roots, keep, whole=False):
+    """The cells the prefabs `keys` paint round the hub's centre, spawned prefabs drawn in, where `keep(x, y, z)`; `whole`
+    as in Canvas.layer."""
     out = {}
     for key in keys:
         for root in lib_roots:
             files = pio.pool_files(root, key)
             for path in files:
                 stem = key[:-1] + os.path.basename(path)[:-len(pio.PREFAB_SUFFIX)] if key.endswith(".*") else key
-                for c, b in ck.child_cells(list(child_roots) + [root], stem, (0, 0, 0), 0).items():
+                for c, b in ck.child_cells(list(child_roots) + [root], stem, (0, 0, 0), 0, whole=whole).items():
                     if not keep(*c):
                         continue
                     if b is None:
@@ -681,7 +685,8 @@ def lot_scene(scene, lot, district, cells, floor):
 
 # The hub-wide cameras every tool's perspective pictures share: {name: (title, eye (blocks over the hub's floor), yaw,
 # pitch, horizontal field of view)}. A player's eye stands 1.6 over the block he stands on. HUB_GROUPS names the ones
-# drawn together for one part of the hub; the group "hub" is every view in no other, the few a dressing is drawn from.
+# drawn together for one part of the hub; the group "hub" is every view in no other, the few a dressing is drawn from, one
+# of the broad streets among them.
 HUB_VIEWS = {
     "arrival-north": ("From the arrival, looking north up the avenue", (0.5, 2.6, 0.5), 0, 6, 70),
     "arrival-east": ("From the arrival, looking east past the Concourse's gate to the hub's edge", (0.5, 2.6, 0.5), 270, 4,
@@ -703,7 +708,8 @@ HUB_VIEWS = {
     "ring-south": ("The ring road on the south side, looking east", (56.5, 2.6, 115.5), 270, 3, 74),
     "streets-above": ("The west street and the market from the air", (-92.0, 52.0, 104.0), 325, -33, 70),
 }
-HUB_GROUPS = {"streets": tuple(n for n in HUB_VIEWS if n.startswith(("street", "square-", "end-", "crossing-", "ring-")))}
+HUB_GROUPS = {"streets": tuple(n for n in HUB_VIEWS if n != "street-north" and n.startswith(
+    ("street", "square-", "end-", "crossing-", "ring-")))}
 # The landmarks and the plaza, the group "landmarks".
 LANDMARK_VIEWS = {
     "plaza-from-arrival": ("From the arrival, looking north", (0.5, 2.6, 0.5), 0, 8, 76),

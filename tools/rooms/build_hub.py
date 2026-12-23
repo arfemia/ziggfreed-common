@@ -44,6 +44,7 @@ from buildkit import canvas as ck  # noqa: E402
 from buildkit import gameids  # noqa: E402
 from buildkit import masonry  # noqa: E402
 from buildkit import prefabio as pio  # noqa: E402
+from buildkit import support  # noqa: E402
 from buildkit.noise import ease, salted_noise, segment_distance  # noqa: E402
 from buildkit.shapes import (clearing, column, keys, loose_path, one_of, outline, patches,  # noqa: E402
                              pillar, scatter, stand)
@@ -252,32 +253,6 @@ def lamp_post(cv, x, z, salt, y=0):
     return vanilla(cv, x, y, z, LAMP_POSTS, salt)
 
 
-def wall_bay(cv, axis, line, a0, a1, height, outward, wall=QUARTZ, window=True, y=1):
-    """One bay of a temple wall on the line `line`, running along `axis` ('x' or 'z') from a0 to a1: a quartzite
-    plinth and a marble cornice, a pier with a marble capital at each end standing proud on the `outward` side (+1 or
-    -1 across the wall), and (`window`) a tall window in the middle, the temple's pale panes under a pointed head."""
-    def at(a, off=0):
-        return (a, line + off) if axis == "x" else (line + off, a)
-    top = y + height - 1
-    w0, w1 = a0 + 2, a1 - 2
-    sill, head = y + 2, top - 2
-    mid = (w0 + w1) / 2.0
-    pane = 0 if axis == "x" else 1
-    for a in range(a0, a1 + 1):
-        x, z = at(a)
-        cv.put(x, y, z, QUARTZ_DECO)
-        for yy in range(y + 1, top):
-            opening = window and w0 <= a <= w1 and sill < yy < head + (abs(a - mid) < 1)
-            cv.put(x, yy, z, WINDOW_PANE if opening else (MARBLE_DECO if yy in (sill, head) and window and
-                                                          w0 <= a <= w1 else wall), pane if opening else 0)
-        cv.put(x, top, z, MARBLE_BRICK)
-    for a in (a0, a1):
-        x, z = at(a, outward)
-        cv.put(x, y, z, QUARTZ_PILLAR_BASE)
-        column(cv, x, z, y + 1, top, QUARTZ_PILLAR)
-        cv.put(x, top + 1, z, MARBLE_ORNATE)
-
-
 def stall(cv, axis, front, a0, a1, toward, cloth, y=1, height=3, depth=1):
     """A stall's canopy: an oak post at each front corner (cells a0 and a1 along `axis` on the line `front`) and a
     cloth awning across them at `height` blocks, sloping down toward `toward` (the compass side its customers stand
@@ -419,11 +394,11 @@ def scaffold_tower(cv, x0, z0, height, levels):
 
 
 def crane(cv, x, z, height, reach, load, y=1):
-    """A goblin crane: an iron post, an arm `reach` blocks out to the west with a `load` on its chain, a brazier over
-    the short end."""
+    """A goblin crane: an iron post, an arm `reach` blocks out to the west with a `load` on its chain, a block of
+    iron for a counterweight on the short end and a brazier on that."""
     column(cv, x, z, y, height, IRON)
     for ax in range(x - reach, x + 3):
-        cv.put(ax, height + 1, z, IRON_HALF)
+        cv.put(ax, height + 1, z, IRON_HALF if ax < x + 2 else IRON_ORNATE)
     column(cv, x - reach + 1, z, height - 5, height, IRON_CHAINS)
     cv.put(x - reach + 1, height - 6, z, load)
     cv.put(x + 2, height + 2, z, GOBLIN_BRAZIER)
@@ -742,7 +717,11 @@ HUB_Y = (-hk.HUB.DEPTH, hk.HUB.HEIGHT - 1)
 REACH = 400                     # the tiles run this far out from the hub's centre each way
 RING_WIDTH = (13, 27)           # the meadow and rim together, narrowest and widest, varying round the hub
 RIM = 4                         # the rim's width (one more along some stretches)
-RIM_TOP = (3, 6)                # how high the rim stands over the meadow: never less than 3, so nobody steps out
+RIM_TOP = (3, 6)                # how high the rim stands over the meadow
+BARRIER = "Barrier"             # the game's own block for closing a ledge: solid, drawn as nothing, light goes through
+# The row the barrier on the land's outer edge ends in, all round: five over the highest place within twelve columns of
+# the edge that a player leaps or climbs to, the ledges of the mill's roof, where his feet are in row 22.
+BARRIER_TOP = 27
 CLIFF = (9, 14)                 # how far its outer face drops below the meadow
 HANGING_EVERY = 22              # blocks of rim between two of the game's hanging rocks under the cliff
 OVERLOOK = {"half": 6, "out": 3}    # each side's overlook: half its width, and how far it juts past the rim
@@ -780,7 +759,8 @@ RIM_CAP = [(GRASS, 5), (MOSS, 3), ("Rock_Quartzite", 2)]
 RIM_PLANTS = [("Plant_Bush", 2), ("Plant_Fern", 2), ("Plant_Grass_Sharp_Short", 3), (None, 9)]
 DIRT = "Soil_Dirt"
 PATH = [("Soil_Pathway", 5), (QUARTZ_COBBLE, 3), ("Soil_Gravel", 1)]
-SIDES = {"N": ((1, 0), (0, -1)), "S": ((1, 0), (0, 1)), "E": ((0, 1), (1, 0)), "W": ((0, 1), (-1, 0))}
+# Each side of the hub or a lot: the step along it, the step out of it.
+SIDES = {side: ((abs(nz), abs(nx)), (nx, nz)) for side in "NSEW" for nx, nz in [ck.NORMAL[side]]}
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 
 
@@ -893,6 +873,17 @@ def in_overlook(x, z):
     return None
 
 
+def on_land(x, z):
+    """Is the column (x, z) part of the hub's land: its own ground, the meadow, the rim or an overlook?"""
+    d, width, _ = ring_at(x, z)
+    return d <= width or in_overlook(x, z) is not None
+
+
+def on_edge(x, z):
+    """Is (x, z) one of the land's outermost columns, with a side or a corner on the open sky?"""
+    return on_land(x, z) and not all(on_land(x + dx, z + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1))
+
+
 def on_path(x, z):
     """Is (x, z) on the path from the hub's edge out to an overlook (four wide, down each side's middle unless
     BENT_PATHS leads it round something)?"""
@@ -935,8 +926,8 @@ def cliff_bottom(x, z):
 
 
 def ring(tiles):
-    """The meadow's ground (turf on low hills, the paths to the overlooks) and the rocky rim round it, its outer face
-    dropping to a cliff, the rim closed off whole where it meets an overlook."""
+    """The meadow's ground (turf on low hills, the paths to the overlooks) and the rocky rim round it, solid from the
+    meadow's row up so nobody walks in under its cap, its outer face dropping to a cliff."""
     rock = ck.pick(RIM_ROCK, "rim-rock")
     cap = ck.pick(RIM_CAP, "rim-cap")
     rim_plants = ck.pick(RIM_PLANTS, "rim-plants")
@@ -959,15 +950,13 @@ def ring(tiles):
             by_overlook = any(in_overlook(x + dx, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
             if e > rim - 1.2 or by_overlook:
                 bottom = cliff_bottom(x, z)
-            elif e <= 1.0:
-                bottom = 0
             else:
-                bottom = top - 1
+                bottom = 0
             for y in range(bottom, top):
                 tiles.put(x, y, z, rock(x, y, z))
             tiles.put(x, top, z, cap(x, top, z))
             b = rim_plants(x, top + 1, z)
-            if b:
+            if b and not on_edge(x, z):
                 tiles.put(x, top + 1, z, b)
 
 
@@ -992,10 +981,10 @@ def meadow_plants(tiles, taken):
 
 def overlooks(tiles):
     """At each side's middle the rim opens onto a paved overlook jutting past the cliff, a bench facing the view and
-    quartzite corbelling stepping in under it. Its barrier stands two high, since a player jumps one block: a marble
-    wall with a bronze rail on it, which the view carries through, and lantern pillars at its corners. A wall or a
-    rail runs along X unturned and keeps the turn it is drawn with (the game joins such pieces only when a player
-    places one), so each piece is turned along its own edge."""
+    quartzite corbelling stepping in under it. Its rail stands two high, a marble wall with a bronze fence on it, which
+    the view carries through, and lantern pillars at its corners; a player can jump that, so `barrier` closes the air
+    over it. A wall or a rail runs along X unturned and keeps the turn it is drawn with (the game joins such pieces only
+    when a player places one), so each piece is turned along its own edge."""
     half = OVERLOOK["half"]
     for side in SIDES:
         o0, o1 = overlook_span(side)
@@ -1018,6 +1007,17 @@ def overlooks(tiles):
                         tiles.put(x, 2, z, BRONZE_FENCE, turn)
         bx, bz = side_cell(side, 0, o1 - 2)
         tiles.put(bx, 1, bz, BENCH, ck.facing(side))
+
+
+def barrier(tiles):
+    """An unseen wall on the land's outermost columns, on the rim's cap and on the overlooks' rails, up to BARRIER_TOP:
+    a player jumps two blocks and pulls himself up another, so no rim that leaves a view holds him in."""
+    band = RING_WIDTH[1] + RIM + OVERLOOK["out"] + 2
+    for z in range(HUB_LO - band, HUB_HI + band + 1):
+        for x in range(HUB_LO - band, HUB_HI + band + 1):
+            if ring_at(x, z)[0] > 0 and on_edge(x, z):
+                for y in range(1, BARRIER_TOP + 1):
+                    tiles.put(x, y, z, BARRIER, over=False)
 
 
 def hanging_rocks(tiles):
@@ -1143,6 +1143,7 @@ def surroundings(info):
     ring(tiles)
     import hub_landmarks    # here, not above: it draws with this module's palette and land
     hub_landmarks.landmarks(tiles)
+    barrier(tiles)
     hanging_rocks(tiles)
     meadow_plants(tiles, meadow_props(tiles, roots))
     islands(tiles, roots)
@@ -1161,6 +1162,43 @@ def surroundings_cells(tiles, roots=None):
             if HUB_LO <= c[0] <= HUB_HI and HUB_LO <= c[2] <= HUB_HI and HUB_Y[0] <= c[1] <= HUB_Y[1]:
                 continue
             out[c] = b
+    return out
+
+
+def painted_hub(streets, land, concourse, roots):
+    """The hub as its painter writes it, for the support test (buildkit/support.py): the floor, the land round it, the
+    streets and the Concourse, the other lots left as bare floor."""
+    out = {(x, 0, z): (STREET, 0, 0, 0) for x in range(HUB_LO, HUB_HI + 1) for z in range(HUB_LO, HUB_HI + 1)}
+    lots = [hk.HUB.box(lot) for lot in hk.HUB.lots]
+    lot_columns = {(x, z) for x0, z0, x1, z1 in lots for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+
+    def paint(cv, ours, clip=False):
+        for c, b in cv.layer(roots, clip, whole=True).items():
+            if ours(c):
+                if b is None or hk.container(cv.info, b[0]):
+                    out.pop(c, None)
+                else:
+                    out[c] = b
+
+    def in_hub(c):
+        return HUB_LO <= c[0] <= HUB_HI and HUB_LO <= c[2] <= HUB_HI
+
+    for cv in land.canvases:
+        paint(cv, lambda c: not (in_hub(c) and HUB_Y[0] <= c[1] <= HUB_Y[1]))
+    for cv in streets.canvases:
+        paint(cv, lambda c: in_hub(c) and (c[0], c[2]) not in lot_columns)
+    paint(concourse, in_hub, clip=True)
+    return out
+
+
+def light_problems(canvases, tiles, roots):
+    """Each light of the hub that a Use would drop or that would take something down: the hub as one place, then each
+    drawing for an unbuilt lot on a floor of its own."""
+    out = support.problems(canvases["Concourse"][0].info, "the hub",
+                           painted_hub(tiles[0], tiles[1], canvases["Concourse"][0], roots))
+    for name, cvs in canvases.items():
+        for cv in cvs if name != "Concourse" else ():
+            out += hk.light_problems(cv, roots)
     return out
 
 
@@ -1191,6 +1229,7 @@ def district_problems(cv, prefab_key, servers):
     problems.extend(ck.child_problems(cv, roots))
     problems.extend(ck.ground_problems(cv, roots))
     problems.extend(hk.spot_problems(own, {prefab_key: cv}, STREET, roots))
+    problems.extend(hk.light_problems(cv, roots))
     problems.extend(hk.placement_problems(servers, dict(hk.district_files(DISTRICTS), **own)))
     missing, notes = gameids.problems([cv], [RESOURCES] + list(servers), hublots.TEMPLATE, HERE)
     for note in notes:
@@ -1220,6 +1259,7 @@ def build(write=True):
         problems.extend(ck.child_problems(cv, roots))
     for cv in [cv for cvs in canvases.values() for cv in cvs] + tiles[0].canvases:
         problems.extend(ck.ground_problems(cv, roots))
+    problems.extend(light_problems(canvases, tiles, roots))
     missing, notes = gameids.problems(drawn, [RESOURCES], hublots.TEMPLATE, HERE)
     problems.extend(missing)
     for note in notes:

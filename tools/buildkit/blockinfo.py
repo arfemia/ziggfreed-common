@@ -117,6 +117,10 @@ class Block:
 
     def fillers(self, rotation=0):
         """The cells (dx, dy, dz), the block's own excepted, that its turned boxes reach."""
+        return [c for c in self.reach(rotation) if c != (0, 0, 0)]
+
+    def reach(self, rotation=0, more=0):
+        """Every cell (dx, dy, dz) its turned boxes reach, and `more` cells round them (forEachFillerBlock's `expand`)."""
         boxes = self.turned(rotation)
         lo = [min(b[0][i] for b in boxes) for i in range(3)]
         hi = [max(b[1][i] for b in boxes) for i in range(3)]
@@ -128,8 +132,9 @@ class Block:
             b = int(hi[i])
             if hi[i] - b > 0:
                 b += 1
+            a, b = a - more, b + more
             ranges.append(range(a, a + max(b - a, 1)))
-        return [(x, y, z) for x in ranges[0] for y in ranges[1] for z in ranges[2] if (x, y, z) != (0, 0, 0)]
+        return [(x, y, z) for x in ranges[0] for y in ranges[1] for z in ranges[2]]
 
 
 class BlockInfo:
@@ -138,6 +143,7 @@ class BlockInfo:
     def __init__(self, server_roots):
         self.items = {}
         self.hitboxes = {}
+        self.sets = {}
         for root in server_roots:
             if not root:
                 continue
@@ -151,6 +157,11 @@ class BlockInfo:
                 for fn in sorted(filenames):
                     if fn.endswith(".json"):
                         self.hitboxes[fn[:-5]] = os.path.join(dirpath, fn)
+            for dirpath, dirnames, filenames in os.walk(os.path.join(root, "Item", "Block", "Sets")):
+                dirnames.sort()
+                for fn in sorted(filenames):
+                    if fn.endswith(".json"):
+                        self.sets[fn[:-5]] = os.path.join(dirpath, fn)
         self._docs = {}
         self._blocks = {}
         self._boxes = {}

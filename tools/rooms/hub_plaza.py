@@ -18,7 +18,7 @@ from buildkit import canvas as ck  # noqa: E402
 from buildkit import masonry as ms  # noqa: E402
 from buildkit.masonry import out  # noqa: E402
 from buildkit.noise import salted_noise, segment_distance  # noqa: E402
-from buildkit.shapes import column, near_prefab, pillar, scatter  # noqa: E402
+from buildkit.shapes import column, near_prefab, pillar  # noqa: E402
 
 m = bh.m
 
@@ -374,6 +374,7 @@ def temple_door(cv):
     cv.put(cx - 1, 3, cz - 2, "Goblin_Painting_ForgottenTemple", ck.facing("S"))
     for x in (cx - 4, cx + 4):
         cv.put(x, 1, cz + 2, bh.BRAZIER)
+    cv.put(cx, 6, cz - 1, bh.MARBLE_ORNATE)
     cv.put(cx, 7, cz - 1, bh.LANTERN)
     for x in (cx - 4, cx + 4):
         cv.put(x, 1, cz - 3, bh.MOSS)
@@ -382,7 +383,7 @@ def temple_door(cv):
 
 def overworld_door(cv):
     """The way out to the overworld, ahead-right of the arrival: a goblin-built iron niche round the same pad, goblin
-    braziers, a glowing pipe and the goblins' painting of a traveller."""
+    braziers, a tall pipe and the goblins' painting of a traveller."""
     cx, cz = 15 - 1, m(15)
     bh.niche(cv, cx, cz, bh.IRON, bh.IRON_ORNATE, bh.IRON_HALF)
     cv.fill(cx - 2, 0, cz - 2, cx + 2, 0, cz + 2, bh.IRON_SMOOTH)

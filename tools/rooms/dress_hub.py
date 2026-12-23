@@ -36,7 +36,8 @@ district or in the three cells before one; before anything a player uses; on a w
 height; on something that is not a loose plant; when a hanging block has nothing behind it, a standing one no ground
 under it or a run or a cloth nothing it is fixed to; when it takes the ground from under a plant that stays; when a
 dressing file dresses what no piece draws on; when a block is a container (the hub's painter writes those as air); when a prop a character placement stands at
-the dressing is on a way or off the ground; when a mark is gone, a piece leaves what it dresses, or a game line lacks
+the dressing is on a way or off the ground; when a light of the dressed hub, the hub's own or the dressing's, would fall
+or take something down on being used (buildkit/support.py); when a mark is gone, a piece leaves what it dresses, or a game line lacks
 an id (gameids). `--check` writes nothing and also fails when a prefab on disk is not what the spec draws.
 """
 import argparse
@@ -55,7 +56,7 @@ import hublots  # noqa: E402
 import preview  # noqa: E402
 from buildkit import blockinfo as bi  # noqa: E402
 from buildkit import canvas as ck  # noqa: E402
-from buildkit import gameids, iso, persp, workspace  # noqa: E402
+from buildkit import gameids, iso, persp, support, workspace  # noqa: E402
 from buildkit import prefabio as pio  # noqa: E402
 
 STAMP = "tools/rooms/dress_hub.py"
@@ -64,6 +65,7 @@ KINDS = ("Tree", "Prefab", "Block", "Run", "Drape")
 OPTIONS = {"Tree": {"Top", "Hang", "Every"}, "Prefab": {"Top", "Hang", "Every"}, "Block": {"Up", "Shift"},
            "Run": {"Every", "Shift"}, "Drape": {"Rows", "Shift"}}
 TREE_KEYS = {"Height", "Radius", "Trunk", "Leaves", "Skirt", "Foot", "Top", "Hang", "Every"}
+LAND = 8                # how far past the hub's own ground the support test looks
 HEAD = 3                # a player's head, and a jump, reach this row over the floor's layer
 BY_ARRIVAL = 4          # nothing low stands within this many blocks of the spot players land on
 BEFORE = 3              # cells kept open before a spot and before anything with a Use
@@ -107,7 +109,7 @@ class Hub:
         rows = preview.hub_districts([os.path.join(s, "ZiggfreedCommon", "HubDistricts") for s in self.servers])
         self.districts = {k: d for k, d in rows.items() if "Dresses" not in d}
         self.lots = {lot.id: lot for lot in hk.lots()}
-        self._world = self._kept = None
+        self._world = self._painted = self._faults = self._kept = None
 
     def kept_open(self):
         if self._kept is None:
@@ -131,6 +133,34 @@ class Hub:
             scene.cells.update(preview.street_cells(self.own_roots, self.roots))
             self._world = scene.cells
         return self._world
+
+    def painted(self):
+        """The undressed hub as its painter writes it, for the support test: the same cells as `world` as Canvas.layer
+        gives them `whole`, and the land round it."""
+        if self._painted is None:
+            out = preview.land_cells(self.own_roots, self.roots, hk.HUB.hi + LAND, whole=True)
+            for lot, did, _ in preview.hub_layout(self.districts):
+                cells, floor = preview.district_cells(self.own_roots, self.districts[did], self.roots, lot.id,
+                                                       whole=True)
+                x0, z0, x1, z1 = lot[5]
+                out.update(((x, 0, z), (floor, 0, 0, 0)) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1))
+                x0, z0, x1, z1 = hk.HUB.box(lot)        # a turned lot's edge row falls outside, and is not painted
+                for c, b in cells.items():
+                    x, y, z = to_world(c, lot)
+                    if x0 <= x <= x1 and z0 <= z <= z1:
+                        out[(x, y, z)] = pio.turned(b, hk.TURNS[lot.facing])
+            out.update(preview.street_cells(self.own_roots, self.roots, whole=True))
+            self._painted = out
+        return self._painted
+
+    def faults(self, painted):
+        """support.faults of a hub as its painter writes it, which writes a container as air."""
+        return support.faults(self.info, {c: b for c, b in painted.items() if not hk.container(self.info, b[0])})
+
+    def own_faults(self):
+        if self._faults is None:
+            self._faults = self.faults(self.painted())
+        return self._faults
 
     def spots(self):
         """[(name, world cell, side it faces)] of every named spot of every district, standing or switched off."""
@@ -177,22 +207,6 @@ def turned_side(side, turns):
 
 # ---------------------------------------------------------------------------------------------------------------
 # What a block is
-
-
-def uses(info, name):
-    """What pressing F on the block does: None, "switch" for one that only changes its own state (a lamp), "carry" for
-    one that is only picked up (a loose pot, never a thing a player has to reach), else "use"."""
-    use = ((info._doc(bi.base_id(name)).get("BlockType") or {}).get("Interactions") or {}).get("Use")
-    if not use:
-        return None
-    rows = use.get("Interactions") if isinstance(use, dict) else None
-    kinds = {r.get("Type") if isinstance(r, dict) else r for r in rows or ()}
-    return {("ChangeState",): "switch", ("CarryBlock",): "carry"}.get(tuple(kinds), "use")
-
-
-def container(info, name):
-    entity = (info._doc(bi.base_id(name)).get("BlockType") or {}).get("BlockEntity") or {}
-    return any("ItemContainer" in k for k in entity.get("Components") or {})
 
 
 def gives_way(info, name):
@@ -259,6 +273,7 @@ class Target:
             rect = (hk.HUB.lo, hk.HUB.lo, hk.HUB.hi, hk.HUB.hi)
             self.now = preview.street_cells(hub.own_roots, hub.roots)
             self.closed = preview.lot_columns()
+            self.owner = {}
         else:
             district = hub.districts.get(on)
             if district is None or not hub.standing(on):
@@ -266,7 +281,8 @@ class Target:
             self.lot, base = hub.standing(on)[0], (district.get("Prefab") or {}).get("Base")
             half = hk.SPANS[self.lot.size] // 2
             rect = (-half, -half, hk.SPANS[self.lot.size] - half - 1, hk.SPANS[self.lot.size] - half - 1)
-            self.now = dict(preview.district_cells(hub.own_roots, district, hub.roots, self.lot.id)[0])
+            self.owner = {}         # {cell: the marker's cell} of each block a spawned prefab painted
+            self.now = preview.district_cells(hub.own_roots, district, hub.roots, self.lot.id, owner=self.owner)[0]
             self.closed = set()
         if base not in hub.marks:
             raise ck.DrawError("%s has no marks: its builder writes none for %s" % (on, base))
@@ -311,10 +327,13 @@ class Target:
         self.now[c] = (block, rotation)
 
     def clear(self, m):
-        """Take the tree in the mark's box away: its leaves, wood and what hung on it, and ground where it was rooted."""
+        """Take the tree in the mark's box away: its leaves, wood and what hung on it, and ground where it was rooted. What
+        another spawned prefab painted there stays, such as the oak post of a street lamp a tree leans over."""
         lo, hi = pio.xyz_tuple(m["Min"]), pio.xyz_tuple(m["Max"])
         inside = [c for c in self.now if all(lo[i] <= c[i] <= hi[i] for i in range(3))]
-        gone = {c for c in inside if of_a_tree(self.now[c][0])}
+        x, _, z = pio.xyz_tuple(m["Cell"])
+        own = next((at for at in sorted(set(self.owner.values())) if (at[0], at[2]) == (x, z)), None)
+        gone = {c for c in inside if of_a_tree(self.now[c][0]) and self.owner.get(c) in (None, own)}
         for c in sorted(inside, key=lambda c: c[1]):
             if c[1] > 1 and gives_way(self.info, self.now[c][0]) and (c[0], c[1] - 1, c[2]) in gone:
                 gone.add(c)
@@ -331,8 +350,8 @@ class Target:
             self.by.pop(c, None)
             del self.now[c]
 
-    def layer(self):
-        return {c: b for c, b in self.cv.layer(self.hub.roots).items() if (c[0], c[2]) not in self.closed}
+    def layer(self, whole=False):
+        return {c: b for c, b in self.cv.layer(self.hub.roots, whole=whole).items() if (c[0], c[2]) not in self.closed}
 
     def world(self, c):
         return to_world(c, self.lot)
@@ -604,17 +623,25 @@ def draw(hub, spec, files):
 # The refusals
 
 
-def dressed_world(hub, targets):
-    world = dict(hub.world())
+def dressed_world(hub, targets, whole=False):
+    """The hub with every target's dressing painted over it: `Hub.world`'s cells, or with `whole` `Hub.painted`'s."""
+    world = dict(hub.painted() if whole else hub.world())
     for t in targets:
-        for c, b in t.layer().items():
+        for c, b in t.layer(whole).items():
             w = t.world(c)
             if b is None:
                 world.pop(w, None)
             else:
-                turns = hk.TURNS[t.lot.facing] if t.lot else 0
-                world[w] = (b[0], (b[1] & ~3) | ((b[1] + turns) & 3))
+                world[w] = pio.turned(b, hk.TURNS[t.lot.facing] if t.lot else 0)
     return world
+
+
+def light_problems(hub, targets):
+    """Each light of the dressed hub that a Use would drop or that would take something down (buildkit/support.py), but
+    for what the hub does without the dressing: that is its own builder's to refuse."""
+    known = hub.own_faults()
+    return support.words("the dressed hub", [
+        row for row in hub.faults(dressed_world(hub, targets, whole=True)) if row not in known])
 
 
 def problems(hub, spec, targets, files, server):
@@ -644,9 +671,9 @@ def problems(hub, spec, targets, files, server):
                 if why and (name, why) not in seen:
                     seen.add((name, why))
                     out.append("%s stands %s" % (what, why))
-            if container(info, name):
+            if hk.container(info, name):
                 out.append("%s is a container, which the hub's painter writes as air: stand it as a prop" % what)
-            if switches is not None and uses(info, name) in ("switch", "use") and c[1] < switches:
+            if switches is not None and support.use(info, name) in ("switch", "use") and c[1] < switches:
                 out.append("%s can be switched off by hand below row %d" % (what, switches))
             own = c in t.by and t.cv.cells[c][:2] == b    # else a spawned prefab paints it (ck.child_problems)
             if own and not (of_a_tree(name) and t.by[c][0] in ("Tree", "Prefab")):
@@ -657,6 +684,7 @@ def problems(hub, spec, targets, files, server):
             did, d = files[t.on]
             out += hk.anchor_problems(did, d, stand_in(t))
     out += prop_problems(hub, server, files, targets, world, kept)
+    out += light_problems(hub, targets)
     missing, notes = gameids.problems([t.cv for t in targets], [bh.RESOURCES, server], hublots.TEMPLATE, HERE)
     for note in notes:
         print(note)
@@ -710,7 +738,7 @@ def kept_open(hub):
                         keep(x + dx, cy, z + dz, "by the arrival below head height")
     world = hub.world()
     for (x, y, z), (name, rot) in world.items():
-        if uses(hub.info, name) != "use" or container(hub.info, name):    # a container is painted as air
+        if support.use(hub.info, name) != "use" or hk.container(hub.info, name):    # a container is painted as air
             continue
         for fx, fz in VECTOR.values():
             for i in range(1, BEFORE + 1):

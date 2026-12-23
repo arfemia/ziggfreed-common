@@ -32,6 +32,11 @@ BROWSERS = (
 SKY = "#d9d2e9"
 
 
+def seen(info, name):
+    """Does the game draw the block `name`? An editor's block of DrawType Empty (a barrier) stands there unseen."""
+    return (info._doc(info.get(name).id).get("BlockType") or {}).get("DrawType") != "Empty"
+
+
 def turn_point(x, z, turns):
     """(x, z) turned `turns` quarter steps the engine's way ((x, z) -> (z, -x))."""
     for _ in range(turns % 4):
@@ -88,7 +93,7 @@ class Scene:
         self.cells = {}
 
     def add(self, cell, name, rotation=0):
-        if name and name != "Empty":
+        if name and name != "Empty" and seen(self.info, name):
             self.cells[cell] = (name, rotation)
 
     def add_cells(self, cells, origin=(0, 0, 0), turns=0):

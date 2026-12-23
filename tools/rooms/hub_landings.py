@@ -8,7 +8,8 @@ import math
 
 import build_hub as bh
 from buildkit import canvas as ck
-from buildkit.frame import NORMAL, Frame
+from buildkit.canvas import NORMAL
+from buildkit.frame import Frame
 from buildkit.noise import salted_noise
 from buildkit.outdoors import crown, hung_line
 from buildkit.shapes import one_of, patches
@@ -99,7 +100,7 @@ def corners(tiles, x, z):
 
 def old_tree(tiles, x, z):
     """An old red maple whose crown covers the whole square, a stone seat round its roots."""
-    turns = 0
+    turns = 1                       # so that no bough reaches a street lamp's lantern: a light used wakes what it touches
     bh.hub_stand(tiles, x, z, OLD_MAPLE, turns)
     at = next(c for c, (key, _) in tiles.children.items() if key == OLD_MAPLE and (c[0], c[2]) == (x, z))
     roots = {c for c in ck.child_cells(bh.prefab_roots(), OLD_MAPLE, at, turns) if c[1] in (1, 2)}
@@ -166,7 +167,7 @@ def rising_statue(tiles, x, z):
     for y in range(1, 17):                                # the crane, its mast behind the figure
         tiles.put(x, y, z - 4, bh.IRON)
     for v in range(-6, 1):
-        tiles.put(x, 17, z + v, bh.IRON_HALF)
+        tiles.put(x, 17, z + v, bh.IRON if v == -4 else bh.IRON_HALF)      # the mast's head seats the brazier
     tiles.put(x, 16, z - 6, bh.IRON_STACK)
     tiles.put(x, 18, z - 4, bh.GOBLIN_BRAZIER)
     for y in (15, 16):
@@ -277,12 +278,12 @@ def flower_urn(f):
     f.column(0, 1, 3, 4, bh.MARBLE_PILLAR)
     f.put(0, 6, 1, "Plant_Leaves_Beech")
     f.put(0, 7, 1, "Plant_Leaves_Crystal")
-    for i, look in ((-1, "left"), (1, "right")):
+    for i in (-1, 1):
         f.put(i, 4, 1, bh.KWEEBEC_LANTERN + "_Ceiling")
 
 
 def goblin_mast(f):
-    """A glowing pipe on an iron foot with a grating round its head, a brazier on top and chains at its corners."""
+    """A tall pipe on an iron foot with a grating round its head, a brazier on top and chains at its corners."""
     for i in (-1, 0, 1):
         for j in (0, 1, 2):
             f.put(i, 1, j, bh.IRON if (i, j) == (0, 1) else "Metal_Goblin_Iron_Smooth_Half")
@@ -318,7 +319,7 @@ def fallen_column(f):
     """One of the temple's great columns broken off at head height, moss on the break, a lantern left on its drum."""
     for i in (-1, 0, 1):
         for j in (0, 1, 2):
-            f.put(i, 1, j, "Rock_Marble_Cobble" if (i, j) == (0, 1) else "Rock_Marble_Cobble_Half")
+            f.put(i, 1, j, "Rock_Marble_Cobble" if (i, j) in ((0, 1), (1, 0)) else "Rock_Marble_Cobble_Half")
     f.put(0, 2, 1, bh.MARBLE_PILLAR_BASE)
     f.column(0, 1, 3, 6, bh.MARBLE_PILLAR)
     f.put(0, 7, 1, "Rock_Marble_Cobble")
