@@ -17,7 +17,7 @@ tool.nothing = Этому инструменту нечего открывать
 # The wizard frame. In wizard.step, {2} is the step's name.
 wizard.step = Шаг {0, number} из {1, number}: {2}
 wizard.search = Поиск по спискам ниже
-wizard.back = Назад
+wizard.back = Предыдущий шаг
 wizard.next = Далее
 wizard.save = Сохранить
 wizard.close = Закрыть
