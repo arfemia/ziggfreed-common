@@ -48,6 +48,35 @@ public abstract class KeyedCustomHud extends CustomUIHud {
     }
 
     // ---------------------------------------------------------------------------------
+    // Whether the client holds the document
+    // ---------------------------------------------------------------------------------
+
+    /** Whether the client holds this HUD's document: true from its {@link #show()}, false once it is removed. */
+    private volatile boolean shown;
+
+    /**
+     * Sends a clearing update (the one {@link #show()} makes, which carries the document) always, and a partial one
+     * only while the client holds the document: a partial update names elements of it, and one the client cannot find
+     * disconnects the player. So a HUD another mod dropped ({@code HudManager.resetHud} drops everybody's) stays
+     * silent, whatever its owner still pushes, until it is added again.
+     */
+    @Override
+    public void update(boolean clear, @Nonnull UICommandBuilder commandBuilder) {
+        if (clear) {
+            shown = true;
+        } else if (!shown) {
+            return;
+        }
+        super.update(clear, commandBuilder);
+    }
+
+    /** The engine dropped this HUD from the player (removed, replaced or reset). An override calls {@code super}. */
+    @Override
+    protected void onRemove() {
+        shown = false;
+    }
+
+    // ---------------------------------------------------------------------------------
     // Subclass contract
     // ---------------------------------------------------------------------------------
 
