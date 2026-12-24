@@ -193,6 +193,11 @@ claims.open = Abrir el árbol
 # The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
 tree.build = Build {0, number}
 tree.build.in_use = Build {0, number}: en uso
+tree.build.locked = Build {0, number}: bloqueada
+toast.build.locked = La build {0, number} todavía no está abierta para ti.
+toast.build.locked.key = La build {0, number} se abre cuando aprendas {1}.
+toast.build.locked.key.at = La build {0, number} se abre cuando consigas {1} de {2}.
+toast.build.locked.kept = {0} Sigue conservando {1, number} {1, plural, one {elección} other {elecciones}} que guardaste ahí.
 tree.compare = Comparar
 tree.plan = Plan
 tree.plan.count = Tu plan: {0, number} {0, plural, one {punto} other {puntos}}

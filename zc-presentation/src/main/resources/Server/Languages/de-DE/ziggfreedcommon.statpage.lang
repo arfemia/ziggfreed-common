@@ -1,0 +1,58 @@
+# The Your Stats page (stats/page/StatsPage): what gives a player each stat. The file name is the key PREFIX: an entry
+# here resolves as ziggfreedcommon.statpage.<key>. menu.tab is its label on the menu's rail, at most 20 letters.
+menu.tab = Deine Werte
+title = Deine Werte
+lead = Alles, was du trägst, lernst, isst und trinkst und was deine Werte ändert. Wähle einen Wert, um zu sehen, was ihn dir gibt.
+
+# The first group button, every group at once. The groups' own names are in ziggfreedcommon.statgroup.lang.
+group.all = Alle
+
+# Under a stat's name on its tile.
+state.capped = Am Maximum
+state.idle = Zählt gerade nicht
+
+# A player nothing gives any other stat yet.
+where = Talente, Ausrüstung und Essen geben dir mehr Werte. Jeder erscheint hier, sobald dir etwas ihn gibt.
+
+# A stat's page. {0} is an amount, written by percent below for a stat that is a percent.
+percent = {0, number}%
+cap.both = {0} zählt, du hast {1}
+cap.at = {0} ist das Meiste, was zählt
+nothing = Noch gibt dir nichts diesen Wert.
+unread = Das konnte gerade nicht gelesen werden.
+
+# Why what counts and what you have differ without a cap: a bonus paid for each foe near you, one that is as low as it
+# can go, one this world or game mode switches off, and one with no reason to name.
+held.each_foe = {0} zählt gerade, weil es sich für jeden Gegner in deiner Nähe summiert
+held.floor = Er kann nicht unter {0} fallen, und du hast {1}
+held.off_here = In dieser Welt oder diesem Spielmodus zählen nur {0} deiner {1}
+held.plain = {0} zählt gerade, du hast {1}
+
+# In place of a name, for a stat another page linked to that this one does not show.
+unlisted = Dieser Wert
+
+# Its two lists.
+section.counting = Was ihn gibt
+section.waiting = Zählt gerade nicht
+
+# What the stat's file starts everyone at.
+base = Jeder beginnt mit
+
+# A bonus that multiplies ({0} is 1.1 for a tenth more), and one that would.
+multiplies = Multipliziert ihn mit {0, number}
+times = x{0, number}
+
+# When a bonus counts. {0} is the condition in the words talents use, such as "while you hold a block" or "on hits
+# against Undead".
+when = Zählt {0}
+when.off_here = Wirkt in dieser Welt oder diesem Spielmodus nicht
+when.unknown = Wartet auf etwas, das fehlt
+
+# Several bonuses that pay at most {0} between them.
+shared = Höchstens {0} zusammen mit anderen seiner Art
+
+# Another stat of yours that is added on top of this one ("Damage: +10%"), under its name.
+beside = Kommt obendrauf
+
+# A bonus whose source could not be read.
+row.unknown = Etwas anderes

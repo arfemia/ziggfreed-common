@@ -1,0 +1,58 @@
+# The Your Stats page (stats/page/StatsPage): what gives a player each stat. The file name is the key PREFIX: an entry
+# here resolves as ziggfreedcommon.statpage.<key>. menu.tab is its label on the menu's rail, at most 20 letters.
+menu.tab = Vos statistiques
+title = Vos statistiques
+lead = Tout ce que vous portez, apprenez, mangez et buvez qui change vos stats. Choisissez une stat pour voir ce qui vous la donne.
+
+# The first group button, every group at once. The groups' own names are in ziggfreedcommon.statgroup.lang.
+group.all = Tout
+
+# Under a stat's name on its tile.
+state.capped = Au plafond
+state.idle = Ne compte pas en ce moment
+
+# A player nothing gives any other stat yet.
+where = Les talents, l'équipement et la nourriture vous donnent d'autres stats. Chacune apparaît ici dès que quelque chose vous la donne.
+
+# A stat's page. {0} is an amount, written by percent below for a stat that is a percent.
+percent = {0, number}%
+cap.both = {0} compte, vous avez {1}
+cap.at = {0} est le maximum qui compte
+nothing = Rien ne vous donne encore ceci.
+unread = Impossible de lire ceci pour l'instant.
+
+# Why what counts and what you have differ without a cap: a bonus paid for each foe near you, one that is as low as it
+# can go, one this world or game mode switches off, and one with no reason to name.
+held.each_foe = {0} compte en ce moment, car il s'additionne pour chaque ennemi près de vous
+held.floor = Elle ne peut pas descendre sous {0}, et vous avez {1}
+held.off_here = Seuls {0} sur {1} comptent dans ce monde ou ce mode de jeu
+held.plain = {0} compte en ce moment, vous avez {1}
+
+# In place of a name, for a stat another page linked to that this one does not show.
+unlisted = Cette stat
+
+# Its two lists.
+section.counting = Ce qui la donne
+section.waiting = Ne compte pas en ce moment
+
+# What the stat's file starts everyone at.
+base = Tout le monde commence avec
+
+# A bonus that multiplies ({0} is 1.1 for a tenth more), and one that would.
+multiplies = La multiplie par {0, number}
+times = x{0, number}
+
+# When a bonus counts. {0} is the condition in the words talents use, such as "while you hold a block" or "on hits
+# against Undead".
+when = Compte {0}
+when.off_here = Ne fonctionne pas dans ce monde ou ce mode de jeu
+when.unknown = En attente de ce qu'il lui faut
+
+# Several bonuses that pay at most {0} between them.
+shared = Au plus {0} avec les autres du même genre
+
+# Another stat of yours that is added on top of this one ("Damage: +10%"), under its name.
+beside = Ajouté par-dessus celui-ci
+
+# A bonus whose source could not be read.
+row.unknown = Autre chose

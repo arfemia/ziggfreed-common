@@ -193,6 +193,11 @@ claims.open = Ağacı aç
 # The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
 tree.build = Yapı {0, number}
 tree.build.in_use = Yapı {0, number}: kullanımda
+tree.build.locked = Yapı {0, number}: kilitli
+toast.build.locked = Yapı {0, number} henüz sana açık değil.
+toast.build.locked.key = Yapı {0, number}, {1} öğrenince açılır.
+toast.build.locked.key.at = Yapı {0, number}, {2} eğitmeninden {1} alınca açılır.
+toast.build.locked.kept = {0} Orada kaydettiğin {1, number} {1, plural, other {seçim}} hâlâ duruyor.
 tree.compare = Karşılaştır
 tree.plan = Plan
 tree.plan.count = Planın: {0, number} {0, plural, other {puan}}

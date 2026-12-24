@@ -8,6 +8,7 @@ name.server = Boost do Servidor
 target.all = tudo
 target.none = nada
 target.more = {0} e mais
+waiting = Algo que este boost exige não está sendo cumprido agora.
 
 # A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
 time.hours = {0, number}h {1, number}m

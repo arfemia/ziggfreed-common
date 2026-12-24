@@ -3,6 +3,7 @@
 
 search.button = Buscar
 search.clear = Limpar
+page.back = Voltar
 
 # The shared progress-bar panel (Common/UI/Custom/Hud/ZigHudBars.ui): the gain beside a bar. A
 # bare signed number, grouped by the player's own client, so the value reads the same everywhere.
@@ -253,7 +254,7 @@ owner.tile.placements.line = Quem fica onde neste mundo, e colocar alguém novo 
 owner.tile.hud.title = Layout de HUD
 owner.tile.hud.line = Onde cada barra e painel fica para todos os jogadores.
 owner.form.save = Salvar
-owner.form.back = Voltar
+owner.form.back = Voltar à lista
 owner.form.reset = Redefinir
 owner.form.state.set = Definido aqui
 owner.form.state.default = Padrão

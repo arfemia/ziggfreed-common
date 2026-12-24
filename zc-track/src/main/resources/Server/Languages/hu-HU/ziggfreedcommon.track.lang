@@ -25,6 +25,46 @@ factor.pick_rank_of = {0} rang
 # How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
 factor.track_branch_spent = egy ágban elköltött pontok
 factor.branch_points = {0} pont
+giver.kind.talent = Tehetség
+giver.kind.mastery = Mastery
+giver.kind.technique = Technika
+giver.kind.stance = Helyen tartva
+giver.kind.points = Elköltött pontjaid
+giver.kind.stacks = Felépített halmozásaid
+giver.on_track = {0}, {1}
+giver.points = Pontok itt: {0}
+giver.talent = Egy tehetség
+giver.prestige = Presztízs
+giver.world = Ez a világ
+giver.rested = Kipihent XP
+giver.idle = Tétlen állás
+giver.bonus = Bónusz XP
+giver.held.bonus = A bónusz XP legfeljebb ennyit adhat
+giver.held.boost = A boostok legfeljebb ennyit adhatnak
+giver.held.shared = Ezek egy része közös korláton osztozik
+giver.held.other = Egy korlát
+giver.held.least = A nyereség sosem csökken nulla alá
+gain.tile = {0} XP: {1}
+gain.tile.none = {0} XP: semmi
+gain.tile.top = {0} XP: legfelső szint
+gain.pays = Egy {0, number} XP értékű nyereség most {1, number} XP-t fizet neked.
+gain.cut = Mindez {0, number}, de a legfelső szintig már csak {1, number} van hátra.
+gain.base = Az alapmennyiséget az szabja meg, amit csinálsz. Ha ugyanazt ismétled egy helyen, kevesebbet fizethet.
+gain.nothing = Most semmi sem növeli.
+gain.section.adding = Ami hozzáad
+gain.section.adding.more = Majd az eredményhez adva
+gain.section.multiplying = Majd megszorozva ezzel
+gain.section.on_top = Majd a tetejére adva
+gain.on_top = +{0, number} XP
+gain.left = {0} maradt
+gain.pool = Még {0, number} XP felhasználható
+gain.outdone = Helyette egy erősebb boost számít
+gain.top = {0}: elérte a legfelső szintet.
+gain.locked = Még nem teljesíted, ami ehhez kell: {0}.
+gain.stopped = {0}: most nem ad XP-t.
+gain.stopped.by = {0}: most nem ad XP-t, emiatt: {1}.
+gain.stopped.idle = Az XP szünetel, amíg nem mozdulsz.
+gain.stopped.world = Ez a világ nem ad {0} XP-t.
 
 # The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
 claims.section = Várakozó választások
@@ -67,6 +107,8 @@ respec.kind.nothing = Nincs semmid, amit {0} törölne.
 # A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
 reward.gain = +{0, number} {1}
 reward.loss = {0, number} {1}
+reward.minutes = {0, number} {0, plural, other {percnyi}} játéknak megfelelő {1} XP a te szinteden
+reward.minutes.level = {0, number} {0, plural, other {percnyi}} játéknak megfelelő {1} XP a(z) {2, number}. szinten
 # A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
 # minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
 # pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
@@ -74,6 +116,8 @@ lamp.item.name = Gyakorlólámpa
 lamp.item.description = Használd, hogy kiválaszd, hová menjenek a játékperceid.
 lamp.item.one = Használd, hogy kiválaszd, hová menjen {0, number} perc játék. A saját szinteden fizet ott.
 lamp.item.many = Használd, hogy {1, number} különböző helyet válassz {0, number} perc játékhoz. Mindegyik a saját szinteden fizet ott.
+lamp.reward = Gyakorlólámpa: {0, number} {0, plural, other {percnyi}} játéknak megfelelő XP a te szinteden, {1, number} általad választott helyen, mindegyikben
+lamp.reward.one = Gyakorlólámpa: {0, number} {0, plural, other {percnyi}} játéknak megfelelő XP a te szinteden, ahol csak választod
 lamp.title = Gyakorlólámpa
 lamp.line.one = Válaszd ki, hová menjen {0, number} perc játék. A te szinteden fizet ott.
 lamp.line.many = Válassz {1, number} különböző helyet {0, number} perc játékhoz. Mindegyik a te szinteden fizet ott.
@@ -284,6 +328,7 @@ command.respec.needed = Nevezz meg egy pályát: --track=<id>, vagy egy visszaá
 command.undo.needed = A játékos ({0}) még nem vonhatja vissza ezt: {1}. Egy későbbi választásnak még szüksége van rá. Előbb azt vond vissza.
 # In command.undo.needed.batch {0} is the player, {1} how many picks the batch made in one go holds, {2} the track.
 command.undo.needed.batch = A játékos ({0}) még nem vonhatja vissza az egyszerre hozott {1, number} {1, plural, other {választást}} a pályán ({2}). Egy későbbi választásnak még szüksége van rá. Előbb azt vond vissza.
+command.undo.cannot_pay = {0} még nem vonhatja vissza azt a visszaállítást: visszaveszi, amit a visszaállítás adott.
 # The saved builds. {0} is the track, {1} the player, {2} the build's number, {3} how many picks; in build.no_slot {1}
 # is how many builds the track keeps. In the build list's lines {0} is the build's number and {1} how many picks.
 command.build.slot.needed = Nevezz meg egy mentett buildet: --slot=<n>.
@@ -440,7 +485,7 @@ form.settings.gainstats.min.hint = A legalacsonyabb, amennyire a pálya saját b
 form.settings.gainstats.max = Bónusz, ami mindenkinek van
 form.settings.gainstats.max.hint = A bónusz, amely minden játékosnak megvan minden pályán a felszerelés és a tehetségek előtt, százalékban. A 0 nem ad semmit; a 10 mindenkinek 10%-kal többet ad minden képességen és hírnéven.
 form.settings.gainstats.hide = Elrejtés a tárgyleírásokon
-form.settings.gainstats.hide.hint = Bekapcsolva a pálya saját bónuszát kihagyja a tárgy leírásából. Kikapcsolva mutatja, így az egy képességet emelő tárgy ezt kimondja.
+form.settings.gainstats.hide.hint = Bekapcsolva a pálya saját bónuszát kihagyja a tárgy leírásából és a Statisztikáid oldalról. Kikapcsolva mutatja, így az egy képességet emelő tárgy ezt kimondja.
 gain_stat = {track} bónusz XP: {value}%
 gain_stat.reputation = {track} nyereség: {value}%
 form.settings.heading.prestige = Presztízsrangok
@@ -633,6 +678,7 @@ form.builds.heading.builds = Buildek
 form.builds.max = Buildek mindenkinek
 form.builds.max.hint = Hány buildet menthet el minden játékos a pályán, és válthat köztük. A 0 csak a kulccsal nyitottakat tartja meg.
 form.builds.slots = További buildek
+form.builds.slots.hint = Minden további build egy név, egy egyenlőségjel és a választás, ami megnyitja, vesszővel elválasztva: Shelf=Your_Build_Key. Ebben a sorrendben számozódnak a Buildek mindenkinek értékétől tovább, tehát ha ott 1 áll, az első a 2. build, a következő a 3. build. Egy választásban a kapcsos zárójelbe tett Track szó a pálya saját azonosítóját jelenti. A játékos mentett buildje a saját száma alatt marad, így élő szerveren az új sorrend azt változtatja meg, melyik választás nyitja meg, és semmi mentett nem vész el. A build saját feltétele, és a sor, amit a játékos olvas rajta, amíg zárolva van, a fájlban marad.
 form.builds.heading.swap = Csere ára
 form.builds.swap.essence = Életesszencia cserénként
 form.builds.swap.essence.hint = Mennyibe kerül Életesszenciában a csere egy mentett buildre. A 0 ingyenes.

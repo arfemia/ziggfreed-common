@@ -35,6 +35,7 @@ form.poolentries.weight.hint = Milyen gyakran dobódik ez a statisztika a készl
 form.poolentries.position = Hely a listában
 form.poolentries.position.hint = Hol áll ez a statisztika a készlete listájában, az első az 1.
 form.bonusrows.title = Bónuszsorok
+form.bonusrows.desc = Minden extra lelet blokk kitörésekor, valami felvételekor, ölésnél vagy egy állomás befejezett munkájánál: be van-e kapcsolva, milyen gyakran jön, és növeli-e a hozam.
 form.bonusrows.heading.row = A lelet
 form.bonusrows.note = Ez maga a lelet. A benne lévő dobások, amit átadnak, és a parancsok, amelyeket futtatnak, a Bónusz Zsákmány képernyőn vannak.
 form.bonusrows.enabled = Be

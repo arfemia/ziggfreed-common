@@ -193,6 +193,11 @@ claims.open = A fa megnyitása
 # The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
 tree.build = {0, number}. build
 tree.build.in_use = {0, number}. build: használatban
+tree.build.locked = {0, number}. build: zárolva
+toast.build.locked = A(z) {0, number}. build még nincs nyitva előtted.
+toast.build.locked.key = A(z) {0, number}. build akkor nyílik meg, ha megtanulod: {1}.
+toast.build.locked.key.at = A(z) {0, number}. build akkor nyílik meg, ha megszerzed ezt: {1}, innen: {2}.
+toast.build.locked.kept = {0} Még megvan benne a(z) {1, number} {1, plural, other {választás}}, amit oda mentettél.
 tree.compare = Összehasonlítás
 tree.plan = Terv
 tree.plan.count = A terved: {0, number} {0, plural, other {pont}}

@@ -8,6 +8,7 @@ name.server = Szerverboost
 target.all = minden
 target.none = semmi
 target.more = {0} és még több
+waiting = Valami, amire ennek a boostnak szüksége van, most nem teljesül.
 
 # A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
 time.hours = {0, number}ó {1, number}p

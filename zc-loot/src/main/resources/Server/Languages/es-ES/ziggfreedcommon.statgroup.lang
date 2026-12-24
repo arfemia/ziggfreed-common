@@ -1,0 +1,12 @@
+# The groups the Your Stats page sorts stats into. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.statgroup.<key>. A key is a group's word in lower case, the word a stat's own ZigStatGroup tag or a
+# StatDisplays file's Group writes, and a word is a group once it has its line here: a mod or a pack adds one by
+# shipping a ziggfreedcommon.statgroup.lang of its own with that one line. Each is a button on one line, so keep it short.
+attack = Ataque
+defense = Defensa
+body = Cuerpo
+gathering = Recolección
+abilities = Habilidades
+crafting = Fabricación
+xp = XP
+other = Otros

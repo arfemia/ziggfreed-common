@@ -19,6 +19,7 @@ refused.kind.named = Aynı anda daha fazla {0} tutulamaz. Önce birini bırak.
 refused.slot = Her açık yuva dolu. Önce bir şeyi bırak.
 refused.not_held = Bunu tutmuyorsun.
 refused.here = Bu, başka yerdeki bir eğitmende yapılır.
+refused.here.at = Bunu yapmak için {0} ile konuş.
 
 # A slot's name: {0} its id as the stance writes it (I, II).
 slot.name = Yuva {0}
@@ -34,7 +35,10 @@ section.faces = Tutabileceklerin
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} tutuluyor
 section.kind.capped = {0}: {2, number} içinden {1, number} tutuluyor
+slot.meta.empty = Boş: buraya bir şey tut
 slot.meta.closed = Kapalı
+slot.meta.needs.pick = {0} ile açılır
+slot.meta.needs.pick.at = {1} eğitmeninden {0} ile açılır
 state.held = Tutuluyor
 state.open = Açık
 state.closed = Kapalı
@@ -42,11 +46,23 @@ state.not_held = Tutulmuyor
 block.opens = Neyle açılır
 # In slot.needs.pick {0} is what must be learned first.
 slot.needs.pick = {0} öğren
+slot.needs.pick.at = {1} eğitmeninden {0} al
 slot.needs.none = Baştan açık
 # In slot.lead.held {0} is what the slot holds.
 slot.lead.held = {0} tutuyor.
 slot.lead.empty = Boş. Sayılması için buraya bir şey tut.
 slot.lead.closed = Şimdilik kapalı. İstediğini karşılayınca açılır.
+block.guide.start = Nasıl başlanır
+block.guide.fill = Nasıl doldurulur
+guide.learn = Tutabileceğin bir şey öğren
+guide.learn.at = {0} eğitmeninden tutabileceğin bir şey öğren
+guide.learn.other = Henüz dolmamış bir türden bir şey öğren
+guide.learn.other.at = {0} eğitmeninden henüz dolmamış bir türden bir şey öğren
+guide.hold = Listeden onu seç, sonra Tut'a bas
+guide.hold.at = {0} ile konuş, onu seç, sonra Tut'a bas
+guide.open = Neler öğrenebileceğine bak
+block.ready = Tutulmaya hazır
+block.kinds = Her türü tutmanın bedeli
 # In face.meta.held {0} is the slot.
 face.meta.held = {0} içinde tutuluyor
 face.meta.not_held = Tutulmuyor

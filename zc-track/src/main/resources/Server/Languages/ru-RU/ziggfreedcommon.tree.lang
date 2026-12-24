@@ -193,6 +193,11 @@ claims.open = Открыть дерево
 # The tools over the board: the saved builds, Compare, the plan, and the picks a prestige put aside.
 tree.build = Сборка {0, number}
 tree.build.in_use = Сборка {0, number}: применена
+tree.build.locked = Сборка {0, number}: закрыта
+toast.build.locked = Сборка {0, number} вам пока не открыта.
+toast.build.locked.key = Сборка {0, number} откроется, когда вы изучите {1}.
+toast.build.locked.key.at = Сборка {0, number} откроется, когда вы получите {1} у {2}.
+toast.build.locked.kept = {0} В ней всё ещё {1, number} {1, plural, one {выбор} few {выбора} many {выборов} other {выбора}}, сохранённых вами.
 tree.compare = Сравнить
 tree.plan = План
 tree.plan.count = Ваш план: {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}

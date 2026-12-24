@@ -22,6 +22,7 @@ form.districts.base.hint = Le prefab dont le quartier est construit, comme MyPac
 form.districts.overlays = Préfabs superposés
 form.districts.overlays.hint = Prefabs posés sur la base dans l'ordre, séparés par des virgules : habillage ou décor de saison. Vide veut dire aucun.
 form.districts.floor = Bloc de sol
+form.districts.floor.hint = Le bloc dont est fait le sol du lot. Vide utilise le sol propre au hub.
 form.districts.containers = Garder les coffres et contenants
 form.districts.containers.hint = Activé garde les coffres et autres conteneurs des prefabs. Désactivé les retire, puisque chaque copie les reconstruit pleins.
 form.districts.heading.marker = Marqueur de carte

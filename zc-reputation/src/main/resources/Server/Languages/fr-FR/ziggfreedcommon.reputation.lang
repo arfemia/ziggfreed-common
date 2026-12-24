@@ -46,6 +46,7 @@ earn.gear.less = Votre équipement réduit de {0, number} % ce que vous gagnez i
 road.start = Là où tout le monde commence
 road.from = À partir de {0, number} de réputation
 road.to_go = Encore {0, number}
+road.meta = {0}. {1}
 road.opens = Ouvre : {0}
 road.unlocked = Débloqué : {0}
 road.pays = Elle donne {0}.

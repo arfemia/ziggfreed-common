@@ -83,6 +83,7 @@ entry.inside = Você já está em uma masmorra. Saia dela primeiro.
 entry.copy_gone = {0} fechou bem na hora em que você chegou. Tente de novo.
 entry.unavailable = Não dá para entrar em {0} agora.
 entry.unavailable.unnamed = Não dá para entrar nessa masmorra agora.
+entry.cost = Você ainda não pode entrar em {0}. {1}
 entry.tier_locked = {0} ainda não está aberta para o seu grupo. Todos com você precisam concluir {1} primeiro.
 entry.refund.title = Seu custo de entrada em {0}
 

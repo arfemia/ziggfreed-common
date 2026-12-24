@@ -2,11 +2,26 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Mester
+page.lead = A mester leckéket ad a képességeidhez. Válassz egy képességet, hogy lásd, mit ad és mibe kerül egy-egy lecke. Egy csempén a világító pont megtanult, az arany alapon lévő pont most elérhető, a halvány pont később nyílik meg, a lakat előbb mást kér, a gyűrű pedig olyan leckét jelöl, amit rangról rangra tanulsz tovább.
 page.empty = Most nincs itt mit tanulni.
+filter.all = Mind
+filter.ready = Most elérhető
+filter.none = Itt egy képesség sem felel meg ennek a szűrőnek. Válaszd a Mind gombot, hogy mindet lásd.
+tile.learned = {0, number} / {1, number} megtanulva
+tile.count = {0, number} {0, plural, other {ajánlat}}
+tile.ready = {0, number} megtanulható
+tile.collect = {0, number} átvehető
+tile.done = Mindent megtanultál
+tile.next = Következő: {0, number}. szinten
+tile.later = Később még lesz mit tanulni
+tile.more = +{0, number}
+tile.step = {0}: {1}
+skill.meta = A szinted {0, number}, {1}
 page.unavailable = Ez a mester most nem tud tanítani.
 action.failed = Valami elromlott. Próbáld újra egy pillanat múlva.
 none = Itt nincs mester.
 refused.far = Menj a mesterhez, hogy ezt megtedd.
+part.feats = Hőstettek
 
 part.learn = Tanulás
 part.quests = Küldetések
@@ -15,6 +30,11 @@ part.services = Szolgáltatások
 learn.meta = {0}, {1, number}. szint
 learn.cost = {0, number} {0, plural, other {pont}}
 learn.block = Mi kell hozzá
+learn.block.rank = A(z) {0, number}. ranghoz
+learn.gives = Mit ad
+learn.gives.rank = A(z) {0, number}. rangon
+learn.action.rank = {0, number}. rang tanulása
+learn.state.rank = {0, number}. rang
 learn.need.level = Érj el {0, number}. szintet itt: {1}
 learn.need.free = Ingyen tanulható
 learn.need.points = {0, number} {0, plural, other {pont}} innen: {1}
@@ -26,6 +46,8 @@ learn.state.learn = Tanulás
 learn.state.learned = Megtanulva
 learn.state.level = {0, number}. szint
 learn.state.locked = Zárolva
+learn.state.later = Még nem
+feats.pays.more = {0} és még {1, number}
 # Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
 
 quest.meta = Küldetés

@@ -6,10 +6,12 @@ find.stacked = Achado sortudo! (+{0, number})
 find.block = Algo extra saiu desse bloco
 find.harvest = Algo extra veio com a sua colheita
 find.kill = Algo extra caiu do seu abate
+find.station = Algo extra apareceu no seu trabalho
 
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Achados de sorte
 settings.note = Notas de achados de sorte
+settings.note.hint = Mostra um aviso quando um bloco que você quebra, uma colheita, um abate ou seu trabalho numa estação rende algo extra. Só você vê.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

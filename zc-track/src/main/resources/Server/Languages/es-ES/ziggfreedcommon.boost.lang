@@ -8,6 +8,7 @@ name.server = Mejora de Servidor
 target.all = todo
 target.none = nada
 target.more = {0} y más
+waiting = Ahora mismo no se cumple algo que pide esta mejora.
 
 # A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
 time.hours = {0, number}h {1, number}m

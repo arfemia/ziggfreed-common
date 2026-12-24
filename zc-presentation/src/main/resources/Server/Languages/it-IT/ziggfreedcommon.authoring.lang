@@ -17,7 +17,7 @@ tool.nothing = Questo strumento non ha nulla da aprire su questo server.
 # The wizard frame. In wizard.step, {2} is the step's name.
 wizard.step = Passo {0, number} di {1, number}: {2}
 wizard.search = Cerca nelle liste qui sotto
-wizard.back = Indietro
+wizard.back = Precedente
 wizard.next = Avanti
 wizard.save = Salva
 wizard.close = Chiudi

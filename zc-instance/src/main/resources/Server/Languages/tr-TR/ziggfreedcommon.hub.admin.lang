@@ -22,6 +22,7 @@ form.districts.base.hint = Bölgenin kurulduğu prefab, örneğin MyPack.Hub.Gui
 form.districts.overlays = Kaplama prefabları
 form.districts.overlays.hint = Tabanın üstüne sırayla yazılan prefablar, virgülle ayrılmış: süsleme ya da mevsimlik dekor. Boş bırakılırsa yok.
 form.districts.floor = Zemin bloğu
+form.districts.floor.hint = Parselin zeminine döşenen blok. Boş bırakılırsa merkezin kendi zemini kullanılır.
 form.districts.containers = Sandık ve kapları koru
 form.districts.containers.hint = Açıkken prefabların sandıkları ve diğer kapları korunur. Kapalıyken dışarıda bırakılır, çünkü her kopya onları yeniden dolu kurar.
 form.districts.heading.marker = Harita işareti
