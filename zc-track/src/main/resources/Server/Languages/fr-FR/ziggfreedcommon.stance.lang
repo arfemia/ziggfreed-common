@@ -19,6 +19,7 @@ refused.kind.named = Plus de {0} ne peuvent être tenus à la fois. Relâchez-en
 refused.slot = Tous les emplacements libres sont pleins. Relâchez quelque chose d'abord.
 refused.not_held = Vous ne tenez pas ceci.
 refused.here = Cela se fait auprès d'un entraîneur ailleurs.
+refused.here.at = Parlez à {0} pour faire cela.
 
 # A slot's name: {0} its id as the stance writes it (I, II).
 slot.name = Emplacement {0}
@@ -34,7 +35,10 @@ section.faces = À tenir
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0} : {1, number} tenu(s)
 section.kind.capped = {0} : {1, number} sur {2, number} tenu(s)
+slot.meta.empty = Libre : tenez quelque chose ici
 slot.meta.closed = Fermé
+slot.meta.needs.pick = S'ouvre avec {0}
+slot.meta.needs.pick.at = S'ouvre avec {0} de {1}
 state.held = Tenue
 state.open = Ouvert
 state.closed = Fermé
@@ -42,11 +46,23 @@ state.not_held = Non tenue
 block.opens = Ce qui l'ouvre
 # In slot.needs.pick {0} is what must be learned first.
 slot.needs.pick = Apprendre {0}
+slot.needs.pick.at = Obtenez {0} de {1}
 slot.needs.none = Ouvert dès le départ
 # In slot.lead.held {0} is what the slot holds.
 slot.lead.held = Tient {0}.
 slot.lead.empty = Vide. Tenez quelque chose ici pour que cela compte.
 slot.lead.closed = Fermé pour l'instant. Il s'ouvre quand vous remplissez ce qu'il demande.
+block.guide.start = Comment commencer
+block.guide.fill = Comment le remplir
+guide.learn = Apprenez quelque chose à tenir
+guide.learn.at = Apprenez quelque chose à tenir chez {0}
+guide.learn.other = Apprenez quelque chose d'une sorte qui n'est pas encore pleine
+guide.learn.other.at = Apprenez quelque chose d'une sorte qui n'est pas encore pleine chez {0}
+guide.hold = Choisissez-le dans la liste, puis appuyez sur Tenir
+guide.hold.at = Parlez à {0}, choisissez-le, puis appuyez sur Tenir
+guide.open = Voir quoi apprendre
+block.ready = Prêt à tenir
+block.kinds = Ce que coûte chaque sorte à tenir
 # In face.meta.held {0} is the slot.
 face.meta.held = Tenu dans {0}
 face.meta.not_held = Non tenue

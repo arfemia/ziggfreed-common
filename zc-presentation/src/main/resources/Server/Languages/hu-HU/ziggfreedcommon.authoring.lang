@@ -17,7 +17,7 @@ tool.nothing = Ennek az eszköznek nincs mit megnyitnia ezen a szerveren.
 # The wizard frame. In wizard.step, {2} is the step's name.
 wizard.step = {0, number}. lépés / {1, number}: {2}
 wizard.search = Keress az alábbi listákban
-wizard.back = Vissza
+wizard.back = Előző
 wizard.next = Tovább
 wizard.save = Mentés
 wizard.close = Bezárás

@@ -83,6 +83,7 @@ entry.inside = Du bist schon in einem Dungeon. Verlasse ihn zuerst.
 entry.copy_gone = {0} wurde geschlossen, gerade als du ankamst. Versuche es noch einmal.
 entry.unavailable = {0} kann gerade nicht betreten werden.
 entry.unavailable.unnamed = Dieser Dungeon kann gerade nicht betreten werden.
+entry.cost = Du kannst {0} noch nicht betreten. {1}
 entry.tier_locked = {0} ist für deine Gruppe noch nicht offen. Alle bei dir müssen zuerst {1} abschließen.
 entry.refund.title = Deine Eintrittskosten für {0}
 

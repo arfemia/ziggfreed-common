@@ -1,0 +1,58 @@
+# The Your Stats page (stats/page/StatsPage): what gives a player each stat. The file name is the key PREFIX: an entry
+# here resolves as ziggfreedcommon.statpage.<key>. menu.tab is its label on the menu's rail, at most 20 letters.
+menu.tab = Ваши характеристики
+title = Ваши характеристики
+lead = Всё, что вы носите, изучаете, едите и пьёте и что меняет ваши характеристики. Выберите характеристику, чтобы увидеть, что вам её даёт.
+
+# The first group button, every group at once. The groups' own names are in ziggfreedcommon.statgroup.lang.
+group.all = Все
+
+# Under a stat's name on its tile.
+state.capped = На пределе
+state.idle = Сейчас не учитывается
+
+# A player nothing gives any other stat yet.
+where = Таланты, снаряжение и еда дают вам больше характеристик. Каждая появляется здесь, когда что-то вам её даёт.
+
+# A stat's page. {0} is an amount, written by percent below for a stat that is a percent.
+percent = {0, number}%
+cap.both = Учитывается {0}, у вас {1}
+cap.at = Больше {0} не учитывается
+nothing = Пока ничто не даёт вам этого.
+unread = Сейчас это не удалось прочитать.
+
+# Why what counts and what you have differ without a cap: a bonus paid for each foe near you, one that is as low as it
+# can go, one this world or game mode switches off, and one with no reason to name.
+held.each_foe = Сейчас учитывается {0}, потому что прибавляется за каждого врага рядом
+held.floor = Ниже {0} опуститься нельзя, а у вас {1}
+held.off_here = В этом мире или режиме игры учитывается только {0} из ваших {1}
+held.plain = Сейчас учитывается {0}, у вас {1}
+
+# In place of a name, for a stat another page linked to that this one does not show.
+unlisted = Эта характеристика
+
+# Its two lists.
+section.counting = Что это даёт
+section.waiting = Сейчас не учитывается
+
+# What the stat's file starts everyone at.
+base = У всех изначально
+
+# A bonus that multiplies ({0} is 1.1 for a tenth more), and one that would.
+multiplies = Умножает это на {0, number}
+times = x{0, number}
+
+# When a bonus counts. {0} is the condition in the words talents use, such as "while you hold a block" or "on hits
+# against Undead".
+when = Учитывается {0}
+when.off_here = Не действует в этом мире или режиме игры
+when.unknown = Ждёт нужного условия
+
+# Several bonuses that pay at most {0} between them.
+shared = Вместе с подобными не больше {0}
+
+# Another stat of yours that is added on top of this one ("Damage: +10%"), under its name.
+beside = Добавляется сверх этого
+
+# A bonus whose source could not be read.
+row.unknown = Что-то другое

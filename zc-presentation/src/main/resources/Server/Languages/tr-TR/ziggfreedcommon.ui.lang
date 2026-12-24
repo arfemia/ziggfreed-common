@@ -3,6 +3,7 @@
 
 search.button = Ara
 search.clear = Temizle
+page.back = Geri
 
 # The shared progress-bar panel (Common/UI/Custom/Hud/ZigHudBars.ui): the gain beside a bar. A
 # bare signed number, grouped by the player's own client, so the value reads the same everywhere.
@@ -252,7 +253,7 @@ owner.tile.placements.line = Bu dünyada kim nerede duruyor ve buraya yeni biri 
 owner.tile.hud.title = HUD Düzeni
 owner.tile.hud.line = Her çubuğun ve panelin her oyuncu için durduğu yer.
 owner.form.save = Kaydet
-owner.form.back = Geri
+owner.form.back = Listeye dön
 owner.form.reset = Sıfırla
 owner.form.state.set = Burada ayarlı
 owner.form.state.default = Varsayılan

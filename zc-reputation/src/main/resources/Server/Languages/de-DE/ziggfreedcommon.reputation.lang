@@ -46,6 +46,7 @@ earn.gear.less = Deine Ausrüstung senkt, was du hier verdienst, um {0, number}%
 road.start = Wo alle anfangen
 road.from = Ab {0, number} Ruf
 road.to_go = Noch {0, number}
+road.meta = {0}. {1}
 road.opens = Öffnet: {0}
 road.unlocked = Freigeschaltet: {0}
 road.pays = Zahlt {0}.

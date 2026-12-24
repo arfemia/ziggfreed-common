@@ -8,6 +8,7 @@ name.server = Sunucu Boostu
 target.all = her şey
 target.none = hiçbir şey
 target.more = {0} ve daha fazlası
+waiting = Bu boost'un istediği bir şey şu an karşılanmıyor.
 
 # A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
 time.hours = {0, number}sa {1, number}dk

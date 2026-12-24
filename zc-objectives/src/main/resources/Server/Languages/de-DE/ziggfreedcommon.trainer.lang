@@ -2,11 +2,26 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Trainer
+page.lead = Ein Trainer gibt Lektionen für deine Skills. Wähle einen Skill, um zu sehen, was jede Lektion gibt und was sie verlangt. Auf einer Kachel heißt ein leuchtender Punkt gelernt, ein Punkt auf Gold jetzt bereit, ein matter Punkt öffnet sich später, ein Schloss braucht zuerst etwas anderes, und ein Ring markiert eine Lektion, die du weiterlernst, Rang für Rang.
 page.empty = Hier gibt es gerade nichts zu lernen.
+filter.all = Alle
+filter.ready = Jetzt bereit
+filter.none = Kein Skill hier passt zu diesem Filter. Wähle Alle, um jeden zu sehen.
+tile.learned = {0, number} von {1, number} gelernt
+tile.count = {0, number} {0, plural, one {Angebot} other {Angebote}}
+tile.ready = {0, number} bereit zum Lernen
+tile.collect = {0, number} abzuholen
+tile.done = Alles gelernt
+tile.next = Nächstes auf Stufe {0, number}
+tile.later = Später gibt es mehr
+tile.more = +{0, number}
+tile.step = {0}: {1}
+skill.meta = Deine Stufe {0, number}, {1}
 page.unavailable = Dieser Trainer kann dir gerade nichts beibringen.
 action.failed = Etwas ist schiefgegangen. Versuch es gleich noch einmal.
 none = Hier ist kein Trainer.
 refused.far = Geh zum Trainer, um das zu tun.
+part.feats = Taten
 
 part.learn = Lernen
 part.quests = Quests
@@ -15,6 +30,11 @@ part.services = Dienste
 learn.meta = {0}, Stufe {1, number}
 learn.cost = {0, number} {0, plural, one {Punkt} other {Punkte}}
 learn.block = Was es kostet
+learn.block.rank = Für Rang {0, number}
+learn.gives = Was es gibt
+learn.gives.rank = Auf Rang {0, number}
+learn.action.rank = Rang {0, number} lernen
+learn.state.rank = Rang {0, number}
 learn.need.level = Erreiche Stufe {0, number} in {1}
 learn.need.free = Kostenlos zu lernen
 learn.need.points = {0, number} {0, plural, one {Punkt} other {Punkte}} aus {1}
@@ -26,6 +46,8 @@ learn.state.learn = Lernen
 learn.state.learned = Gelernt
 learn.state.level = Stufe {0, number}
 learn.state.locked = Gesperrt
+learn.state.later = Noch nicht
+feats.pays.more = {0} und {1, number} mehr
 # Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
 
 quest.meta = Quest

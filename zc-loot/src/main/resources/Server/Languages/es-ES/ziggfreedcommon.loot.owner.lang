@@ -35,6 +35,7 @@ form.poolentries.weight.hint = Con qué frecuencia sale esta estadística respec
 form.poolentries.position = Lugar en la lista
 form.poolentries.position.hint = Dónde está esta estadística en la lista de su reserva; la primera es 1.
 form.bonusrows.title = Filas de botín extra
+form.bonusrows.desc = Cada hallazgo extra al romper un bloque, recoger algo, una baja o el trabajo terminado en una estación: si está activo, cada cuánto sale y si el rendimiento se le suma.
 form.bonusrows.heading.row = El hallazgo
 form.bonusrows.note = Este es el hallazgo en sí. Las tiradas que contiene, lo que entregan y los comandos que ejecutan están en la pantalla Botín extra.
 form.bonusrows.enabled = Activado

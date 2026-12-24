@@ -19,6 +19,7 @@ refused.kind.named = Több {0} nem tartható egyszerre. Előbb engedj el egyet.
 refused.slot = Minden nyitott hely tele van. Előbb engedj el valamit.
 refused.not_held = Ezt nem tartod.
 refused.here = Ezt máshol, egy mesternél lehet elintézni.
+refused.here.at = Ehhez beszélj vele: {0}.
 
 # A slot's name: {0} its id as the stance writes it (I, II).
 slot.name = {0}. hely
@@ -34,7 +35,10 @@ section.faces = Neked tartható
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} tartva
 section.kind.capped = {0}: {1, number} / {2, number} tartva
+slot.meta.empty = Üres: tarts itt valamit
 slot.meta.closed = Zárt
+slot.meta.needs.pick = Ezzel nyílik meg: {0}
+slot.meta.needs.pick.at = Ezzel nyílik meg: {0}, innen: {1}
 state.held = Tartva
 state.open = Nyitott
 state.closed = Zárt
@@ -42,11 +46,23 @@ state.not_held = Nincs tartva
 block.opens = Mi nyitja
 # In slot.needs.pick {0} is what must be learned first.
 slot.needs.pick = Tanuld meg: {0}
+slot.needs.pick.at = Szerezd meg: {0}, innen: {1}
 slot.needs.none = Az elejétől nyitott
 # In slot.lead.held {0} is what the slot holds.
 slot.lead.held = Tartja: {0}.
 slot.lead.empty = Üres. Tarts itt valamit, hogy számítson.
 slot.lead.closed = Egyelőre zárva. Megnyílik, ha megfelelsz annak, amit kér.
+block.guide.start = Hogyan kezdj hozzá
+block.guide.fill = Hogyan töltsd meg
+guide.learn = Tanulj meg valamit, amit tarthatsz
+guide.learn.at = Tanulj meg valamit, amit tarthatsz, innen: {0}
+guide.learn.other = Tanulj meg valamit olyan fajtából, amely még nincs tele
+guide.learn.other.at = Tanulj meg valamit olyan fajtából, amely még nincs tele, innen: {0}
+guide.hold = Válaszd ki a listában, majd nyomd meg a Tartás gombot
+guide.hold.at = Beszélj vele: {0}, válaszd ki, majd nyomd meg a Tartás gombot
+guide.open = Nézd meg, mit tanulhatsz
+block.ready = Tartható
+block.kinds = Az egyes fajták tartásának ára
 # In face.meta.held {0} is the slot.
 face.meta.held = Tartva: {0}
 face.meta.not_held = Nincs tartva

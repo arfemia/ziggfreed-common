@@ -2,11 +2,26 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Treinador
+page.lead = Um treinador ensina lições das suas habilidades. Escolha uma habilidade para ver o que cada lição dá e o que exige. Num quadro, um ponto aceso está aprendido, um ponto sobre ouro está disponível agora, um ponto apagado abre depois, um cadeado pede outra coisa antes, e um anel marca uma lição que você segue aprendendo, rank por rank.
 page.empty = Não há nada para aprender aqui agora.
+filter.all = Tudo
+filter.ready = Disponíveis agora
+filter.none = Nenhuma habilidade aqui passa neste filtro. Escolha Tudo para ver todas.
+tile.learned = {0, number} de {1, number} aprendidas
+tile.count = {0, number} {0, plural, one {oferta} other {ofertas}}
+tile.ready = {0, number} para aprender
+tile.collect = {0, number} para coletar
+tile.done = Tudo aprendido
+tile.next = Próxima no nível {0, number}
+tile.later = Mais para aprender depois
+tile.more = +{0, number}
+tile.step = {0}: {1}
+skill.meta = Seu nível {0, number}, {1}
 page.unavailable = Este treinador não pode ensinar você agora.
 action.failed = Algo deu errado. Tente de novo daqui a pouco.
 none = Não há treinador aqui.
 refused.far = Vá até o treinador para fazer isto.
+part.feats = Proezas
 
 part.learn = Aprender
 part.quests = Missões
@@ -15,6 +30,11 @@ part.services = Serviços
 learn.meta = {0}, nível {1, number}
 learn.cost = {0, number} {0, plural, one {ponto} other {pontos}}
 learn.block = O que exige
+learn.block.rank = Para o rank {0, number}
+learn.gives = O que dá
+learn.gives.rank = No rank {0, number}
+learn.action.rank = Aprender rank {0, number}
+learn.state.rank = Rank {0, number}
 learn.need.level = Alcance o nível {0, number} em {1}
 learn.need.free = Aprendizado gratuito
 learn.need.points = {0, number} {0, plural, one {ponto} other {pontos}} de {1}
@@ -26,6 +46,8 @@ learn.state.learn = Aprender
 learn.state.learned = Aprendido
 learn.state.level = Nível {0, number}
 learn.state.locked = Bloqueado
+learn.state.later = Ainda não
+feats.pays.more = {0} e mais {1, number}
 # Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
 
 quest.meta = Missão

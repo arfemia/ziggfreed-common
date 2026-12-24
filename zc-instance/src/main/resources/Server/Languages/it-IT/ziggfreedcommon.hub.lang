@@ -43,6 +43,8 @@ board.notice.description = Ancora nulla appeso. Gli avvisi dell'hub compariranno
 # The sign at the way into every empty lot.
 sign.building.name = In Costruzione
 sign.building.description = I costruttori goblin lavorano su questo punto. Presto qui si aprirà qualcosa di nuovo.
+glass.skylight.name = Vetro per Lucernario
+glass.skylight.description = Vetro limpido per un tetto. Tiene fuori pioggia e neve, cosa che il vetro normale non fa.
 
 # The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
 lore.welcome.name = Benvenuto nell'Hub del Tempio
@@ -54,6 +56,7 @@ lore.kweebec.description = A chiunque comandi i goblin,\n\nIl martellare cominci
 
 # The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
 builder.name = Costruttore Goblin
+redecorating = L'hub sta venendo riarredato. Entro un minuto tornerai da dove sei entrato, e potrai rientrare subito.
 
 # A way that cannot be taken.
 travel.closed = Quella strada è chiusa al momento.

@@ -35,6 +35,7 @@ form.poolentries.weight.hint = Bu statın havuzundaki diğerlerinin yanında ne 
 form.poolentries.position = Listedeki yeri
 form.poolentries.position.hint = Bu statın havuzunun listesindeki yeri, ilki 1.
 form.bonusrows.title = Bonus Satırlar
+form.bonusrows.desc = Bir blok kırınca, bir şey toplayınca, bir öldürmede ya da bir istasyonun biten işinde gelen her fazladan buluntu: açık olup olmadığı, ne sıklıkla geldiği ve verimin ona eklenip eklenmediği.
 form.bonusrows.heading.row = Buluntu
 form.bonusrows.note = Bu, buluntunun kendisi. İçindeki çekilişler, verdikleri ve çalıştırdıkları komutlar Bonus Droplar ekranında.
 form.bonusrows.enabled = Açık

@@ -6,10 +6,12 @@ find.stacked = Şanslı buluntu! (+{0, number})
 find.block = O bloktan fazladan bir şey çıktı
 find.harvest = Hasadınla birlikte fazladan bir şey geldi
 find.kill = Öldürmenden fazladan bir şey düştü
+find.station = İşinde fazladan bir şey çıktı
 
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Şanslı buluntular
 settings.note = Şanslı buluntu notları
+settings.note.hint = Kırdığın bir blok, bir hasat, bir öldürme ya da bir istasyondaki işin fazladan bir şey çıkarınca not gösterir. Yalnızca sen görürsün.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

@@ -6,10 +6,12 @@ find.stacked = Trouvaille chanceuse ! (+{0, number})
 find.block = Quelque chose en plus est sorti de ce bloc
 find.harvest = Quelque chose en plus est venu avec votre récolte
 find.kill = Quelque chose en plus est tombé de votre victime
+find.station = Quelque chose en plus est sorti de votre travail
 
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Trouvailles chanceuses
 settings.note = Notes de trouvailles chanceuses
+settings.note.hint = Affiche une note quand un bloc brisé, une récolte, une victime ou votre travail à une station donne quelque chose en plus. Vous seul la voyez.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

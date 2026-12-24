@@ -25,6 +25,46 @@ factor.pick_rank_of = ранг {0}
 # How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
 factor.track_branch_spent = очков потрачено в ветке
 factor.branch_points = очки {0}
+giver.kind.talent = Талант
+giver.kind.mastery = Мастерство
+giver.kind.technique = Приём
+giver.kind.stance = Удерживается в ячейке
+giver.kind.points = Потраченные очки
+giver.kind.stacks = Накопленные стаки
+giver.on_track = {0}, {1}
+giver.points = Очки в «{0}»
+giver.talent = Талант
+giver.prestige = Престиж
+giver.world = Этот мир
+giver.rested = Опыт за отдых
+giver.idle = Бездействие
+giver.bonus = Бонусный опыт
+giver.held.bonus = Больше всего может добавить бонусный опыт
+giver.held.boost = Больше всего могут добавить бусты
+giver.held.shared = У части из них общий предел
+giver.held.other = Ограничение
+giver.held.least = Прирост никогда не уходит ниже нуля
+gain.tile = Опыт «{0}»: {1}
+gain.tile.none = Опыт «{0}»: нет
+gain.tile.top = Опыт «{0}»: максимальный уровень
+gain.pays = Прирост на {0, number} опыта сейчас даёт вам {1, number}.
+gain.cut = Всего выходит {0, number}, но до максимального уровня осталось только {1, number}.
+gain.base = Базовое количество задаёт то, что вы делаете. Повторяя одно и то же на одном месте, можно получать меньше.
+gain.nothing = Сейчас его ничто не повышает.
+gain.section.adding = Что к этому прибавляется
+gain.section.adding.more = Затем прибавляется к результату
+gain.section.multiplying = Затем умножается на
+gain.section.on_top = Затем добавляется сверху
+gain.on_top = +{0, number} опыта
+gain.left = Осталось {0}
+gain.pool = Осталось израсходовать опыта: {0, number}
+gain.outdone = Учитывается более сильный буст
+gain.top = «{0}» на максимальном уровне.
+gain.locked = Вы пока не выполняете то, что нужно для «{0}».
+gain.stopped = «{0}» сейчас не даёт опыта.
+gain.stopped.by = «{0}» сейчас не даёт опыта по такой причине: {1}.
+gain.stopped.idle = Опыт приостановлен, пока вы не начнёте двигаться.
+gain.stopped.world = В этом мире нет опыта для «{0}».
 
 # The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
 claims.section = Выборы ждут
@@ -67,6 +107,8 @@ respec.kind.nothing = {0} у вас нечего очищать.
 # A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
 reward.gain = +{0, number} {1}
 reward.loss = {0, number} {1}
+reward.minutes = Опыт «{1}» за {0, number} {0, plural, one {минуту} few {минуты} many {минут} other {минуты}} игры на вашем уровне
+reward.minutes.level = Опыт «{1}» за {0, number} {0, plural, one {минуту} few {минуты} many {минут} other {минуты}} игры на уровне {2, number}
 # A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
 # minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
 # pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
@@ -74,6 +116,8 @@ lamp.item.name = Лампа практики
 lamp.item.description = Используйте, чтобы выбрать, куда пойдут минуты игры.
 lamp.item.one = Используйте, чтобы выбрать, куда пойдут {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}} игры. Они засчитываются по вашему уровню там.
 lamp.item.many = Используйте, чтобы выбрать {1, number} разных мест для {0, number} {0, plural, one {минуты} few {минут} many {минут} other {минут}} игры в каждом. В каждом засчитывается по вашему уровню там.
+lamp.reward = Лампа практики: опыт за {0, number} {0, plural, one {минуту} few {минуты} many {минут} other {минуты}} игры на вашем уровне в каждом из выбранных вами мест ({1, number})
+lamp.reward.one = Лампа практики: опыт за {0, number} {0, plural, one {минуту} few {минуты} many {минут} other {минуты}} игры на вашем уровне, где вы выберете
 lamp.title = Лампа практики
 lamp.line.one = Выберите, куда пойдут {0, number} {0, plural, one {минута} few {минуты} many {минут} other {минуты}} игры. Они засчитываются по вашему уровню там.
 lamp.line.many = Выберите {1, number} разных мест для {0, number} {0, plural, one {минуты} few {минут} many {минут} other {минут}} игры в каждом. В каждом засчитывается по вашему уровню.
@@ -284,6 +328,7 @@ command.respec.needed = Укажите трек через --track=<id> или �
 command.undo.needed = {0} пока не может отменить {1}: он нужен более позднему выбору. Сначала отмените тот.
 # In command.undo.needed.batch {0} is the player, {1} how many picks the batch made in one go holds, {2} the track.
 command.undo.needed.batch = {0} пока не может отменить выборы ({1, number}), сделанные за один раз на {2}: более позднему выбору {1, plural, one {он нужен} few {они нужны} many {они нужны} other {они нужны}}. Сначала отмените тот.
+command.undo.cannot_pay = {0} пока не может отменить этот сброс: при отмене забирается то, что дал сброс.
 # The saved builds. {0} is the track, {1} the player, {2} the build's number, {3} how many picks; in build.no_slot {1}
 # is how many builds the track keeps. In the build list's lines {0} is the build's number and {1} how many picks.
 command.build.slot.needed = Укажите сохранённую сборку через --slot=<n>.
@@ -440,7 +485,7 @@ form.settings.gainstats.min.hint = Наименьшее значение, до �
 form.settings.gainstats.max = Бонус у всех
 form.settings.gainstats.max.hint = Бонус, который есть у каждого игрока на каждом треке до снаряжения и талантов, в процентах. 0 не даёт ничего; 10 даёт всем на 10% больше на каждый навык и репутацию.
 form.settings.gainstats.hide = Скрыть в подсказках предметов
-form.settings.gainstats.hide.hint = Вкл убирает бонус трека из подсказки предмета. Выкл показывает его, так что предмет, повышающий один навык, об этом говорит.
+form.settings.gainstats.hide.hint = Вкл убирает бонус трека из подсказки предмета и со страницы «Ваши характеристики». Выкл показывает его, так что предмет, повышающий один навык, об этом говорит.
 gain_stat = {track}, бонус опыта: {value}%
 gain_stat.reputation = {track}, прирост: {value}%
 form.settings.heading.prestige = Ранги престижа
@@ -633,6 +678,7 @@ form.builds.heading.builds = Сборки
 form.builds.max = Сборок для всех
 form.builds.max.hint = Сколько сборок каждый игрок может сохранить на треке и менять между ними. 0 оставляет только те, что открывает ключ.
 form.builds.slots = Дополнительные сборки
+form.builds.slots.hint = Каждая следующая сборка это имя, знак равенства и выбор, который её открывает, через запятую: Shelf=Your_Build_Key. Они считаются дальше от «Сборок для всех» в этом порядке: если там 1, то первая это сборка 2, следующая 3. Слово Track в фигурных скобках внутри выбора означает id самого трека. Сохранённая сборка игрока остаётся под своим номером, так что на работающем сервере новый порядок меняет, какой выбор её открывает, и ничего сохранённого не теряется. Собственное условие сборки и строка, которую игрок видит, пока она закрыта, остаются в файле.
 form.builds.heading.swap = Цена смены
 form.builds.swap.essence = Эссенция жизни за смену
 form.builds.swap.essence.hint = Сколько Эссенции жизни стоит смена на сохранённую сборку. 0 значит бесплатно.

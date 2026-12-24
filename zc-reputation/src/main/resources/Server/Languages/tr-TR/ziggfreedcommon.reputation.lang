@@ -45,6 +45,7 @@ earn.gear.less = Ekipmanın burada kazandığını %{0, number} azaltır.
 road.start = Herkesin başladığı yer
 road.from = {0, number} itibardan
 road.to_go = {0, number} kaldı
+road.meta = {0}. {1}
 road.opens = Açar: {0}
 road.unlocked = Açıldı: {0}
 road.pays = {0} öder.

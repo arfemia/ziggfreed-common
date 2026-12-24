@@ -1,0 +1,58 @@
+# The Your Stats page (stats/page/StatsPage): what gives a player each stat. The file name is the key PREFIX: an entry
+# here resolves as ziggfreedcommon.statpage.<key>. menu.tab is its label on the menu's rail, at most 20 letters.
+menu.tab = İstatistiklerin
+title = İstatistiklerin
+lead = Giydiğin, öğrendiğin, yediğin ve içtiğin, istatistiklerini değiştiren her şey. Onu sana neyin verdiğini görmek için bir istatistik seç.
+
+# The first group button, every group at once. The groups' own names are in ziggfreedcommon.statgroup.lang.
+group.all = Tümü
+
+# Under a stat's name on its tile.
+state.capped = Sınırında
+state.idle = Şu an sayılmıyor
+
+# A player nothing gives any other stat yet.
+where = Perkler, ekipman ve yemek sana daha çok istatistik verir. Her biri, bir şey onu sana verince burada görünür.
+
+# A stat's page. {0} is an amount, written by percent below for a stat that is a percent.
+percent = {0, number}%
+cap.both = {0} sayılıyor, sende {1} var
+cap.at = En çok {0} sayılır
+nothing = Henüz hiçbir şey sana bunu vermiyor.
+unread = Bu şu an okunamadı.
+
+# Why what counts and what you have differ without a cap: a bonus paid for each foe near you, one that is as low as it
+# can go, one this world or game mode switches off, and one with no reason to name.
+held.each_foe = Şu an {0} sayılıyor, çünkü yakınındaki her düşman için artıyor
+held.floor = {0} altına inemez, sende {1} var
+held.off_here = Bu dünyada ya da oyun modunda {1} değerinin yalnız {0} kadarı sayılır
+held.plain = Şu an {0} sayılıyor, sende {1} var
+
+# In place of a name, for a stat another page linked to that this one does not show.
+unlisted = Bu istatistik
+
+# Its two lists.
+section.counting = Neler veriyor
+section.waiting = Şu an sayılmayanlar
+
+# What the stat's file starts everyone at.
+base = Herkesin başlangıcı
+
+# A bonus that multiplies ({0} is 1.1 for a tenth more), and one that would.
+multiplies = Onu {0, number} ile çarpar
+times = x{0, number}
+
+# When a bonus counts. {0} is the condition in the words talents use, such as "while you hold a block" or "on hits
+# against Undead".
+when = {0} sayılır
+when.off_here = Bu dünyada ya da oyun modunda çalışmaz
+when.unknown = Gereken bir şeyi bekliyor
+
+# Several bonuses that pay at most {0} between them.
+shared = Benzerleriyle birlikte en çok {0}
+
+# Another stat of yours that is added on top of this one ("Damage: +10%"), under its name.
+beside = Bunun üstüne eklenir
+
+# A bonus whose source could not be read.
+row.unknown = Başka bir şey

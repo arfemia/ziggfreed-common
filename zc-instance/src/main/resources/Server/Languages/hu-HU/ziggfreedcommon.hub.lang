@@ -43,6 +43,8 @@ board.notice.description = Még semmi sincs kitűzve. A központ hirdetései itt
 # The sign at the way into every empty lot.
 sign.building.name = Építés Alatt
 sign.building.description = A goblin építők ezen a helyen dolgoznak. Hamarosan valami új nyílik itt.
+glass.skylight.name = Tetőablaküveg
+glass.skylight.description = Átlátszó üveg tetőnek. Kint tartja az esőt és a havat, amit a sima üveg nem.
 
 # The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
 lore.welcome.name = Üdv a Templomközpontban
@@ -54,6 +56,7 @@ lore.kweebec.description = Annak, aki a goblinokért felel,\n\nA kalapálás nap
 
 # The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
 builder.name = Goblin Építő
+redecorating = A központot átrendezik. Egy percen belül visszakerülsz oda, ahol bejöttél, és rögtön visszamehetsz.
 
 # A way that cannot be taken.
 travel.closed = Arra most zárva van az út.

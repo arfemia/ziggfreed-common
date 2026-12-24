@@ -22,6 +22,7 @@ form.districts.base.hint = A prefab, amelyből a negyed épül, például MyPack
 form.districts.overlays = Átfedő prefabok
 form.districts.overlays.hint = Az alap fölé sorrendben írt prefabok, vesszővel elválasztva: díszítés vagy évszaki dekor. Az üres azt jelenti, hogy nincs.
 form.districts.floor = Padlóblokk
+form.districts.floor.hint = A blokk, amiből a telek talaja készül. Üresen a központ saját talaja marad.
 form.districts.containers = Ládák és tárolók megtartása
 form.districts.containers.hint = Bekapcsolva megtartja a prefabok ládáit és más tárolóit. Kikapcsolva kihagyja őket, mivel minden példány újra tele építi őket.
 form.districts.heading.marker = Térképjelölő

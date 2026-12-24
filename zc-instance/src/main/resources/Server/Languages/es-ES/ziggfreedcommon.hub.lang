@@ -43,6 +43,8 @@ board.notice.description = Aún no hay nada clavado. Los avisos del hub se ponen
 # The sign at the way into every empty lot.
 sign.building.name = En construcción
 sign.building.description = Los constructores goblin están trabajando en este lugar. Pronto se abrirá algo nuevo aquí.
+glass.skylight.name = Vidrio de Claraboya
+glass.skylight.description = Vidrio transparente para un tejado. No deja pasar la lluvia ni la nieve, cosa que el vidrio corriente no hace.
 
 # The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
 lore.welcome.name = Bienvenido al Hub del Templo
@@ -54,6 +56,7 @@ lore.kweebec.description = A quien esté al mando de los goblins:\n\nEl martille
 
 # The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
 builder.name = Constructor goblin
+redecorating = Están redecorando el hub. En menos de un minuto volverás a donde entraste, y podrás entrar de nuevo enseguida.
 
 # A way that cannot be taken.
 travel.closed = Ese camino está cerrado ahora mismo.
