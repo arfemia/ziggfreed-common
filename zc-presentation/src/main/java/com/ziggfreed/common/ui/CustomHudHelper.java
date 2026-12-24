@@ -1,6 +1,9 @@
 package com.ziggfreed.common.ui;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 import javax.annotation.Nonnull;
 
@@ -25,13 +28,17 @@ import com.ziggfreed.common.util.SafeLog;
  * <p><b>Limitation:</b> because the HUD subclass is consumer-owned, this is a thin
  * register/strip facade, not a generic HUD. The consumer keeps a reference to the
  * passed-in HUD instance for later partial {@code update(false, cb)} pushes - this
- * helper does not retain it.
+ * helper does not hand it back.
  *
  * <p>World-thread only (reads the {@link Player} / {@link PlayerRef} components and
  * writes HUD packets). Fully try-guarded so a HUD failure never throws into the
  * round loop.
  */
 public final class CustomHudHelper {
+
+    /** The overlays {@link #install} registered, held weakly: what a restore naming no key may remove. */
+    private static final Set<CustomUIHud> INSTALLED =
+            Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     private CustomHudHelper() {
     }
@@ -56,6 +63,7 @@ public final class CustomHudHelper {
             }
             HudManager manager = player.getHudManager();
             manager.addCustomHud(playerRef, hud);
+            INSTALLED.add(hud);
             manager.setVisibleHudComponents(playerRef, kept);
             return true;
         } catch (Throwable t) {
@@ -66,7 +74,7 @@ public final class CustomHudHelper {
 
     /**
      * Remove ONE custom HUD by key without otherwise touching the native HUD set.
-     * (Use {@link #restore} to also reset the stripped native HUD.)
+     * (Use {@link #restore(Store, Ref, String)} to also reset the stripped native HUD.)
      */
     public static void remove(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
                               @Nonnull String hudKey) {
@@ -83,8 +91,38 @@ public final class CustomHudHelper {
     }
 
     /**
-     * Restore the default native HUD and drop all custom overlays for a player. The
-     * symmetric teardown for {@link #install}; call on exit / death / round-end.
+     * Restore the default native HUD and drop the caller's own overlay, the one under
+     * {@code hudKey}. The symmetric teardown for {@link #install}; call on exit / death /
+     * round-end.
+     *
+     * <p>Every other custom HUD on the player stays, drawn and updating. Never the engine's
+     * {@code HudManager.resetHud} here: it drops every mod's HUD from the client, and the
+     * next partial update from a HUD that did not know it was dropped disconnects the player.
+     *
+     * @param hudKey the overlay's key ({@link CustomUIHud#getKey()}); a key the player holds
+     *               no HUD under only restores the native HUD
+     */
+    public static void restore(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref,
+                               @Nonnull String hudKey) {
+        try {
+            Player player = store.getComponent(ref, Player.getComponentType());
+            PlayerRef playerRef = store.getComponent(ref, PlayerRef.getComponentType());
+            if (player == null || playerRef == null) {
+                return;
+            }
+            HudManager manager = player.getHudManager();
+            manager.resetVisibleHudComponents(playerRef);
+            manager.removeCustomHud(playerRef, hudKey);
+        } catch (Throwable t) {
+            SafeLog.fine("CustomHudHelper.restore failed: " + t.getMessage());
+        }
+    }
+
+    /**
+     * As {@link #restore(Store, Ref, String)}, for a caller that does not name its overlay:
+     * drops the one {@link #install} put on this player. When the player holds several
+     * installed overlays nothing says which is the caller's, so all of them stay and only the
+     * native HUD is restored, with a warning. Prefer the form that names the key.
      */
     public static void restore(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> ref) {
         try {
@@ -93,7 +131,16 @@ public final class CustomHudHelper {
             if (player == null || playerRef == null) {
                 return;
             }
-            player.getHudManager().resetHud(playerRef);
+            HudManager manager = player.getHudManager();
+            List<String> installed = manager.getCustomHuds().values().stream()
+                    .filter(INSTALLED::contains).map(CustomUIHud::getKey).toList();
+            manager.resetVisibleHudComponents(playerRef);
+            if (installed.size() == 1) {
+                manager.removeCustomHud(playerRef, installed.getFirst());
+            } else if (installed.size() > 1) {
+                SafeLog.warn("CustomHudHelper.restore was given no HUD key while " + installed
+                        + " are all installed, so none was removed; name the key to remove one");
+            }
         } catch (Throwable t) {
             SafeLog.fine("CustomHudHelper.restore failed: " + t.getMessage());
         }
