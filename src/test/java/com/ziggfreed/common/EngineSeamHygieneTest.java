@@ -29,7 +29,8 @@ import org.junit.jupiter.api.Test;
  * {@code ui/toast/ToastablePage} (its {@code writeInPlace}), the two names Update 7 renamed
  * ({@code PageManager.updateCustomPage}, {@code protocol.DurabilityOperator}) appear nowhere, and neither
  * do the engine's two schedulers Update 8 removes ({@code HytaleServer.SCHEDULED_EXECUTOR},
- * {@code World.scheduleAfter}): delayed work goes through zc-core's {@code util/ZigScheduler}.
+ * {@code World.scheduleAfter}): delayed work goes through zc-core's {@code util/ZigScheduler}. Nor does
+ * {@code HudManager.resetHud}, which drops every mod's HUD: {@code ui/CustomHudHelper.restore} drops one.
  *
  * <p><b>Why it is worth a build failure.</b> Each seam is where the next engine rename lands: the
  * banner's boolean overloads and the page update moved under Update 7, and a second caller is a second
@@ -83,7 +84,10 @@ class EngineSeamHygieneTest {
                     "schedule through zc-core's util/ZigScheduler"),
             new Rule("World.scheduleAfter, which Update 8 removes",
                     Pattern.compile("\\.scheduleAfter\\s*\\("), Set.of(),
-                    "hop after a delay through ZigScheduler.schedule(task, delay, unit, world)"));
+                    "hop after a delay through ZigScheduler.schedule(task, delay, unit, world)"),
+            new Rule("HudManager.resetHud, which drops every mod's HUD and so disconnects a player one still updates",
+                    Pattern.compile("\\bresetHud\\s*\\("), Set.of(),
+                    "drop your own HUD by its key through zc-presentation's ui/CustomHudHelper.restore"));
 
     private static final String ELSEWHERE = "zc-instance/src/main/java/com/ziggfreed/common/lobby/Elsewhere.java";
 
@@ -207,6 +211,15 @@ class EngineSeamHygieneTest {
                 List.of("        world.scheduleAfter(() -> recheck(world), 50, TimeUnit.MILLISECONDS);")).size());
         assertEquals(0, violations(ELSEWHERE,
                 List.of("        ZigScheduler.schedule(() -> recheck(world), 50, TimeUnit.MILLISECONDS, world);")).size());
+    }
+
+    @Test
+    void theResetOfEveryModsHudIsFlaggedAndDroppingOnesOwnPasses() {
+        assertEquals(1, violations(ELSEWHERE,
+                List.of("            player.getHudManager().resetHud(playerRef);")).size());
+        assertEquals(0, violations(ELSEWHERE, List.of(
+                "            manager.resetVisibleHudComponents(playerRef);",
+                "            manager.removeCustomHud(playerRef, hudKey);")).size());
     }
 
     @Test
