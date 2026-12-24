@@ -43,6 +43,8 @@ board.notice.description = Rien d'affiché pour l'instant. Les avis du hub seron
 # The sign at the way into every empty lot.
 sign.building.name = En construction
 sign.building.description = Les bâtisseurs gobelins travaillent à cet endroit. Quelque chose de nouveau s'y ouvre bientôt.
+glass.skylight.name = Verre de lucarne
+glass.skylight.description = Du verre transparent pour un toit. Il arrête la pluie et la neige, ce que le verre ordinaire ne fait pas.
 
 # The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
 lore.welcome.name = Bienvenue au hub du temple
@@ -54,6 +56,7 @@ lore.kweebec.description = À qui commande les gobelins,\n\nLes coups de marteau
 
 # The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
 builder.name = Bâtisseur gobelin
+redecorating = Le hub est en train d'être redécoré. D'ici une minute, vous serez de retour là où vous êtes entré, et vous pourrez rentrer aussitôt.
 
 # A way that cannot be taken.
 travel.closed = Ce chemin est fermé pour l'instant.

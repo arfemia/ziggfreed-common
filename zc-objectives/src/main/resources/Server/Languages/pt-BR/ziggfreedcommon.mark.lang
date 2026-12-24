@@ -5,6 +5,8 @@
 
 # How a name and a mark sit together in a menu or a chat line: {0} is the name, {1} the mark's sign.
 name = {0} {1}
+chip = {0}: mostra {1} depois do seu nome
+chip.plain = {0}: aparece depois do seu nome
 
 # How a Mark reward reads on a reward chip: {0} is the mark's name, {1} its sign.
 

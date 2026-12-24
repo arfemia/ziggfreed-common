@@ -19,6 +19,7 @@ refused.kind.named = Больше {0} одновременно держать н
 refused.slot = Все открытые слоты заняты. Сначала отпустите что-нибудь.
 refused.not_held = Вы это не держите.
 refused.here = Это делается у учителя в другом месте.
+refused.here.at = Поговорите с {0}, чтобы сделать это.
 
 # A slot's name: {0} its id as the stance writes it (I, II).
 slot.name = Слот {0}
@@ -34,7 +35,10 @@ section.faces = Что вы можете держать
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: удерживается {1, number}
 section.kind.capped = {0}: удерживается {1, number} из {2, number}
+slot.meta.empty = Пусто: удерживайте что-нибудь здесь
 slot.meta.closed = Закрыто
+slot.meta.needs.pick = Откроется с: {0}
+slot.meta.needs.pick.at = Откроется с: {0} (у {1})
 state.held = Удерживается
 state.open = Открыто
 state.closed = Закрыто
@@ -42,11 +46,23 @@ state.not_held = Не удерживается
 block.opens = Что её открывает
 # In slot.needs.pick {0} is what must be learned first.
 slot.needs.pick = Изучите: {0}
+slot.needs.pick.at = Получите {0} у {1}
 slot.needs.none = Открыта с самого начала
 # In slot.lead.held {0} is what the slot holds.
 slot.lead.held = Держит: {0}.
 slot.lead.empty = Пусто. Держите здесь что-нибудь, чтобы это считалось.
 slot.lead.closed = Пока закрыт. Откроется, когда вы выполните его условия.
+block.guide.start = С чего начать
+block.guide.fill = Как заполнить
+guide.learn = Изучите то, что можно удерживать
+guide.learn.at = Изучите то, что можно удерживать, у {0}
+guide.learn.other = Изучите что-нибудь того вида, где ещё есть место
+guide.learn.other.at = Изучите что-нибудь того вида, где ещё есть место, у {0}
+guide.hold = Выберите это в списке и нажмите «Удерживать»
+guide.hold.at = Поговорите с {0}, выберите это и нажмите «Удерживать»
+guide.open = Что можно изучить
+block.ready = Можно удерживать
+block.kinds = Во что обходится удержание каждого вида
 # In face.meta.held {0} is the slot.
 face.meta.held = Удерживается в: {0}
 face.meta.not_held = Не удерживается

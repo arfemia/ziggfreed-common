@@ -3,6 +3,7 @@
 
 search.button = Keresés
 search.clear = Törlés
+page.back = Vissza
 
 # The shared progress-bar panel (Common/UI/Custom/Hud/ZigHudBars.ui): the gain beside a bar. A
 # bare signed number, grouped by the player's own client, so the value reads the same everywhere.
@@ -253,7 +254,7 @@ owner.tile.placements.line = Ki hol áll ebben a világban, és állíts ide val
 owner.tile.hud.title = HUD-elrendezés
 owner.tile.hud.line = Hol áll minden sáv és panel minden játékosnak.
 owner.form.save = Mentés
-owner.form.back = Vissza
+owner.form.back = Vissza a listához
 owner.form.reset = Visszaállítás
 owner.form.state.set = Itt beállítva
 owner.form.state.default = Alapértelmezett

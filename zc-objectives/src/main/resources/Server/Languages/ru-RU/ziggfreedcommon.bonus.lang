@@ -6,10 +6,12 @@ find.stacked = Удачная находка! (+{0, number})
 find.block = Из этого блока выпало что-то лишнее
 find.harvest = С вашим урожаем пришло что-то лишнее
 find.kill = С убитого выпало что-то лишнее
+find.station = В вашей работе нашлось кое-что сверху
 
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Удачные находки
 settings.note = Заметки об удачных находках
+settings.note.hint = Показывает записку, когда сломанный блок, сбор, убийство или работа на станции дают кое-что сверху. Видите только вы.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

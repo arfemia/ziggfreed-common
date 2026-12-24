@@ -1,0 +1,18 @@
+# What gives a player a stat, wherever a page lists it. The file name is the key PREFIX: an entry here resolves as
+# ziggfreedcommon.giver.<key>. A giver reads its own name (an item's, a set's, an effect's); these are the words for
+# what it is, shown under that name, and for the few with no name of their own.
+kind.worn = Надето
+kind.held = В руках
+kind.added = Добавлено к снаряжению
+kind.effect = Эффект на вас
+kind.turned = От другой вашей характеристики
+
+# An item, an effect or a stat with no name to show.
+item = Предмет вашего снаряжения
+effect = Эффект на вас
+turned = Другая ваша характеристика
+
+# What the game counts past everything a page could name: from armor, from effects, and from anything at all.
+worn.rest = Прочее снаряжение
+effect.rest = Прочие эффекты
+other = Что-то другое

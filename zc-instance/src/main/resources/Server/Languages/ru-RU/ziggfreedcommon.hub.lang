@@ -43,6 +43,8 @@ board.notice.description = Пока ничего не приколото. Зап
 # The sign at the way into every empty lot.
 sign.building.name = Идёт стройка
 sign.building.description = Гоблины-строители работают над этим местом. Скоро здесь откроется что-то новое.
+glass.skylight.name = Стекло светового люка
+glass.skylight.description = Прозрачное стекло для крыши. Оно не пропускает дождь и снег, а обычное стекло пропускает.
 
 # The notes on the Concourse, read with F on the game's lore page. The work order is in the goblins' own voice.
 lore.welcome.name = Добро пожаловать в хаб храма
@@ -54,6 +56,7 @@ lore.kweebec.description = Тому, кто главный над гоблина
 
 # The goblin builders at work on the Concourse's unfinished corner and on every empty large lot.
 builder.name = Гоблин-строитель
+redecorating = Хаб сейчас переоформляют. Через минуту вы вернётесь туда, откуда вошли, и сразу сможете зайти обратно.
 
 # A way that cannot be taken.
 travel.closed = Этот путь сейчас закрыт.

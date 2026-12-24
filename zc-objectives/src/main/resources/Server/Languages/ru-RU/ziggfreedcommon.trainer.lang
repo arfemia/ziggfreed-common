@@ -2,11 +2,26 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Учитель
+page.lead = Учитель даёт уроки по вашим навыкам. Выберите навык, чтобы увидеть, что даёт каждый урок и что для него нужно. На плитке горящая точка значит изученное, точка на золоте готова сейчас, тусклая откроется позже, замок требует сначала чего-то другого, а кольцо отмечает урок, который учат дальше, ранг за рангом.
 page.empty = Сейчас здесь нечему учиться.
+filter.all = Все
+filter.ready = Можно сейчас
+filter.none = Ни один навык здесь не подходит под фильтр. Выберите «Все», чтобы увидеть все.
+tile.learned = Изучено {0, number} из {1, number}
+tile.count = {0, number} {0, plural, one {предложение} few {предложения} many {предложений} other {предложения}}
+tile.ready = Можно изучить: {0, number}
+tile.collect = К получению: {0, number}
+tile.done = Всё изучено
+tile.next = Следующее на уровне {0, number}
+tile.later = Позже будет ещё
+tile.more = +{0, number}
+tile.step = {0}: {1}
+skill.meta = Ваш уровень: {0, number}, {1}
 page.unavailable = Этот учитель сейчас не может вас учить.
 action.failed = Что-то пошло не так. Попробуйте через минуту.
 none = Здесь нет учителя.
 refused.far = Подойдите к учителю, чтобы сделать это.
+part.feats = Подвиги
 
 part.learn = Обучение
 part.quests = Квесты
@@ -15,6 +30,11 @@ part.services = Услуги
 learn.meta = {0}, уровень {1, number}
 learn.cost = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}}
 learn.block = Что для этого нужно
+learn.block.rank = Для ранга {0, number}
+learn.gives = Что это даёт
+learn.gives.rank = На ранге {0, number}
+learn.action.rank = Изучить ранг {0, number}
+learn.state.rank = Ранг {0, number}
 learn.need.level = Достигните уровня {0, number} в «{1}»
 learn.need.free = Учится бесплатно
 learn.need.points = {0, number} {0, plural, one {очко} few {очка} many {очков} other {очка}} из «{1}»
@@ -26,6 +46,8 @@ learn.state.learn = Изучить
 learn.state.learned = Изучено
 learn.state.level = Уровень {0, number}
 learn.state.locked = Закрыто
+learn.state.later = Ещё нет
+feats.pays.more = {0} и ещё {1, number}
 # Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
 
 quest.meta = Квест

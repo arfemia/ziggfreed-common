@@ -1,0 +1,10 @@
+# What a player still lacks to pay for something: the one line every refusal for a price says, whatever refused
+# (a shop, a talent, a stance, a saved build's swap, a reroll, a fusion, an ability's cost, a dungeon's entry).
+# The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.need.<key>.
+# {0} in line is what is missing, one or more parts joined as a list (ziggfreedcommon.fmt.lang's list.*), each an
+# amount and its name (fmt's amount, or a wallet's own amount line such as "3 Mastery Points").
+
+line = Hâlâ {0} gerekiyor.
+
+# The same said about another player, as an operator's command answers: {0} the player's name, {1} what is missing.
+line.named = {0} için hâlâ {1} gerekiyor.

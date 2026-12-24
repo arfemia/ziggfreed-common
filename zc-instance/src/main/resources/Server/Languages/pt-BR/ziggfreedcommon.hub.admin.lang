@@ -22,6 +22,7 @@ form.districts.base.hint = O prefab de que o distrito é feito, como MyPack.Hub.
 form.districts.overlays = Prefabs de sobreposição
 form.districts.overlays.hint = Prefabs escritos sobre a base em ordem, separados por vírgulas: enfeites ou decoração sazonal. Vazio significa nenhum.
 form.districts.floor = Bloco do piso
+form.districts.floor.hint = O bloco em que o chão do lote é assentado. Vazio usa o chão próprio do hub.
 form.districts.containers = Manter baús e recipientes
 form.districts.containers.hint = Ligado mantém os baús e outros recipientes dos prefabs. Desligado os deixa de fora, já que toda cópia os constrói cheios de novo.
 form.districts.heading.marker = Marcador no mapa

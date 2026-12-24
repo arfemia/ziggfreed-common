@@ -1,5 +1,8 @@
 cat = {0}{1}
 num = {0, number}
+decimal = {0, number}.{1}
+decimal.negative = -{0, number}.{1}
 amount = {0, number} {1}
 list.and = {0} ve {1}
 list.or = {0} veya {1}
+list.comma = {0}, {1}

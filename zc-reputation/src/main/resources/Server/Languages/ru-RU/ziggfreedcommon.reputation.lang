@@ -40,6 +40,7 @@ earn.gear.less = Ваше снаряжение снижает заработок
 road.start = Отсюда все начинают
 road.from = От {0, number} репутации
 road.to_go = Ещё {0, number}
+road.meta = {0}. {1}
 road.opens = Открывает: {0}
 road.unlocked = Открыто: {0}
 road.pays = Платит: {0}.

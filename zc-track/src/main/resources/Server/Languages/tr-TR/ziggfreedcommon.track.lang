@@ -25,6 +25,46 @@ factor.pick_rank_of = {0} derecesi
 # How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
 factor.track_branch_spent = bir dalda harcanan puan
 factor.branch_points = {0} puanı
+giver.kind.talent = Perk
+giver.kind.mastery = Ustalık
+giver.kind.technique = Teknik
+giver.kind.stance = Yuvada tutulan
+giver.kind.points = Harcadığın puanlar
+giver.kind.stacks = Biriktirdiğin yığınlar
+giver.on_track = {0}, {1}
+giver.points = {0} içindeki puanlar
+giver.talent = Bir perk
+giver.prestige = Prestij
+giver.world = Bu dünya
+giver.rested = Dinlenmiş XP
+giver.idle = Boşta durma
+giver.bonus = Bonus XP
+giver.held.bonus = Bonus XP'nin ekleyebileceği en çok
+giver.held.boost = Boostların ekleyebileceği en çok
+giver.held.shared = Bunların bazıları tek bir sınırı paylaşır
+giver.held.other = Bir sınır
+giver.held.least = Bir kazanç asla sıfırın altına düşmez
+gain.tile = {0} XP'si: {1}
+gain.tile.none = {0} XP'si: yok
+gain.tile.top = {0} XP'si: en üst seviye
+gain.pays = {0, number} XP'lik bir kazanç şu an sana {1, number} öder.
+gain.cut = Bunların hepsi {0, number} eder, ama en üst seviyeye yalnızca {1, number} kaldı.
+gain.base = Temel miktarı yaptığın şey belirler. Tek bir yerde aynı şeyi tekrarlamak daha az ödeyebilir.
+gain.nothing = Şu an onu artıran bir şey yok.
+gain.section.adding = Ona ekleyenler
+gain.section.adding.more = Sonra sonuca eklenenler
+gain.section.multiplying = Sonra şununla çarpılır
+gain.section.on_top = Sonra üstüne eklenenler
+gain.on_top = +{0, number} XP
+gain.left = {0} kaldı
+gain.pool = Kullanılacak {0, number} XP kaldı
+gain.outdone = Onun yerine daha güçlü bir boost sayılıyor
+gain.top = {0} en üst seviyesinde.
+gain.locked = {0} için gerekenleri henüz karşılamıyorsun.
+gain.stopped = {0} şu an XP vermiyor.
+gain.stopped.by = {0} şu an XP vermiyor, nedeni: {1}.
+gain.stopped.idle = Sen hareket edene kadar XP duraklatıldı.
+gain.stopped.world = Bu dünya {0} XP'si vermiyor.
 
 # The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
 claims.section = Bekleyen seçimler
@@ -67,6 +107,8 @@ respec.kind.nothing = {0} için temizlenecek bir şeyin yok.
 # A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
 reward.gain = +{0, number} {1}
 reward.loss = {0, number} {1}
+reward.minutes = Seviyende {0, number} {0, plural, other {dakikalık}} oyuna denk {1} XP'si
+reward.minutes.level = {2, number}. seviyede {0, number} {0, plural, other {dakikalık}} oyuna denk {1} XP'si
 # A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
 # minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
 # pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
@@ -74,6 +116,8 @@ lamp.item.name = Alıştırma Lambası
 lamp.item.description = Oynama dakikalarının nereye gideceğini seçmek için kullan.
 lamp.item.one = {0, number} dakikalık oynamanın nereye gideceğini seçmek için kullan. Orada kendi seviyende ödenir.
 lamp.item.many = Her biri {0, number} dakikalık oynama için {1, number} farklı yer seçmek için kullan. Her biri orada kendi seviyende ödenir.
+lamp.reward = Bir Alıştırma Lambası: seçtiğin {1, number} yerin her birinde seviyende {0, number} {0, plural, other {dakikalık}} oyuna denk XP
+lamp.reward.one = Bir Alıştırma Lambası: seçtiğin yerde seviyende {0, number} {0, plural, other {dakikalık}} oyuna denk XP
 lamp.title = Alıştırma Lambası
 lamp.line.one = {0, number} dakikalık oynamanın nereye gideceğini seç. Orada seviyende ödenir.
 lamp.line.many = Her biri {0, number} dakikalık oynama için {1, number} farklı yer seç. Her biri orada seviyende ödenir.
@@ -284,6 +328,7 @@ command.respec.needed = Bir parkuru --track=<id> ile ya da bir sıfırlamayı --
 command.undo.needed = {0}, {1} seçimini henüz geri alamaz: sonraki bir seçim hâlâ ona ihtiyaç duyuyor. Önce onu geri al.
 # In command.undo.needed.batch {0} is the player, {1} how many picks the batch made in one go holds, {2} the track.
 command.undo.needed.batch = {0}, {2} üzerinde bir seferde yapılan {1, number} {1, plural, other {seçimi}} henüz geri alamaz: sonraki bir seçim hâlâ onlara ihtiyaç duyuyor. Önce onu geri al.
+command.undo.cannot_pay = {0} o sıfırlamayı henüz geri alamaz: sıfırlamanın verdiğini geri alır.
 # The saved builds. {0} is the track, {1} the player, {2} the build's number, {3} how many picks; in build.no_slot {1}
 # is how many builds the track keeps. In the build list's lines {0} is the build's number and {1} how many picks.
 command.build.slot.needed = Kayıtlı bir yapıyı --slot=<n> ile belirt.
@@ -440,7 +485,7 @@ form.settings.gainstats.min.hint = Bir parkurun kendi bonusunun itilebileceği e
 form.settings.gainstats.max = Herkesin sahip olduğu bonus
 form.settings.gainstats.max.hint = Ekipman ve perklerden önce her oyuncunun her parkurda sahip olduğu bonus, yüzde olarak. 0 hiç vermez; 10 herkese her yetenekte ve itibarda 10% fazla verir.
 form.settings.gainstats.hide = Eşya ipuçlarında gizle
-form.settings.gainstats.hide.hint = Açıkken bir parkurun kendi bonusu eşyanın ipucunda gösterilmez. Kapalıyken gösterir; bu yüzden tek bir yeteneği artıran eşya bunu söyler.
+form.settings.gainstats.hide.hint = Açıkken bir parkurun kendi bonusu eşyanın ipucunda ve İstatistiklerin sayfasında gösterilmez. Kapalıyken gösterir; bu yüzden tek bir yeteneği artıran eşya bunu söyler.
 gain_stat = {track} Bonus XP: {value}%
 gain_stat.reputation = {track} Kazanç: {value}%
 form.settings.heading.prestige = Prestij dereceleri
@@ -633,6 +678,7 @@ form.builds.heading.builds = Yapılar
 form.builds.max = Herkes için yapı
 form.builds.max.hint = Her oyuncunun parkurda kaç yapı kaydedip arasında geçiş yapabileceği. 0, bir anahtarın açtıkları dışında hiç tutmaz.
 form.builds.slots = Ek yapılar
+form.builds.slots.hint = Her ek yapı bir ad, bir eşittir işareti ve onu açan seçimdir, virgülle ayrılır: Shelf=Your_Build_Key. Bu sırayla Herkes için yapı sayısından devam ederler; yani orada 1 varsa ilki 2. yapı, sonraki 3. yapıdır. Bir seçim içindeki süslü parantezli Track sözcüğü parkurun kendi kimliğinin yerini tutar. Bir oyuncunun kayıtlı yapısı kendi numarasında kalır; yani canlı bir sunucuda yeni bir sıra onu hangi seçimin açtığını değiştirir ve kayıtlı hiçbir şey kaybolmaz. Bir yapının kendi koşulu ve kilitliyken oyuncunun onda okuduğu satır dosyada kalır.
 form.builds.heading.swap = Değiştirme bedeli
 form.builds.swap.essence = Değişim başına Yaşam Özü
 form.builds.swap.essence.hint = Kayıtlı bir yapıya geçişin Yaşam Özü olarak bedeli. 0 bedavadır.

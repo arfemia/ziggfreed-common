@@ -19,6 +19,7 @@ refused.kind.named = Não dá para manter mais {0} ao mesmo tempo. Solte um ante
 refused.slot = Todos os espaços abertos estão cheios. Solte algo antes.
 refused.not_held = Você não está mantendo isto.
 refused.here = Isto se faz com um treinador em outro lugar.
+refused.here.at = Fale com {0} para fazer isto.
 
 # A slot's name: {0} its id as the stance writes it (I, II).
 slot.name = Espaço {0}
@@ -34,7 +35,10 @@ section.faces = Suas para manter
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} mantido(s)
 section.kind.capped = {0}: {1, number} de {2, number} mantido(s)
+slot.meta.empty = Vazio: mantenha algo aqui
 slot.meta.closed = Fechado
+slot.meta.needs.pick = Abre com {0}
+slot.meta.needs.pick.at = Abre com {0} de {1}
 state.held = Mantida
 state.open = Aberto
 state.closed = Fechado
@@ -42,11 +46,23 @@ state.not_held = Não mantida
 block.opens = O que abre
 # In slot.needs.pick {0} is what must be learned first.
 slot.needs.pick = Aprenda {0}
+slot.needs.pick.at = Obtenha {0} com {1}
 slot.needs.none = Aberto desde o início
 # In slot.lead.held {0} is what the slot holds.
 slot.lead.held = Mantém {0}.
 slot.lead.empty = Vazio. Mantenha algo aqui para valer.
 slot.lead.closed = Fechado por enquanto. Abre quando você cumprir o que ele pede.
+block.guide.start = Como começar
+block.guide.fill = Como preencher
+guide.learn = Aprenda algo que você possa manter
+guide.learn.at = Aprenda algo que você possa manter com {0}
+guide.learn.other = Aprenda algo de um tipo que ainda não está cheio
+guide.learn.other.at = Aprenda algo de um tipo que ainda não está cheio com {0}
+guide.hold = Escolha na lista e pressione Manter
+guide.hold.at = Fale com {0}, escolha e pressione Manter
+guide.open = Veja o que aprender
+block.ready = Pronto para manter
+block.kinds = Quanto custa manter cada tipo
 # In face.meta.held {0} is the slot.
 face.meta.held = Mantido em {0}
 face.meta.not_held = Não mantida

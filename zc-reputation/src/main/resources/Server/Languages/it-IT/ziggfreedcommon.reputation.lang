@@ -143,6 +143,7 @@ earn.gear.less = Il tuo equipaggiamento riduce del {0, number}% ciò che guadagn
 road.start = Dove parte ognuno
 road.from = Da {0, number} di reputazione
 road.to_go = {0, number} mancanti
+road.meta = {0}. {1}
 road.opens = Apre: {0}
 road.unlocked = Sbloccato: {0}
 road.pays = Paga {0}.

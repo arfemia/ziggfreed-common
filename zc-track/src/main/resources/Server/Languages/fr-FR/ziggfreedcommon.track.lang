@@ -25,6 +25,46 @@ factor.pick_rank_of = rang de {0}
 # How a requirement on the points spent in a branch of a track's tree is named: generic, then for a branch ({0}).
 factor.track_branch_spent = points dépensés dans une branche
 factor.branch_points = points de {0}
+giver.kind.talent = Talent
+giver.kind.mastery = Maîtrise
+giver.kind.technique = Technique
+giver.kind.stance = Tenu dans un emplacement
+giver.kind.points = Points dépensés
+giver.kind.stacks = Cumuls accumulés
+giver.on_track = {0}, {1}
+giver.points = Points dans {0}
+giver.talent = Un talent
+giver.prestige = Prestige
+giver.world = Ce monde
+giver.rested = XP de repos
+giver.idle = À l'arrêt
+giver.bonus = XP bonus
+giver.held.bonus = Le maximum que l'XP bonus peut ajouter
+giver.held.boost = Le maximum que les boosts peuvent ajouter
+giver.held.shared = Certains de ceux-ci partagent une même limite
+giver.held.other = Une limite
+giver.held.least = Un gain ne descend jamais sous zéro
+gain.tile = XP de {0} : {1}
+gain.tile.none = XP de {0} : aucune
+gain.tile.top = XP de {0} : niveau maximal
+gain.pays = Un gain de {0, number} XP vous en rapporte {1, number} maintenant.
+gain.cut = Tout cela fait {0, number}, mais il ne reste que {1, number} avant le niveau maximal.
+gain.base = Ce que vous faites fixe le montant de base. Répéter la même chose au même endroit peut rapporter moins.
+gain.nothing = Rien ne l'augmente pour l'instant.
+gain.section.adding = Ce qui s'y ajoute
+gain.section.adding.more = Puis ajouté au résultat
+gain.section.multiplying = Puis multiplié par
+gain.section.on_top = Puis ajouté par-dessus
+gain.on_top = +{0, number} XP
+gain.left = Reste {0}
+gain.pool = Encore {0, number} XP à consommer
+gain.outdone = Un boost plus fort compte à la place
+gain.top = {0} est à son niveau maximal.
+gain.locked = Vous ne remplissez pas encore ce qu'exige {0}.
+gain.stopped = {0} ne donne pas d'XP pour l'instant.
+gain.stopped.by = {0} ne donne pas d'XP pour l'instant, à cause de ceci : {1}.
+gain.stopped.idle = L'XP est en pause jusqu'à ce que vous bougiez.
+gain.stopped.world = Ce monde ne donne pas d'XP de {0}.
 
 # The Claims tab's list of choices waiting. In claims.row.meta {0} is how many choices wait on the track.
 claims.section = Choix en attente
@@ -67,6 +107,8 @@ respec.kind.nothing = Vous n'avez rien que {0} effacerait.
 # A Track reward as it reads in a reward list: {0} the amount, {1} the track's name.
 reward.gain = +{0, number} {1}
 reward.loss = {0, number} {1}
+reward.minutes = XP de {1} valant {0, number} {0, plural, one {minute} other {minutes}} de jeu à votre niveau
+reward.minutes.level = XP de {1} valant {0, number} {0, plural, one {minute} other {minutes}} de jeu au niveau {2, number}
 # A lamp (minutes of play a player puts into tracks of their choice). lamp.item.* is the item's tooltip line: {0} the
 # minutes each pick pays, {1} how many picks. lamp.reward is how it reads in a reward list. lamp.pays is what one pick
 # pays beside it on the picker, lamp.paid the chat line after: {0} the amount, {1} the track.
@@ -74,6 +116,8 @@ lamp.item.name = Lampe d'entraînement
 lamp.item.description = Utilisez-la pour choisir où vont des minutes de jeu.
 lamp.item.one = Utilisez-la pour choisir où vont {0, number} minutes de jeu. Elles paient à votre propre niveau là-bas.
 lamp.item.many = Utilisez-la pour choisir {1, number} endroits différents pour {0, number} minutes de jeu chacun. Chacun paie à votre propre niveau là-bas.
+lamp.reward = Une Lampe d'entraînement : de l'XP valant {0, number} {0, plural, one {minute} other {minutes}} de jeu à votre niveau, dans chacun de {1, number} endroits au choix
+lamp.reward.one = Une Lampe d'entraînement : de l'XP valant {0, number} {0, plural, one {minute} other {minutes}} de jeu à votre niveau, là où vous voulez
 lamp.title = Lampe d'entraînement
 lamp.line.one = Choisissez où vont {0, number} minutes de jeu. Elles paient à votre niveau là-bas.
 lamp.line.many = Choisissez {1, number} endroits différents pour {0, number} minutes de jeu chacun. Chacun paie à votre niveau là-bas.
@@ -284,6 +328,7 @@ command.respec.needed = Nommez une piste avec --track=<id>, ou une réinitialisa
 command.undo.needed = {0} ne peut pas encore annuler {1} : un choix plus tardif en a encore besoin. Annulez d'abord celui-là.
 # In command.undo.needed.batch {0} is the player, {1} how many picks the batch made in one go holds, {2} the track.
 command.undo.needed.batch = {0} ne peut pas encore annuler les {1, number} {1, plural, one {choix} other {choix}} faits d'un coup sur {2} : un choix plus tardif en a encore besoin. Annulez d'abord celui-là.
+command.undo.cannot_pay = {0} ne peut pas encore annuler cette réinitialisation : elle reprend ce que la réinitialisation a donné.
 # The saved builds. {0} is the track, {1} the player, {2} the build's number, {3} how many picks; in build.no_slot {1}
 # is how many builds the track keeps. In the build list's lines {0} is the build's number and {1} how many picks.
 command.build.slot.needed = Nommez un build enregistré avec --slot=<n>.
@@ -440,7 +485,7 @@ form.settings.gainstats.min.hint = Le plus bas où le bonus propre d'une piste p
 form.settings.gainstats.max = Bonus de tout le monde
 form.settings.gainstats.max.hint = Le bonus que chaque joueur a sur chaque piste avant équipement et talents, en pourcentage. 0 n'en donne aucun ; 10 donne à tous 10% de plus sur chaque compétence et réputation.
 form.settings.gainstats.hide = Masquer dans les infobulles d'objet
-form.settings.gainstats.hide.hint = Activé, le bonus propre d'une piste n'apparaît pas dans l'infobulle d'un objet. Désactivé, il l'affiche, donc un objet qui améliore une compétence le dit.
+form.settings.gainstats.hide.hint = Activé, le bonus propre d'une piste n'apparaît ni dans l'infobulle d'un objet ni sur la page Vos statistiques. Désactivé, il l'affiche, donc un objet qui améliore une compétence le dit.
 gain_stat = Bonus d'XP de {track} : {value}%
 gain_stat.reputation = Gain de {track} : {value}%
 form.settings.heading.prestige = Rangs de prestige
@@ -633,6 +678,7 @@ form.builds.heading.builds = Builds
 form.builds.max = Builds pour tout le monde
 form.builds.max.hint = Combien de builds chaque joueur peut enregistrer sur la piste et échanger entre eux. 0 n'en garde aucun, hors ceux qu'une clé ouvre.
 form.builds.slots = Builds en plus
+form.builds.slots.hint = Chaque build supplémentaire est un nom, un signe égal et le choix qui l'ouvre, séparés par des virgules : Shelf=Your_Build_Key. Ils se comptent à la suite de Builds pour tous dans cet ordre, donc avec 1 là, le premier est le build 2 et le suivant le build 3. Le mot Track entre accolades dans un choix désigne l'id de la piste elle-même. Le build enregistré d'un joueur reste sous son numéro, donc sur un serveur en service, un nouvel ordre change le choix qui l'ouvre, et rien d'enregistré n'est perdu. La condition propre d'un build, et la ligne qu'un joueur lit dessus tant qu'il est verrouillé, restent dans le fichier.
 form.builds.heading.swap = Prix du changement
 form.builds.swap.essence = Essence de vie par changement
 form.builds.swap.essence.hint = Ce que coûte en Essence de vie un échange vers un build enregistré. 0 est gratuit.

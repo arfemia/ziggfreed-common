@@ -6,10 +6,12 @@ find.stacked = ¡Hallazgo afortunado! (+{0, number})
 find.block = Algo extra salió de ese bloque
 find.harvest = Algo extra vino con tu cosecha
 find.kill = Algo extra cayó de tu baja
+find.station = Ha aparecido algo extra en tu trabajo
 
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Hallazgos afortunados
 settings.note = Notas de hallazgos afortunados
+settings.note.hint = Muestra un aviso cuando un bloque que rompes, una cosecha, una baja o tu trabajo en una estación saca algo extra. Solo lo ves tú.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

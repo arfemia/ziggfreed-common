@@ -39,6 +39,7 @@ earn.gear.less = A felszerelésed {0, number}%-kal csökkenti, amit itt szerzel.
 road.start = Innen indul mindenki
 road.from = {0, number} hírnévtől
 road.to_go = Még {0, number}
+road.meta = {0}. {1}
 road.opens = Megnyitja: {0}
 road.unlocked = Feloldva: {0}
 road.pays = Fizet: {0}.

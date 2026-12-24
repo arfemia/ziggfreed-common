@@ -8,6 +8,7 @@ name.server = Буст сервера
 target.all = всё
 target.none = ничего
 target.more = {0} и другое
+waiting = Одно из условий этого буста сейчас не выполнено.
 
 # A length of time. {0} the hours, minutes or seconds, {1} the minutes or seconds after it.
 time.hours = {0, number}ч {1, number}м

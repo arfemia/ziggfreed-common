@@ -2,11 +2,26 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Istruttore
+page.lead = Un istruttore insegna lezioni per le tue abilità. Scegli un'abilità per vedere cosa dà ogni lezione e cosa richiede. Su un riquadro, un punto acceso è appreso, un punto su oro è pronto ora, un punto spento si apre più tardi, un lucchetto richiede prima altro, e un anello segna una lezione che continui a imparare, grado dopo grado.
 page.empty = Qui non c'è nulla da imparare per ora.
+filter.all = Tutto
+filter.ready = Pronti ora
+filter.none = Nessuna abilità qui corrisponde a questo filtro. Scegli Tutto per vederle tutte.
+tile.learned = {0, number} di {1, number} appresi
+tile.count = {0, number} {0, plural, one {offerta} other {offerte}}
+tile.ready = {0, number} da imparare
+tile.collect = {0, number} da ritirare
+tile.done = Tutto appreso
+tile.next = Prossimo al livello {0, number}
+tile.later = Altro da imparare più avanti
+tile.more = +{0, number}
+tile.step = {0}: {1}
+skill.meta = Il tuo livello {0, number}, {1}
 page.unavailable = Questo istruttore non può insegnarti nulla per ora.
 action.failed = Qualcosa è andato storto. Riprova tra un momento.
 none = Qui non c'è nessun istruttore.
 refused.far = Vai dall'istruttore per farlo.
+part.feats = Imprese
 
 part.learn = Impara
 part.quests = Missioni
@@ -15,6 +30,11 @@ part.services = Servizi
 learn.meta = {0}, livello {1, number}
 learn.cost = {0, number} {0, plural, one {punto} other {punti}}
 learn.block = Cosa serve
+learn.block.rank = Per il grado {0, number}
+learn.gives = Cosa dà
+learn.gives.rank = Al grado {0, number}
+learn.action.rank = Impara il grado {0, number}
+learn.state.rank = Grado {0, number}
 learn.need.level = Raggiungi il livello {0, number} in {1}
 learn.need.free = Gratis da imparare
 learn.need.points = {0, number} {0, plural, one {punto} other {punti}} da {1}
@@ -26,6 +46,8 @@ learn.state.learn = Impara
 learn.state.learned = Appreso
 learn.state.level = Livello {0, number}
 learn.state.locked = Bloccato
+learn.state.later = Non ancora
+feats.pays.more = {0} e altri {1, number}
 # Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
 
 quest.meta = Missione

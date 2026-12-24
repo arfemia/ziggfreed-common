@@ -6,10 +6,12 @@ find.stacked = Glücksfund! (+{0, number})
 find.block = Aus diesem Block kam etwas Extra
 find.harvest = Bei deiner Ernte kam etwas Extra mit
 find.kill = Von deinem Kill fiel etwas Extra
+find.station = Bei deiner Arbeit ist etwas Zusätzliches aufgetaucht
 
 # The Settings tab's card for the note (objectives/bonus/BonusFindSettings).
 settings.heading = Glücksfunde
 settings.note = Hinweise zu Glücksfunden
+settings.note.hint = Zeigt einen Hinweis, wenn ein abgebauter Block, eine Ernte, ein Kill oder deine Arbeit an einer Station etwas Zusätzliches zutage fördert. Nur du siehst ihn.
 
 # The Kill Drops screen (objectives/admin/KillDropsAdminPage), opened from the owner menu: every kill bonus row on the
 # server. A row's commands are named here and changed in the owner file only.

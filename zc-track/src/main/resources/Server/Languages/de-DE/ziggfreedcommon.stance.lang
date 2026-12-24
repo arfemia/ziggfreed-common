@@ -19,6 +19,7 @@ refused.kind.named = Es können nicht mehr {0} auf einmal gehalten werden. Löse
 refused.slot = Jeder offene Platz ist voll. Löse zuerst etwas.
 refused.not_held = Du hältst das nicht.
 refused.here = Das erledigst du bei einem Trainer anderswo.
+refused.here.at = Sprich dafür mit {0}.
 
 # A slot's name: {0} its id as the stance writes it (I, II).
 slot.name = Platz {0}
@@ -34,7 +35,10 @@ section.faces = Zum Halten für dich
 # A kind's section: {0} the kind, {1} how many are held, {2} the most that may be.
 section.kind = {0}: {1, number} gehalten
 section.kind.capped = {0}: {1, number} von {2, number} gehalten
+slot.meta.empty = Leer: Halte hier etwas
 slot.meta.closed = Geschlossen
+slot.meta.needs.pick = Öffnet sich mit {0}
+slot.meta.needs.pick.at = Öffnet sich mit {0} von {1}
 state.held = Gehalten
 state.open = Offen
 state.closed = Geschlossen
@@ -42,11 +46,23 @@ state.not_held = Nicht gehalten
 block.opens = Was ihn öffnet
 # In slot.needs.pick {0} is what must be learned first.
 slot.needs.pick = Lerne {0}
+slot.needs.pick.at = Hol dir {0} von {1}
 slot.needs.none = Von Anfang an offen
 # In slot.lead.held {0} is what the slot holds.
 slot.lead.held = Hält {0}.
 slot.lead.empty = Leer. Halte hier etwas, damit es zählt.
 slot.lead.closed = Vorerst geschlossen. Er öffnet sich, sobald du erfüllst, was er verlangt.
+block.guide.start = So fängst du an
+block.guide.fill = So füllst du ihn
+guide.learn = Lerne etwas, das du halten kannst
+guide.learn.at = Lerne bei {0} etwas, das du halten kannst
+guide.learn.other = Lerne etwas von einer Art, die noch nicht voll ist
+guide.learn.other.at = Lerne bei {0} etwas von einer Art, die noch nicht voll ist
+guide.hold = Wähle es in der Liste und drück Halten
+guide.hold.at = Sprich mit {0}, wähle es und drück Halten
+guide.open = Sieh, was es zu lernen gibt
+block.ready = Bereit zum Halten
+block.kinds = Was das Halten jeder Art kostet
 # In face.meta.held {0} is the slot.
 face.meta.held = Gehalten in {0}
 face.meta.not_held = Nicht gehalten

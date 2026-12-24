@@ -39,6 +39,7 @@ earn.gear.less = Seu equipamento diminui em {0, number}% o que você ganha aqui.
 road.start = Onde todos começam
 road.from = A partir de {0, number} de reputação
 road.to_go = Faltam {0, number}
+road.meta = {0}. {1}
 road.opens = Abre: {0}
 road.unlocked = Desbloqueado: {0}
 road.pays = Paga {0}.

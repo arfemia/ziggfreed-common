@@ -1,0 +1,58 @@
+# The Your Stats page (stats/page/StatsPage): what gives a player each stat. The file name is the key PREFIX: an entry
+# here resolves as ziggfreedcommon.statpage.<key>. menu.tab is its label on the menu's rail, at most 20 letters.
+menu.tab = Le tue Statistiche
+title = Le tue Statistiche
+lead = Tutto ciò che indossi, impari, mangi e bevi che cambia le tue statistiche. Scegli una statistica per vedere cosa te la dà.
+
+# The first group button, every group at once. The groups' own names are in ziggfreedcommon.statgroup.lang.
+group.all = Tutte
+
+# Under a stat's name on its tile.
+state.capped = Al limite
+state.idle = Ora non conta
+
+# A player nothing gives any other stat yet.
+where = Talenti, equipaggiamento e cibo ti danno altre statistiche. Ognuna compare qui quando qualcosa te la dà.
+
+# A stat's page. {0} is an amount, written by percent below for a stat that is a percent.
+percent = {0, number}%
+cap.both = Contano {0}, ne hai {1}
+cap.at = {0} è il massimo che conta
+nothing = Ancora nulla te la dà.
+unread = Non è stato possibile leggerlo ora.
+
+# Why what counts and what you have differ without a cap: a bonus paid for each foe near you, one that is as low as it
+# can go, one this world or game mode switches off, and one with no reason to name.
+held.each_foe = Ora contano {0}, perché si somma per ogni nemico vicino a te
+held.floor = Non può scendere sotto {0}, e tu hai {1}
+held.off_here = Solo {0} dei tuoi {1} contano in questo mondo o modalità di gioco
+held.plain = Ora contano {0}, ne hai {1}
+
+# In place of a name, for a stat another page linked to that this one does not show.
+unlisted = Questa statistica
+
+# Its two lists.
+section.counting = Cosa la dà
+section.waiting = Ora non conta
+
+# What the stat's file starts everyone at.
+base = Tutti partono con
+
+# A bonus that multiplies ({0} is 1.1 for a tenth more), and one that would.
+multiplies = La moltiplica per {0, number}
+times = x{0, number}
+
+# When a bonus counts. {0} is the condition in the words talents use, such as "while you hold a block" or "on hits
+# against Undead".
+when = Conta {0}
+when.off_here = Non funziona in questo mondo o modalità di gioco
+when.unknown = In attesa di qualcosa che le serve
+
+# Several bonuses that pay at most {0} between them.
+shared = Al massimo {0} insieme ad altri simili
+
+# Another stat of yours that is added on top of this one ("Damage: +10%"), under its name.
+beside = Aggiunto in cima a questo
+
+# A bonus whose source could not be read.
+row.unknown = Qualcos'altro

@@ -2,11 +2,26 @@
 # The file name is the key PREFIX: an entry here resolves as ziggfreedcommon.trainer.<key>.
 
 page.title.none = Eğitmen
+page.lead = Bir eğitmen yeteneklerin için dersler verir. Her dersin ne verdiğini ve ne istediğini görmek için bir yetenek seç. Bir karoda yanan nokta öğrenilmiştir, altın üstündeki nokta şimdi hazırdır, sönük nokta sonra açılır, kilit önce başka bir şey ister, halka ise derece derece öğrenmeye devam ettiğin dersi gösterir.
 page.empty = Şu an burada öğrenilecek bir şey yok.
+filter.all = Tümü
+filter.ready = Şimdi hazır
+filter.none = Burada bu filtreye uyan yetenek yok. Hepsini görmek için Tümü'nü seç.
+tile.learned = {1, number} dersin {0, number} tanesi öğrenildi
+tile.count = {0, number} {0, plural, other {teklif}}
+tile.ready = Öğrenmeye hazır {0, number}
+tile.collect = Teslim alınacak {0, number}
+tile.done = Hepsi öğrenildi
+tile.next = Sıradaki {0, number}. seviyede
+tile.later = Sonrası için dahası var
+tile.more = +{0, number}
+tile.step = {0}: {1}
+skill.meta = Seviyen {0, number}, {1}
 page.unavailable = Bu eğitmen şu an sana öğretemiyor.
 action.failed = Bir şeyler ters gitti. Birazdan yeniden dene.
 none = Burada eğitmen yok.
 refused.far = Bunu yapmak için eğitmenin yanına git.
+part.feats = Hünerler
 
 part.learn = Öğren
 part.quests = Görevler
@@ -15,6 +30,11 @@ part.services = Hizmetler
 learn.meta = {0}, seviye {1, number}
 learn.cost = {0, number} {0, plural, other {puan}}
 learn.block = Gerekenler
+learn.block.rank = {0, number}. derece için
+learn.gives = Ne verir
+learn.gives.rank = {0, number}. derecede
+learn.action.rank = {0, number}. dereceyi öğren
+learn.state.rank = Derece {0, number}
 learn.need.level = {1} içinde seviye {0, number} ol
 learn.need.free = Öğrenmek ücretsiz
 learn.need.points = {1} kaynaklı {0, number} {0, plural, other {puan}}
@@ -26,6 +46,8 @@ learn.state.learn = Öğren
 learn.state.learned = Öğrenildi
 learn.state.level = Seviye {0, number}
 learn.state.locked = Kilitli
+learn.state.later = Henüz değil
+feats.pays.more = {0} ve {1, number} tane daha
 # Why a pick cannot be learned is the track module's line (ziggfreedcommon.track.lang, refused.*), as on the tree.
 
 quest.meta = Görev
