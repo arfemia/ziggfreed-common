@@ -102,15 +102,15 @@ public final class RewardChipRenderer {
     /**
      * The label with nothing authored to read: "x{qty} {ItemName}" for an item (qty &gt; 1) or the bare
      * item name for a single one, else the generic line ({@link #genericLabel}). The item name is a
-     * client-resolved {@link Message}; the "x{qty} " prefix is locale-neutral quantity glue. Never the
-     * reward's id.
+     * client-resolved {@link Message}; the "x{qty} " prefix is locale-neutral quantity glue, in one run
+     * with the name ({@link Msg#cat}), so the client wraps between words. Never the reward's id.
      */
     @Nonnull
     public static Message autoLabel(@Nonnull InstanceReward reward) {
         int qty = reward.quantity();
         if (reward.isItem()) {
             Message name = new ItemStack(reward.id(), Math.max(1, qty)).getDisplayName();
-            return qty > 1 ? Message.join(Message.raw("x" + qty + " "), name) : name;
+            return qty > 1 ? Msg.cat(Msg.raw("x" + qty + " "), name) : name;
         }
         return genericLabel(qty);
     }

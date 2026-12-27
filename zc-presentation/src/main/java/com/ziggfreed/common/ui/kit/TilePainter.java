@@ -27,9 +27,8 @@ import com.ziggfreed.common.ui.menu.MenuPalette;
  * ({@code Pages/ZigKeepsakeTile.ui}), statistic tiles ({@code Pages/ZigStatTile.ui}, the figure tile on the game's
  * panel patch), item slots, pay slots and chest slots (one template, {@code Pages/ZigItemSlotTile.ui}, each showing
  * one background layer), wares ({@code Pages/ZigWareTile.ui}) and reward cards
- * ({@code Pages/ZigRewardCard.ui}, with {@code Pages/ZigRewardDivider.ui} between a run that is not items and the
- * items), the last two under titled runs ({@code Pages/ZigTileSection.ui}, or {@code Pages/ZigTileSectionSide.ui} with
- * the heading at the side), and track tiles ({@code Pages/ZigTrackTile.ui}, a track on a menu of tracks, its strip of
+ * ({@code Pages/ZigRewardCard.ui}), the last two under titled runs ({@code Pages/ZigTileSection.ui}, or {@code Pages/ZigTileSectionSide.ui} with
+ * the heading at the side; a detail page's run of reward cards under {@code Pages/ZigCardSection.ui}), and track tiles ({@code Pages/ZigTrackTile.ui}, a track on a menu of tracks, its strip of
  * ten levels painted by {@link StripPainter}; or {@code Pages/ZigTrackTileCompact.ui}, the same record at a glance).
  * Each tile call clears its grid and appends
  * one template per tile, so a grid is repainted whole (in a build, or a partial update that binds only the tiles it
@@ -39,8 +38,7 @@ import com.ziggfreed.common.ui.menu.MenuPalette;
  * background layers {@code #KeepEarned}, {@code #KeepToEarn}, {@code #KeepMissed}, exactly one shown), a statistic
  * {@code grid[i] #StatTile}, an item slot {@code grid[i] #Slot} (its three background layers {@code #SlotOwned},
  * {@code #SlotSeen}, {@code #SlotHidden}, exactly one shown), a ware's button {@code grid[i] #Ware}, a reward card's
- * two faces {@code grid[i] #ItemCard} and {@code grid[i] #PlainCard} (exactly one shown; a gold card's own size set on
- * {@code grid[i]}'s whole Anchor), a section's grid {@code list[i] #SecGrid}, a track tile's button {@code grid[i] #Tile}
+ * two faces {@code grid[i] #ItemCard} and {@code grid[i] #PlainCard} (exactly one shown), a section's grid {@code list[i] #SecGrid}, a track tile's button {@code grid[i] #Tile}
  * (either size).
  */
 public final class TilePainter {
@@ -52,19 +50,13 @@ public final class TilePainter {
     public static final String WARE_TEMPLATE = "Pages/ZigWareTile.ui";
     public static final String SECTION_TEMPLATE = "Pages/ZigTileSection.ui";
     public static final String REWARD_CARD_TEMPLATE = "Pages/ZigRewardCard.ui";
-    public static final String REWARD_DIVIDER_TEMPLATE = "Pages/ZigRewardDivider.ui";
     public static final String TRACK_TEMPLATE = "Pages/ZigTrackTile.ui";
     public static final String TRACK_COMPACT_TEMPLATE = "Pages/ZigTrackTileCompact.ui";
     public static final String SECTION_SIDE_TEMPLATE = "Pages/ZigTileSectionSide.ui";
+    static final String CARD_SECTION_TEMPLATE = "Pages/ZigCardSection.ui";
 
-    /**
-     * A gold card's size (a reward card showing its gold face): five a row in a reward chest's 596px grid with the
-     * template's 8px gaps, where an item's card keeps the template's own 140 x 172, four a row. The gold face's parts
-     * ({@code #PlainBody} in {@code Pages/ZigRewardCard.ui}) are laid out for it: its height holds the reward's own
-     * line on three lines.
-     */
-    public static final int GOLD_CARD_WIDTH = 110;
-    public static final int GOLD_CARD_HEIGHT = 168;
+    /** A category tile's height, its template's own, which a wider tile keeps ({@link #collection} with a width). */
+    static final int COLLECTION_HEIGHT = 128;
 
     /**
      * The game's item qualities, by their own ids, a reward card wears the looping sheen ({@code #Shine}) between, both
@@ -99,10 +91,23 @@ public final class TilePainter {
      */
     public static void collection(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
             @Nonnull List<CollectionTile> tiles, @Nonnull Function<CollectionTile, EventData> binding) {
+        collection(cmd, events, grid, tiles, 0, binding);
+    }
+
+    /**
+     * {@link #collection(UICommandBuilder, UIEventBuilder, String, List, Function)} with every tile {@code width} wide
+     * instead of the template's own 196 (0 keeps it): all the room it gains goes to the name, for a grid whose names
+     * hold longer words than a category's. The client breaks a word wider than its label.
+     */
+    public static void collection(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String grid,
+            @Nonnull List<CollectionTile> tiles, int width, @Nonnull Function<CollectionTile, EventData> binding) {
         cmd.clear(grid);
         for (int i = 0; i < tiles.size(); i++) {
             CollectionTile tile = tiles.get(i);
             cmd.append(grid, COLLECTION_TEMPLATE);
+            if (width > 0) {
+                cmd.setObject(KitPaint.child(grid, i) + ".Anchor", collectionAnchor(width));
+            }
             String t = KitPaint.child(grid, i) + " #Tile";
             if (tile.complete()) {
                 ZigStyles.apply(cmd, t + ".Style", ZigStyles.Name.TILE_COMPLETE, null);
@@ -121,6 +126,7 @@ public final class TilePainter {
             if (ring) {
                 cmd.set(t + " #Ring.Value", progress.fraction());
             }
+            cmd.set(t + " #NameEnd.Visible", ring || tile.complete());
             Pill badge = tile.badge();
             cmd.set(t + " #Badge.Visible", badge != null);
             if (badge != null) {
@@ -426,6 +432,46 @@ public final class TilePainter {
     }
 
     /**
+     * A titled run of reward cards appended into {@code list} at {@code index} ({@code Pages/ZigCardSection.ui}): its
+     * heading and meta as {@link #section}'s, its {@code lines} as {@link #rewardCards} draws them, every row starting
+     * at the left edge. From the first item that follows a line that is not one, the cards go into a second grid under
+     * a rule.
+     */
+    static void cardSection(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String list,
+            int index, @Nonnull Message heading, @Nullable Message meta, @Nonnull List<DetailLine> lines,
+            @Nonnull Function<DetailLine, EventData> binding) {
+        cardSection(cmd, events, list, index, heading, meta, lines, binding, ItemQualityLook::of,
+                ItemQualityLook::ofQuality);
+    }
+
+    /** {@link #cardSection} over injected readings, as {@link #rewardCards}'. */
+    static void cardSection(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events, @Nonnull String list,
+            int index, @Nonnull Message heading, @Nullable Message meta, @Nonnull List<DetailLine> lines,
+            @Nonnull Function<DetailLine, EventData> binding, @Nonnull Function<String, ItemQualityLook> looks,
+            @Nonnull Function<String, ItemQualityLook> qualities) {
+        cmd.append(list, CARD_SECTION_TEMPLATE);
+        String s = KitPaint.child(list, index);
+        KitPaint.heading(cmd, s + " #SecHead", heading, meta);
+        int split = 1;
+        while (split < lines.size() && (isItem(lines.get(split - 1)) || !isItem(lines.get(split)))) {
+            split++;
+        }
+        boolean both = split < lines.size();
+        rewardCards(cmd, events, s + " #SecGrid", both ? lines.subList(0, split) : lines, binding, looks, qualities);
+        if (both) {
+            cmd.set(s + " #SecRule.Visible", true);
+            cmd.set(s + " #SecGridItems.Visible", true);
+            rewardCards(cmd, events, s + " #SecGridItems", lines.subList(split, lines.size()), binding, looks,
+                    qualities);
+        }
+    }
+
+    /** Is {@code line} an item handed over: its picture keeps its item's own tooltip? */
+    private static boolean isItem(@Nonnull DetailLine line) {
+        return line.picture().tooltip() && line.picture().itemId() != null;
+    }
+
+    /**
      * {@link #section} with its heading at the side ({@code Pages/ZigTileSectionSide.ui}): the heading over its meta in
      * a narrow column ({@code null} hides the meta), the grid beside it, so the run costs no height of its own. For a
      * list that shows every run at once, such as a menu of tracks in compact tiles ({@link #trackTilesCompact}). The run
@@ -581,9 +627,8 @@ public final class TilePainter {
      * in the style of vanilla's Memories page; the whole card is one button. A line whose picture keeps its item's
      * tooltip ({@link Picture#tooltipItem}) is an item: when this server ships it, the card shows its item face, the
      * item ({@code #Slot}, an {@code ItemSlot}, its {@code .ItemId} set as vanilla's barter page sets it, whose hover
-     * shows the item's own tooltip) and its words, four cards a row. Every other line, and an item this server does not
-     * ship, shows the gold face on the kit's warm plate, five a row (the card takes {@link #GOLD_CARD_WIDTH} x
-     * {@link #GOLD_CARD_HEIGHT} as one whole Anchor): its picture, its words under it (a reward's own line carries its
+     * shows the item's own tooltip) and its words. Every other line, and an item this server does not
+     * ship, shows the gold face on the kit's warm plate, the same size, four cards of either a row: its picture, its words under it (a reward's own line carries its
      * amount), its tooltip on the card; a line's count is not shown.
      *
      * <p>Both faces read their rarity the one way: the quality the line names ({@link DetailLine#quality}), else for
@@ -591,7 +636,7 @@ public final class TilePainter {
      * ({@link ItemQualityLook}; hidden where the quality shows none), and a looping sheen from the game's Epic quality
      * to its Legendary; a gold card whose line names no quality shows none of the three. Over the picture each
      * face names where the reward came from: the line's tag ({@link DetailLine#tag}), its word in its tone's colour,
-     * hidden for a line with none. One divider row sits before the first item that follows a line that is not one. A
+     * hidden for a line with none. A
      * line whose select id is set is bound to {@code binding}'s answer (null leaves it unbound) on the face it shows.
      */
     public static void rewardCards(@Nonnull UICommandBuilder cmd, @Nonnull UIEventBuilder events,
@@ -616,17 +661,9 @@ public final class TilePainter {
         cmd.clear(grid);
         ShineRanks shine = ShineRanks.of(qualities);
         int child = 0;
-        boolean plainBefore = false;
-        boolean divided = false;
         for (DetailLine line : lines) {
             Picture picture = line.picture();
-            boolean item = picture.tooltip() && picture.itemId() != null;
-            if (item && plainBefore && !divided) {
-                cmd.append(grid, REWARD_DIVIDER_TEMPLATE);
-                child++;
-                divided = true;
-            }
-            plainBefore |= !item;
+            boolean item = isItem(line);
             cmd.append(grid, REWARD_CARD_TEMPLATE);
             String card = KitPaint.child(grid, child++);
             ItemQualityLook named = line.quality() == null ? null : qualities.apply(line.quality());
@@ -641,7 +678,6 @@ public final class TilePainter {
             } else {
                 face = card + " #PlainCard";
                 cmd.set(card + " #ItemCard.Visible", false);
-                cmd.setObject(card + ".Anchor", goldCard());
                 KitPaint.picture(cmd, face + " #Pic", line.picture());
                 KitPaint.text(cmd, face + " #PlainName", line.text());
                 KitPaint.tooltip(cmd, face, line.tooltip());
@@ -704,12 +740,12 @@ public final class TilePainter {
         }
     }
 
-    /** A gold card's size and gaps, the template's own gaps kept, as the one whole Anchor the client takes. */
+    /** A category tile {@code width} wide, the template's own height and gaps kept, as the one whole Anchor. */
     @Nonnull
-    private static Anchor goldCard() {
+    private static Anchor collectionAnchor(int width) {
         Anchor anchor = new Anchor();
-        anchor.setWidth(Value.of(GOLD_CARD_WIDTH));
-        anchor.setHeight(Value.of(GOLD_CARD_HEIGHT));
+        anchor.setWidth(Value.of(width));
+        anchor.setHeight(Value.of(COLLECTION_HEIGHT));
         anchor.setRight(Value.of(ZigTokens.SPACE_2));
         anchor.setBottom(Value.of(ZigTokens.SPACE_2));
         return anchor;

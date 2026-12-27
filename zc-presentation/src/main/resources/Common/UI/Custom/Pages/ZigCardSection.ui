@@ -1,0 +1,33 @@
+$ZK = "../Common/ZigTokens.ui";
+$ZW = "../Common/ZigKit.ui";
+
+// One titled run of reward cards (a reward chest's "Your share"), appended by
+// com.ziggfreed.common.ui.kit.TilePainter.cardSection into a list and addressed by index as "#List[i] #Id": the same
+// heading as Pages/ZigTileSection.ui, but its cards (Pages/ZigRewardCard.ui) start at the left edge row by row, so a
+// short last row lines up with the rows over it, where a tile section centres each row. A run that holds both what is
+// not an item and items is two grids with a rule between them (#SecRule, #SecGridItems, both hidden until the painter
+// shows them): the rule is never a child of a wrapping grid, where the client may set it beside the last card.
+
+Group #ZigCardSection {
+  LayoutMode: Top;
+  Anchor: (Bottom: $ZK.@ZigSpace3);
+
+  $ZW.@ZigSectionHeader #SecHead {
+    @Anchor = (Bottom: $ZK.@ZigSpace3);
+  }
+
+  Group #SecGrid {
+    LayoutMode: LeftWrap;
+  }
+
+  Group #SecRule {
+    Anchor: (Height: 1, Bottom: $ZK.@ZigSpace2);
+    Background: (Color: $ZK.@ZigDivider);
+    Visible: false;
+  }
+
+  Group #SecGridItems {
+    LayoutMode: LeftWrap;
+    Visible: false;
+  }
+}

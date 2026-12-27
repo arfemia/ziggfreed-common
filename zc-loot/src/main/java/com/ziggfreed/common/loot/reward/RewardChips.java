@@ -440,7 +440,9 @@ public final class RewardChips {
 
     /**
      * {@link #itemLabel(String, long)} for a quantity that may vary from {@code count} to {@code countMax}
-     * ("x1-3 Lantern Bomb"); the same glue, so a listed item reads as a reward line does.
+     * ("x1-3 Lantern Bomb"); the same glue, so a listed item reads as a reward line does. Glued with {@link Msg#cat}, never a join: a join sends
+     * the name as a second run of text, and the client breaks a word at the start of one
+     * ("X2 GINGERBREA / D COOKIE") where one run wraps between words.
      */
     @Nonnull
     static Message itemLabel(@Nullable String itemId, int count, int countMax) {
@@ -451,9 +453,9 @@ public final class RewardChips {
             name = Msg.raw(itemId);
         }
         if (countMax > count) {
-            return Message.join(Msg.raw("x" + count + "-" + countMax + " "), name);
+            return Msg.cat(Msg.raw("x" + count + "-" + countMax + " "), name);
         }
-        return count > 1 ? Message.join(Msg.raw("x" + count + " "), name) : name;
+        return count > 1 ? Msg.cat(Msg.raw("x" + count + " "), name) : name;
     }
 
     @Nullable

@@ -15,10 +15,14 @@ $ZX = "ZigText.ui";
 //   $K.@ZigTile #OpenFooBtn {}
 //
 // A tile is one Button, so a click anywhere on it opens its screen: an item icon (#TileIcon, an ItemGrid
-// whose one slot Java fills), a title (#TileTitle), one line (#TileSubtitle) and an accent bar
-// (#TileAccent). Those ids and the 210 x 104 size are what every page painting a tile relies on;
-// ZigCardsDocumentTest pins them. All text is set from Java on .TextSpans. Every colour is a token of
-// Common/ZigTokens.ui.
+// whose one slot Java fills), a title (#TileTitle), what it opens (#TileSubtitle) and an accent bar
+// (#TileAccent). Those ids and the 210 width are what every page painting a tile relies on;
+// ZigCardsDocumentTest pins them. A tile is 104 high at the least (#TileStrut) and grows with its words, as a
+// kit list row does (Pages/ZigLedgerRow.ui says how): only the player's client knows how many lines a translated
+// description takes, so neither the tile nor the grid it wraps in is given a height, here or from Java. The shape is
+// Pages/ZigTrackTile.ui's #TileBody (a Left row of a strut and a column of lines, nothing in the column taking what is
+// left over), on a Button that names no height as vanilla's Pages/SubcommandCard.ui is; so the accent bar sits a fixed
+// gap under the words. All text is set from Java on .TextSpans. Every colour is a token of Common/ZigTokens.ui.
 
 // A card's heading: the kit's head (the headline face at 15 in capitals) in the heading ink.
 @ZigCardHeaderStyle = LabelStyle(...$ZX.@ZigHeadStyle, TextColor: $ZK.@ZigInkHeading, HorizontalAlignment: Start);
@@ -66,41 +70,54 @@ $ZX = "ZigText.ui";
 
 // One tile: drop one in as  $K.@ZigTile #OpenFooBtn {}  and fill it from Java by id.
 @ZigTile = Button {
-  Anchor: (Width: 210, Height: 104, Right: 8, Bottom: 8);
+  Anchor: (Width: 210, Right: 8, Bottom: 8);
   Padding: (Full: 10);
-  LayoutMode: Top;
+  LayoutMode: Left;
   Style: @ZigTileBtnStyle;
 
-  Group {
-    LayoutMode: Left;
-    Anchor: (Height: 40, Bottom: 6);
-
-    ItemGrid #TileIcon {
-      Anchor: (Width: 40, Height: 40);
-      SlotsPerRow: 1;
-      AreItemsDraggable: false;
-      DisplayItemQuantity: false;
-      Style: @ZigTileIconGridStyle;
-    }
-
-    Group { Anchor: (Width: 8); }
-
-    Label #TileTitle {
-      FlexWeight: 1;
-      Anchor: (Height: 40);
-      Text: "";
-      Style: @ZigTileTitleStyle;
-    }
+  // The least height, inside the padding: 10 + 84 + 10 = 104.
+  Group #TileStrut {
+    Anchor: (Width: 0, Height: 84);
   }
 
-  Label #TileSubtitle {
+  Group #TileLines {
     FlexWeight: 1;
-    Text: "";
-    Style: @ZigTileSubtitleStyle;
-  }
+    LayoutMode: Top;
 
-  Group #TileAccent {
-    Anchor: (Height: 3, Left: 0, Right: 0);
-    Background: $ZK.@ZigAccent;
+    Group {
+      LayoutMode: Left;
+      Anchor: (Bottom: 6);
+
+      Group #TileHeadStrut {
+        Anchor: (Width: 0, Height: 40);
+      }
+
+      ItemGrid #TileIcon {
+        Anchor: (Width: 40, Height: 40);
+        SlotsPerRow: 1;
+        AreItemsDraggable: false;
+        DisplayItemQuantity: false;
+        Style: @ZigTileIconGridStyle;
+      }
+
+      Group { Anchor: (Width: 8); }
+
+      Label #TileTitle {
+        FlexWeight: 1;
+        Text: "";
+        Style: @ZigTileTitleStyle;
+      }
+    }
+
+    Label #TileSubtitle {
+      Anchor: (Bottom: 8);
+      Text: "";
+      Style: @ZigTileSubtitleStyle;
+    }
+
+    Group #TileAccent {
+      Anchor: (Height: 3);
+      Background: $ZK.@ZigAccent;
+    }
   }
 };

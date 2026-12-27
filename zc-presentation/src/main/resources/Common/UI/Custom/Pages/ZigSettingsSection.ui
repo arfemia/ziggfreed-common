@@ -5,7 +5,7 @@ $ZX = "../Common/ZigText.ui";
 // settings/page/SettingsPage and addressed by its indexed parent ("#Sections[1] #Rows"). The heading is the
 // kit's head (the Chapter look's headline face in capitals), as every list section's head on the menu reads. #Rows takes
 // the shared form rows (heading, switch, dropdown) by index; #Tiles takes Pages/ZigSettingsTile.ui by
-// index, starts hidden and is sized from Java by the tiles it holds (SettingsLayout.tileGridHeight).
+// index, starts hidden and takes no height: it is as high as its rows of tiles, each row as its tallest tile.
 // Both MUST stay childless here.
 
 Group #ZigSettingsSection {
@@ -25,7 +25,6 @@ Group #ZigSettingsSection {
     Group #Tiles {
       LayoutMode: LeftCenterWrap;
       Visible: false;
-      Anchor: (Height: 112);
     }
   }
 }

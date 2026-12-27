@@ -123,11 +123,15 @@ public final class CurrencyText {
      */
     @Nonnull
     public static Message amountOf(@Nonnull CurrencyDef def, long amount, @Nullable Source source) {
+        Message line = amountLine(def, amount);
+        return line != null ? line : CommerceChips.priceAmount(amount, nameOf(def, source));
+    }
+
+    /** This wallet's own amount line for {@code amount}, or null when this server ships none ({@link #amountKey}). */
+    @Nullable
+    static Message amountLine(@Nonnull CurrencyDef def, long amount) {
         String key = amountKey(def.id());
-        if (ContentKeys.known(key)) {
-            return ContentKeys.tr(key, amount);
-        }
-        return CommerceChips.priceAmount(amount, nameOf(def, source));
+        return ContentKeys.known(key) ? ContentKeys.tr(key, amount) : null;
     }
 
     /**

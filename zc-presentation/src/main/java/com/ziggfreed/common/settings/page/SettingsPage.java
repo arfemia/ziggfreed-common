@@ -13,9 +13,7 @@ import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.protocol.packets.interface_.Page;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.Player;
-import com.hypixel.hytale.server.core.ui.Anchor;
 import com.hypixel.hytale.server.core.ui.DropdownEntryInfo;
-import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
@@ -125,9 +123,6 @@ final class SettingsPage extends ToastablePage<SettingsEventData> {
         }
         if (tiles > 0) {
             cmd.set(sel + " #Tiles.Visible", true);
-            Anchor grid = new Anchor();
-            grid.setHeight(Value.of(SettingsLayout.tileGridHeight(tiles)));
-            cmd.setObject(sel + " #Tiles.Anchor", grid);
         }
     }
 
