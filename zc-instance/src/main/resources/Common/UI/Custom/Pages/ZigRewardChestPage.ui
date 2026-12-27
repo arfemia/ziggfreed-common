@@ -7,9 +7,9 @@ $ZW = "../Common/ZigKit.ui";
 //
 // #Page is the kit's @ZigDetailPage, painted by com.ziggfreed.common.ui.kit.DetailPainter: the chest's picture,
 // "Your share", how many cards it shows and the difficulty pill; the chest's own line; then one cards block across
-// all the chest's Claims (a Pages/ZigTileSection.ui whose wrapping grid holds Pages/ZigRewardCard.ui cards in this
-// frame's 596px): what is not an item first on the warm plate, five a row, its picture over its own line, alike ones
-// of one payout kind summed into one card; a Pages/ZigRewardDivider.ui rule; then the items, four a row, best quality
+// all the chest's Claims (a Pages/ZigCardSection.ui whose grids hold Pages/ZigRewardCard.ui cards, four a
+// row in this frame's 596px): what is not an item first on the warm plate, its picture over its own line, alike ones
+// of one payout kind summed into one card; a rule; then the items, best quality
 // first, each on the game's own rarity slot with its own tooltip. Every card names where it came from and wears its
 // rarity's slot art, word and (Epic and up) sheen. A click anywhere on a card takes it; then the hint and the gold
 // Take All on the action bar. #ChestEmpty, the kit's empty state, takes its place once nothing is left, the page

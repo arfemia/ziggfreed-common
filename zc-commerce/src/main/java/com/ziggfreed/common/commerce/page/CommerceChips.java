@@ -241,12 +241,17 @@ public final class CommerceChips {
 
     /**
      * As {@link #amountAndName}, in the REWARD-row reading ("+50 Bounty Tokens"): what a payout
-     * line says a player gains, never what a price asks.
+     * line says a player gains, never what a price asks. A wallet that ships its own amount line reads
+     * through it here too ("+6 Mastery Points"), the plus in front, since only that line can put its name
+     * in the plural the number asks for; without one the name sits beside the amount.
      */
     @Nonnull
     public static Message rewardAmountAndName(@Nonnull CurrencyEngine currencies,
             @Nonnull String currencyId, long amount, @Nullable CurrencyText.Source names) {
-        return rewardAmount(amount, nameOf(currencies, currencyId, names));
+        CurrencyDef def = currencyId.isBlank() ? null : currencies.catalog().get(currencyId);
+        Message line = def == null ? null : CurrencyText.amountLine(def, amount);
+        return line != null ? Msg.cat(Msg.raw("+"), line)
+                : rewardAmount(amount, nameOf(currencies, currencyId, names));
     }
 
     /** What one wallet is called, by its id; the raw id for a wallet no layer defines. */

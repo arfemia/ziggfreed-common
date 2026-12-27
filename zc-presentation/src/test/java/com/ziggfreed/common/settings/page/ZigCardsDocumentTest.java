@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The family's shared card shapes keep the names and the tile tree other pages paint by (another branch
  * moves the admin hub onto them), carry the game's own type, and the Settings documents build on them
- * with the numbers {@link SettingsLayout} sizes the tile grid from, under a title row that hosts a consumer's
+ * with the numbers {@link SettingsLayout} names, under a title row that hosts a consumer's
  * right-mode branding.
  */
 class ZigCardsDocumentTest {
@@ -137,9 +137,15 @@ class ZigCardsDocumentTest {
         for (String id : List.of("ItemGrid #TileIcon", "Label #TileTitle", "Label #TileSubtitle", "Group #TileAccent")) {
             assertTrue(tile.contains(id), "a tile declares " + id);
         }
-        assertTrue(tile.contains("Anchor: (Width: " + SettingsLayout.TILE_WIDTH + ", Height: " + SettingsLayout.TILE_HEIGHT
-                + ", Right: " + SettingsLayout.TILE_RIGHT + ", Bottom: " + SettingsLayout.TILE_BOTTOM + ")"));
+        assertTrue(tile.contains("Anchor: (Width: " + SettingsLayout.TILE_WIDTH + ", Right: " + SettingsLayout.TILE_RIGHT
+                + ", Bottom: " + SettingsLayout.TILE_BOTTOM + ")"), "a tile fixes no height: it grows with its words");
         assertTrue(tile.contains("Padding: (Full: 10)"));
+        assertEquals(SettingsLayout.TILE_HEIGHT - 2 * 10, leaf(property(block(tile, "#TileStrut"), "Anchor"), "Height"),
+                "the strut holds the least height");
+        for (String words : List.of("#TileTitle", "#TileSubtitle")) {
+            String anchor = property(block(tile, words), "Anchor");
+            assertTrue(anchor == null || !anchor.contains("Height"), words + " is as high as its lines: " + anchor);
+        }
         assertTrue(tile.contains("Style: @ZigTileBtnStyle"));
         assertTrue(tile.contains("Style: @ZigTileIconGridStyle"));
         assertTrue(definition(cards, "@ZigTileBtnStyle").contains("Sounds: $C.@ButtonSounds"),
@@ -150,7 +156,7 @@ class ZigCardsDocumentTest {
     void theSectionCardIsPaddedAsTheLayoutSizesIt() throws IOException {
         String card = definition(document("Common/ZigCards.ui"), "@ZigSectionCard");
         assertTrue(card.contains("Padding: (Full: " + SettingsLayout.CARD_PADDING + ")"),
-                "SettingsLayout sizes the tile grid from the card's padding: " + card);
+                "the card's padding: " + card);
     }
 
     @Test
@@ -169,7 +175,7 @@ class ZigCardsDocumentTest {
         assertTrue(section.contains("Style: $ZX.@ZigSectionLabelStyle"), "a section's heading is the kit's head");
         assertTrue(section.contains("Group #Rows"));
         assertTrue(section.contains("LayoutMode: LeftCenterWrap"));
-        assertTrue(section.contains("Anchor: (Height: " + SettingsLayout.TILE_ROW_HEIGHT + ")"));
+        assertEquals(null, property(block(section, "#Tiles"), "Anchor"), "the grid is as high as its rows of tiles");
 
         assertTrue(document("Pages/ZigSettingsTile.ui").contains("$K.@ZigTile #ZigSettingsTile"));
     }
@@ -236,13 +242,5 @@ class ZigCardsDocumentTest {
         assertTrue(titleRow < brandingLine && brandingLine < ownLine && ownLine < sections,
                 "the title row, the branding description, the page's description, then the sections");
         assertFalse(row.contains("#BrandingDescriptionRight"), "the description sits under the row, not in it");
-    }
-
-    @Test
-    void theTileGridIsSizedFromTheTilesItHolds() {
-        assertTrue(SettingsLayout.TILES_PER_ROW >= 1);
-        assertEquals(SettingsLayout.TILE_ROW_HEIGHT, SettingsLayout.tileGridHeight(0), "an empty grid keeps one row's room");
-        assertEquals(SettingsLayout.TILE_ROW_HEIGHT, SettingsLayout.tileGridHeight(SettingsLayout.TILES_PER_ROW));
-        assertEquals(2 * SettingsLayout.TILE_ROW_HEIGHT, SettingsLayout.tileGridHeight(SettingsLayout.TILES_PER_ROW + 1));
     }
 }

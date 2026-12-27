@@ -8,13 +8,10 @@ import javax.annotation.Nullable;
 
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.ui.Anchor;
-import com.hypixel.hytale.server.core.ui.Value;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 
-import com.ziggfreed.common.settings.page.SettingsLayout;
 import com.ziggfreed.common.ui.SettingsUiUtil;
 import com.ziggfreed.common.ui.ZigFrame;
 import com.ziggfreed.common.ui.ZigRichButton;
@@ -25,8 +22,8 @@ import com.ziggfreed.common.util.Internal;
 
 /**
  * Paints the owner menu ({@code Pages/ZigOwnerMenuPage.ui}) from its plan ({@link OwnerMenu#plan}): the frame's hero,
- * the status line, then one section per mod, each the Settings tab's section card with its tiles, sized to the tiles
- * it holds. The one place the menu's selectors are spelt; {@code KitSelectorsTest} walks every one.
+ * the status line, then one section per mod, each the Settings tab's section card with its tiles, as high as the
+ * tiles it holds. The one place the menu's selectors are spelt; {@code KitSelectorsTest} walks every one.
  */
 @Internal
 public final class OwnerMenuPaint {
@@ -54,17 +51,6 @@ public final class OwnerMenuPaint {
         OFFERED,
         SHOWING
     }
-
-    /** The page's width, which the tile rows are worked out from. */
-    public static final int PAGE_WIDTH = 1000;
-
-    /** {@code #Content}'s padding, {@code #OwnerMenuSections}' right padding and the section card's padding. */
-    private static final int CONTENT_PADDING = 18;
-    private static final int SECTIONS_PADDING_RIGHT = 8;
-
-    /** How many tiles sit across a card. */
-    public static final int TILES_PER_ROW = Math.max(1, (PAGE_WIDTH - 2 * CONTENT_PADDING - SECTIONS_PADDING_RIGHT
-            - 2 * SettingsLayout.CARD_PADDING) / (SettingsLayout.TILE_WIDTH + SettingsLayout.TILE_RIGHT));
 
     static final String SECTIONS = "#OwnerMenuSections";
     static final String STATUS = "#OwnerMenuStatus";
@@ -126,9 +112,6 @@ public final class OwnerMenuPaint {
                 drawn.add(tile);
             }
             cmd.set(at + " #Tiles.Visible", true);
-            Anchor grid = new Anchor();
-            grid.setHeight(Value.of(gridHeight(tiles.size())));
-            cmd.setObject(at + " #Tiles.Anchor", grid);
         }
         if (sections.isEmpty()) {
             cmd.set(EMPTY + ".TextSpans", OwnerText.line(showing ? "menu.help.empty" : "menu.empty"));
@@ -156,12 +139,6 @@ public final class OwnerMenuPaint {
     /** Show {@code status} on the status line (red for an error), or hide it for null. */
     public static void status(@Nonnull UICommandBuilder cmd, @Nullable Message status, boolean error) {
         SettingsUiUtil.setStatus(cmd, STATUS, status, error);
-    }
-
-    /** The height a card's tile grid takes for {@code tiles} tiles: one row at least. */
-    public static int gridHeight(int tiles) {
-        int rows = Math.max(1, (tiles + TILES_PER_ROW - 1) / TILES_PER_ROW);
-        return rows * SettingsLayout.TILE_ROW_HEIGHT;
     }
 
     private static void paintTile(@Nonnull UICommandBuilder cmd, @Nonnull String at, @Nonnull OwnerTile tile) {

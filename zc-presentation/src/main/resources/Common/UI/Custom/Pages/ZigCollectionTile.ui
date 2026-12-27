@@ -1,16 +1,24 @@
 $C = "../Common.ui";
+$ZT = "../Common/ZigType.ui";
 $ZK = "../Common/ZigTokens.ui";
 $ZX = "../Common/ZigText.ui";
 $ZS = "../Common/ZigStyles.ui";
 $ZW = "../Common/ZigKit.ui";
 
 // One category tile of a collection (the achievements overview's categories), 196 x 128, appended by
-// com.ziggfreed.common.ui.kit.TilePainter into a wrapping grid and addressed by index as "#Grid[i] #Tile".
+// com.ziggfreed.common.ui.kit.TilePainter into a wrapping grid and addressed by index as "#Grid[i] #Tile". A grid
+// whose names run longer (the abilities') gives its tiles a wider Anchor through the painter; nothing here but this
+// root spells the width.
 //
 // The whole tile is one Button on vanilla's Memories tiles (Pages/Memories/MemoriesCategory.ui): ZigTileStyle at
 // rest and ZigTileCompleteStyle once complete, swapped by reference (Common/ZigStyles.ui). Inside it:
 //   #Pic          the 40px picture, painted through IconRenderer.applyPlainIcon
-//   #Name         the category's name in the headline face, two lines
+//   #Name         the category's name in the headline face at the caption step, two lines. The client breaks a word
+//                 wider than its label, so the column takes all the tile can give: 138 wide, 123 with #NameEnd shown,
+//                 which holds the longest word of every shipped category in all nine languages (German
+//                 "STUFENAUFSTIEG", 123); mind it before widening a padding here or raising the step
+//   #NameEnd      the room #Check and #Ring take in the corner, shown only with one of them, so a name without
+//                 either has the whole column
 //   #Count        "12 / 40"
 //   #BarTrack     a 6px progress bar
 //   #Check        the Memories tile's green check, once complete
@@ -35,23 +43,27 @@ Group #ZigCollectionTile {
     Group #TileBody {
       Anchor: (Full: 0);
       LayoutMode: Top;
-      Padding: (Full: $ZK.@ZigSpace3);
+      Padding: (Horizontal: 6, Vertical: $ZK.@ZigSpace3);
 
       Group #TileHead {
         LayoutMode: Left;
         Anchor: (Height: $ZK.@ZigPicTile);
-        Padding: (Right: 20);
 
         $ZW.@ZigPicture #Pic {
           @Size = $ZK.@ZigPicTile;
-          @Anchor = (Right: 10);
+          @Anchor = (Right: 6);
         }
 
         Label #Name {
           FlexWeight: 1;
           Anchor: (Height: $ZK.@ZigPicTile);
           Text: "";
-          Style: $ZX.@ZigTileNameStyle;
+          Style: (...$ZX.@ZigTileNameStyle, FontSize: $ZT.@ZigFontCaption);
+        }
+
+        Group #NameEnd {
+          Anchor: (Width: 15);
+          Visible: false;
         }
       }
 
@@ -81,13 +93,13 @@ Group #ZigCollectionTile {
     }
 
     Group #AccentStrip {
-      Anchor: (Left: 0, Top: 0, Width: 196, Height: 4);
+      Anchor: (Left: 0, Right: 0, Top: 0, Height: 4);
       Background: (Color: $ZK.@ZigAccent);
       Visible: false;
     }
 
     Group #Scrim {
-      Anchor: (Left: $ZK.@ZigSpace3, Top: $ZK.@ZigSpace3, Width: $ZK.@ZigPicTile, Height: $ZK.@ZigPicTile);
+      Anchor: (Left: 6, Top: $ZK.@ZigSpace3, Width: $ZK.@ZigPicTile, Height: $ZK.@ZigPicTile);
       Background: (Color: $ZK.@ZigVeilDim);
       Visible: false;
     }
@@ -99,14 +111,14 @@ Group #ZigCollectionTile {
     }
 
     Group #Check {
-      Anchor: (Top: 10, Right: 10, Width: 16, Height: 16);
+      Anchor: (Top: 8, Right: 5, Width: 16, Height: 16);
       Background: "../Pages/Memories/Checkmark.png";
       Visible: false;
     }
 
     $C.@CircularProgressBar #Ring {
-      @Size = 20;
-      @Anchor = (Top: 8, Right: 8);
+      @Size = 16;
+      @Anchor = (Top: 8, Right: 5);
       Value: 0.0;
       Color: $ZK.@ZigToneActiveFill;
       Visible: false;

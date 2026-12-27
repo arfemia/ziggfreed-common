@@ -204,8 +204,7 @@ class KitSelectorsTest {
 
     @Test
     void theRewardCardPainterAddressesOnlyDeclaredIds() throws IOException {
-        // Both faces, a plain card naming a rarity and one naming none, the divider between the two runs (which shifts
-        // every later card's index), an item on its own quality's slot art, one on the quality its line names, one
+        // Both faces, a plain card naming a rarity and one naming none, the rule and the second grid between the two runs, an item on its own quality's slot art, one on the quality its line names, one
         // with no quality word or slot art, and an item the server does not ship, which takes the plain face.
         List<DetailLine> lines = List.of(
                 new DetailLine(Picture.item("Coin"), Message.raw("+50 Sweets"), null, null, Tick.NONE,
@@ -223,8 +222,7 @@ class KitSelectorsTest {
                         "claim\ngone", false, null, "Rare"));
         Recorder r = new Recorder(Map.of());
         r.cmd().clear("#Runs");
-        String grid = TilePainter.section(r.cmd(), "#Runs", 0, Message.raw("Rewards"), null);
-        TilePainter.rewardCards(r.cmd(), r.events(), grid, lines, l -> EventData.of("Take", l.selectId()),
+        TilePainter.cardSection(r.cmd(), r.events(), "#Runs", 0, Message.raw("Rewards"), null, lines, l -> EventData.of("Take", l.selectId()),
                 id -> switch (id) {
                     case "Rare_Sword" -> new ItemQualityLook(3, Message.raw("Rare"), "#2770b7", SLOT_RARE);
                     case "Plain_Rock" -> new ItemQualityLook(1, null, null);

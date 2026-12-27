@@ -13,8 +13,9 @@ $ZW = "../Common/ZigKit.ui";
 //   #BadgeRow  a pill at the top ("3 left", "Sold out"); the row keeps its height when the pill hides, so the
 //              picture never moves
 //   #Pic       the 64px picture, painted through IconRenderer.applyPlainIcon
-//   #Name      the ware's name in the headline face, three lines, centred: a tile is 116px inside, about twelve
-//              capitals a line, so "Shattering Lantern Bomb" needs the third; the tooltip carries the whole name
+//   #Name      the ware's name in the headline face at the caption step, three lines, centred: the client breaks a
+//              word wider than its label, and the longest English one ("DISENCHANTER'S") takes 121 of the 122
+//              inside; "Shattering Lantern Bomb" needs the third line; the tooltip carries the whole name
 //   #Foot      what it costs, centred: a 20px picture (#CostPic, hidden when there is none) and the amount (#Cost)
 //   #Scrim     dims the picture of a ware out of reach
 //   #Lock      the lock glyph, top right, on a ware behind a requirement
@@ -33,11 +34,12 @@ Group #ZigWareTile {
     Group #WareBody {
       Anchor: (Full: 0);
       LayoutMode: Top;
-      Padding: (Top: 6, Horizontal: 6, Bottom: 6);
+      Padding: (Top: 6, Horizontal: 3, Bottom: 6);
 
       Group #BadgeRow {
         LayoutMode: Left;
         Anchor: (Height: $ZK.@ZigPillHeight, Bottom: 2);
+        Padding: (Horizontal: 3);
 
         $ZW.@ZigPill #Badge {
           Visible: false;
@@ -56,7 +58,7 @@ Group #ZigWareTile {
       Label #Name {
         Anchor: (Height: 51);
         Text: "";
-        Style: (...$ZX.@ZigTileNameStyle, FontSize: $ZT.@ZigFontBody, HorizontalAlignment: Center, WrapMaxLines: 3);
+        Style: (...$ZX.@ZigTileNameStyle, FontSize: $ZT.@ZigFontCaption, HorizontalAlignment: Center, WrapMaxLines: 3);
       }
 
       Group {

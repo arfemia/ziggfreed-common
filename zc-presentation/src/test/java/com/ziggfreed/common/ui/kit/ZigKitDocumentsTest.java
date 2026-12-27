@@ -317,12 +317,13 @@ class ZigKitDocumentsTest {
         String ui = document("Pages/ZigCollectionTile.ui");
         String anchor = property(block(ui, "#ZigCollectionTile"), "Anchor");
         assertEquals(196, size(leaf(anchor, "Width")));
-        assertEquals(128, size(leaf(anchor, "Height")));
+        assertEquals(TilePainter.COLLECTION_HEIGHT, size(leaf(anchor, "Height")), "a wider tile keeps this height");
         assertEquals("Button", type(ui, "#Tile"));
         assertEquals("$ZS.@ZigTileStyle", property(block(ui, "#Tile"), "Style"));
         String tile = block(ui, "#Tile");
         assertPicture(tile, "#Pic", 40);
-        assertEquals("$ZX.@ZigTileNameStyle", property(block(tile, "#Name"), "Style"));
+        assertTrue(property(block(tile, "#Name"), "Style").startsWith("(...$ZX.@ZigTileNameStyle,"));
+        assertHidden(tile, "#NameEnd");
         assertEquals("Label", type(tile, "#Count"));
         assertBar(tile, 6);
         assertEquals("Group", type(tile, "#Check"));
@@ -391,9 +392,8 @@ class ZigKitDocumentsTest {
      * A reward card (a reward chest's page) is one of two faces on the Memories tiles, four a row in the chest page's
      * 596px: an item on its quality's slot art (a picture under the item slot) inside an {@code ItemSlotButton}, as
      * vanilla's barter card is ({@code Pages/BarterTradeRow.ui}), or anything else on the tile warmed by the kit's gold,
-     * its picture, its own line and a rarity word it may name. The divider between the two runs is as wide as four
-     * cards less the last gap, so it takes a row of its own
-     * and lines up with the cards.
+     * its picture, its own line and a rarity word it may name. The section they sit in keeps what is not an
+     * item and the items in two grids with a rule between them, so the rule is never a child of a wrapping grid.
      */
     @Test
     void theRewardCardIsAnItemFaceOrAPlainFaceOnTheMemoriesTiles() throws IOException {
@@ -403,7 +403,6 @@ class ZigKitDocumentsTest {
         assertEquals(172, size(leaf(anchor, "Height")));
         int gap = size(leaf(anchor, "Right"));
         assertTrue(4 * (140 + gap) <= 596, "four cards a row in the chest page's 596px");
-        assertTrue(5 * (TilePainter.GOLD_CARD_WIDTH + gap) <= 596, "five gold cards a row in the same 596px");
 
         assertEquals("ItemSlotButton", type(ui, "#ItemCard"), "an item's card is the item slot's own button");
         String item = block(ui, "#ItemCard");
@@ -448,13 +447,14 @@ class ZigKitDocumentsTest {
                 && warm.contains("Color: $ZK.@ZigAccent") && warm.contains("Sounds: $C.@"),
                 "the warm plate is the Memories tiles tinted gold, lit under the cursor, with a sound: " + warm);
 
-        String divider = document(TilePainter.REWARD_DIVIDER_TEMPLATE);
-        String row = property(block(divider, "#ZigRewardDivider"), "Anchor");
-        assertEquals(4 * (140 + gap) - gap, size(leaf(row, "Width")), "as wide as four cards less the last gap");
-        assertEquals(gap, size(leaf(row, "Right")), "the cards' own gap, so it lines up with them");
-        String rule = block(divider, "#DividerRule");
-        assertEquals("(Color: $ZK.@ZigDivider)", property(rule, "Background"), "the kit's divider");
-        assertEquals(1, size(leaf(property(rule, "Anchor"), "Height")), "1px");
+        String section = document(TilePainter.CARD_SECTION_TEMPLATE);
+        for (String run : List.of("#SecGrid", "#SecGridItems")) {
+            assertEquals("LeftWrap", property(block(section, run), "LayoutMode"),
+                    "a short last row starts at the left edge, under the rows over it");
+        }
+        assertHidden(section, "#SecGridItems");
+        assertHidden(section, "#SecRule");
+        assertEquals("(Color: $ZK.@ZigDivider)", property(block(section, "#SecRule"), "Background"), "the kit's divider");
     }
 
     @Test
