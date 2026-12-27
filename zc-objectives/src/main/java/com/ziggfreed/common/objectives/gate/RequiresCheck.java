@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.ziggfreed.common.factor.FactorContext;
 import com.ziggfreed.common.progress.gate.GateClause;
 import com.ziggfreed.common.progress.gate.GateQuery;
+import com.ziggfreed.common.progress.gate.GateRefusal;
 import com.ziggfreed.common.progress.gate.GateSpec;
 import com.ziggfreed.common.progress.runtime.ProgressionGates;
 import com.ziggfreed.common.progress.runtime.ProgressionRuntime;
@@ -213,12 +214,13 @@ public final class RequiresCheck {
     /**
      * Null when {@code subject} meets {@code requires}, else the line telling them why it shut: the first
      * requirement they did not meet, worded by the one mapping every surface reads
-     * ({@link LockReasons#line(String)}), so it names the quest to finish or the factor to raise and never shows
-     * a raw token. One walk of the block answers both, so a refusal never evaluates it twice.
+     * ({@link LockReasons#line(GateRefusal)}) from the condition itself, its {@code Param}, its bound and where they
+     * stand, so it names the quest to finish or the number to reach and never shows a raw token. One walk of the block
+     * answers both, so a refusal never evaluates it twice.
      */
     @Nullable
     public static Message refusal(@Nonnull Subject subject, @Nullable GateSpec requires) {
-        String failure = ProgressionGates.evaluator().firstFailure(subject, requires);
-        return failure == null ? null : LockReasons.line(failure);
+        List<GateRefusal> refusals = ProgressionGates.evaluator().allRefusals(subject, requires);
+        return refusals.isEmpty() ? null : LockReasons.line(refusals.get(0));
     }
 }

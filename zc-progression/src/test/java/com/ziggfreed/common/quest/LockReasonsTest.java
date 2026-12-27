@@ -93,9 +93,11 @@ class LockReasonsTest {
         assertEquals(NS + "lock.factor",
                 LockReasons.line(GateRefusal.factor("yourmod:rank", null, 1.0, null)).getMessageId(),
                 "a Min of exactly 1 is the presence idiom, and 'Requires X 1' would read as noise");
-        assertEquals(NS + "lock.factor.bound",
+        assertEquals(NS + "lock.factor.most",
                 LockReasons.line(GateRefusal.factor("yourmod:rank", null, null, 3.0)).getMessageId(),
-                "a Max-only bound still quotes its number");
+                "a Max alone is a ceiling, never read as a number to reach");
+        assertEquals(NS + "lock.factor.most.current",
+                LockReasons.line(GateRefusal.factor("yourmod:rank", null, null, 3.0, 7.0)).getMessageId());
     }
 
     @Test
@@ -162,9 +164,9 @@ class LockReasonsTest {
                 GateRefusal.factor("yourmod:count_test", "T/Edge", 2.0, null)).getFormattedMessage(), CATALOGUE));
         assertEquals("Not with Edge", PlainText.render(LockReasons.line(
                 GateRefusal.factor("yourmod:count_test", "T/Edge", null, 0.0)).getFormattedMessage(), CATALOGUE));
-        assertEquals(NS + "lock.factor.bound",
+        assertEquals(NS + "lock.not.met",
                 LockReasons.line(GateRefusal.factor("yourmod:rank", null, null, 0.0)).getMessageId(),
-                "a factor that counts nothing keeps its own bounded line at Max 0");
+                "Max 0 on a state (in a fight) says it must not be so, never that it is required");
     }
 
     @Test
