@@ -204,12 +204,18 @@ public final class InteractionCtx {
      */
     @Nullable
     public static Vector3d position(@Nullable InteractionContext ctx, @Nullable Ref<EntityStore> ref) {
-        CommandBuffer<EntityStore> buffer = buffer(ctx);
-        if (buffer == null || ref == null || !ref.isValid()) {
+        return positionOf(buffer(ctx), ref);
+    }
+
+    /** {@link #position} through any accessor, for a read made outside a running chain. */
+    @Nullable
+    public static Vector3d positionOf(@Nullable ComponentAccessor<EntityStore> accessor,
+            @Nullable Ref<EntityStore> ref) {
+        if (accessor == null || ref == null || !ref.isValid()) {
             return null;
         }
         try {
-            TransformComponent transform = buffer.getComponent(ref, TransformComponent.getComponentType());
+            TransformComponent transform = accessor.getComponent(ref, TransformComponent.getComponentType());
             if (transform == null) {
                 return null;
             }
@@ -296,12 +302,17 @@ public final class InteractionCtx {
      */
     @Nullable
     public static Vector3d lookDirection(@Nullable InteractionContext ctx, @Nullable Ref<EntityStore> ref) {
-        CommandBuffer<EntityStore> buffer = buffer(ctx);
-        if (buffer == null || ref == null || !ref.isValid()) {
+        return lookOf(buffer(ctx), ref);
+    }
+
+    /** {@link #lookDirection} through any accessor, for a read made outside a running chain. */
+    @Nullable
+    public static Vector3d lookOf(@Nullable ComponentAccessor<EntityStore> accessor, @Nullable Ref<EntityStore> ref) {
+        if (accessor == null || ref == null || !ref.isValid()) {
             return null;
         }
         try {
-            HeadRotation headRotation = buffer.getComponent(ref, HeadRotation.getComponentType());
+            HeadRotation headRotation = accessor.getComponent(ref, HeadRotation.getComponentType());
             if (headRotation == null) {
                 return null;
             }

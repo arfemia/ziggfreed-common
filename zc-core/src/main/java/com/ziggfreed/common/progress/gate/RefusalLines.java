@@ -1,5 +1,7 @@
 package com.ziggfreed.common.progress.gate;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -386,9 +388,10 @@ public final class RefusalLines {
         if (name == null) {
             return text("lock.prerequisites");
         }
-        if (asksNone(refusal) && FactorNames.counts(refusal.factorId())) {
-            // A count's Max 0 asks for none of it: "Not with Edge", never "Requires Edge rank 0".
-            return text("lock.factor.none", name);
+        if (asksNone(refusal)) {
+            // Max 0 asks for none of it, never "Requires" it: a count reads "Not with Edge", anything else (in a
+            // fight, a state) as what must not be so.
+            return text(FactorNames.counts(refusal.factorId()) ? "lock.factor.none" : "lock.not.met", name);
         }
         String bound = boundOf(refusal);
         if (bound == null) {
@@ -398,6 +401,12 @@ public final class RefusalLines {
         Message counted = FactorNames.countedName(refusal.factorId(), refusal.param());
         Message shown = counted != null ? counted : name;
         String current = numberOf(refusal.value());
+        if (refusal.min() == null) {
+            // A Max alone is a ceiling: the number has to come down, not up.
+            return current != null
+                    ? text("lock.factor.most.current", shown, bound, current)
+                    : text("lock.factor.most", shown, bound);
+        }
         return current != null
                 ? text("lock.factor.bound.current", shown, bound, current)
                 : text("lock.factor.bound", shown, bound);
@@ -577,7 +586,7 @@ public final class RefusalLines {
         return numberOf(refusal.min() != null ? refusal.min() : refusal.max());
     }
 
-    /** A number as a line quotes it - grouped when whole - or null when there is none to quote. */
+    /** A number as a line quotes it - grouped when whole, else to two decimals - or null when there is none to quote. */
     @Nullable
     private static String numberOf(@Nullable Double number) {
         if (number == null || !Double.isFinite(number)) {
@@ -585,7 +594,7 @@ public final class RefusalLines {
         }
         return number == Math.floor(number)
                 ? NumberFormatter.grouped((long) number.doubleValue())
-                : number.toString();
+                : BigDecimal.valueOf(number).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
     @Nonnull
