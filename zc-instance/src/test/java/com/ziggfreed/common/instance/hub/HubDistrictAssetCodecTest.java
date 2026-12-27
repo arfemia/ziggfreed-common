@@ -21,6 +21,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.bson.BsonDocument;
+import org.bson.BsonString;
 import org.junit.jupiter.api.Test;
 
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
@@ -31,6 +32,7 @@ import com.ziggfreed.common.codec.Vec3;
 import com.ziggfreed.common.instance.hub.HubLots.Lot;
 import com.ziggfreed.common.instance.hub.HubLots.Size;
 import com.ziggfreed.common.instance.world.TravelDestinations;
+import com.ziggfreed.common.world.LightSwitches;
 
 /**
  * A hub district file's codec: every group and leaf reads as written, is written back and reads the same, an empty
@@ -197,6 +199,14 @@ class HubDistrictAssetCodecTest {
         assertTrue(layout.problems().isEmpty(), "the shipped districts never clash: " + layout.problems());
         assertEquals(HubLots.all().size(), layout.placed().size(), "a library-only hub has something on every lot");
         assertEquals(HubLots.CONCOURSE, layout.lotOf(concourse.getId()).id());
+    }
+
+    @Test
+    void theHubBlocksTheLampsUseByTheTagTheyCarry() throws IOException {
+        BsonDocument world = BsonDocument.parse(resource("/Server/GameplayConfigs/ZiggfreedCommon_Hub.json"))
+                .getDocument("World");
+        assertTrue(world.getArray("BlockedRootInteractionTags").contains(new BsonString(LightSwitches.BLOCKED_TAG)),
+                "a tag no lamp carries would be dropped without a word, and every player could switch the hub's lamps");
     }
 
     @Test

@@ -7,6 +7,7 @@ import com.hypixel.hytale.assetstore.event.RemovedAssetsEvent;
 import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.builtin.adventure.reputation.assets.ReputationGroup;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.item.config.CraftingRecipe;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
@@ -265,6 +266,7 @@ import com.ziggfreed.common.ui.form.OwnerFormConfig;
 import com.ziggfreed.common.ui.form.OwnerFormOwnerLayers;
 import com.ziggfreed.common.util.Internal;
 import com.ziggfreed.common.util.SafeLog;
+import com.ziggfreed.common.world.LightSwitches;
 import com.ziggfreed.common.world.WeightedPrefabPlacementAsset;
 import com.ziggfreed.common.world.WeightedPrefabPlacementConfig;
 import com.ziggfreed.common.world.gather.BlockFamilyAsset;
@@ -1348,6 +1350,8 @@ public final class FrameworkAssetRegistrar {
         plugin.getEventRegistry().register(RemovedAssetsEvent.class, Item.class,
                 (RemovedAssetsEvent<String, Item, DefaultAssetMap<String, Item>> ev) ->
                         BlockFamilyConfig.getInstance().itemsChanged());
+        // Every lamp's Use is tagged as its block loads, so a world's gameplay config (the temple hub's) can block it.
+        plugin.getEventRegistry().register(LoadedAssetsEvent.class, BlockType.class, LightSwitches::onBlocksLoaded);
 
         // --- Calendar events (Pattern A) - one event that comes round every year per file: its
         //     window (Start and End month-days, both in), the year it first ran, the zone its days are
